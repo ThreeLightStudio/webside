@@ -44,7 +44,7 @@ Webside is open source under the MIT license.
 ```
 
 Notes on the description:
-- "open source" and the license line are true only once the repository is public. Remove the line if the listing goes out first.
+- The repository is public, so the "open source" line stays in.
 - No keyword lists; no word is repeated more than a few times.
 
 **Images**
@@ -58,7 +58,7 @@ Notes on the description:
 | Small promo tile | 440×280 | `store/src/promo-small.html` | ready |
 | Marquee tile | 1400×560 | — | not planned (only for featuring) |
 
-**URLs**: homepage and support URL are optional. Use the GitHub repository once it is public.
+**URLs**: homepage `https://github.com/ThreeLightStudio/webside`, support `https://github.com/ThreeLightStudio/webside/issues`.
 
 ## Privacy tab
 
