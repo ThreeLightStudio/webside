@@ -1,4 +1,4 @@
-import { Ellipsis, Play } from 'lucide-react'
+import { Ellipsis } from 'lucide-react'
 import { memo, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { MenuItem } from '../../ui'
@@ -13,7 +13,6 @@ export type NoteRowText = {
   menuCopy: string
   menuEdit: string
   menuDelete: string
-  playback: (seconds: number) => string
   editLabel: string
   editHint: string
   editKeepTime: string
@@ -61,9 +60,6 @@ function ReadingRow({ memo, query, time, text, onOpen, onCopy, onStartEdit, onDe
         <span className="ws-an-memo__body">
           {memo.selectedText ? <span className="ws-an-memo__quote"><Highlight text={memo.selectedText} query={query} /></span> : null}
           <span className="ws-an-memo__note"><Highlight text={memo.note} query={query} /></span>
-          {memo.mediaTimeSeconds !== undefined ? (
-            <span className="ws-an-memo__meta"><Play size={11} aria-hidden="true" />{text.playback(memo.mediaTimeSeconds)}</span>
-          ) : null}
         </span>
       </button>
       <Menu

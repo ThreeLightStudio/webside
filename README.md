@@ -15,9 +15,8 @@ A Chrome extension for writing notes next to the page or video you are viewing.
 3. Saved with each note:
    - the page URL and title
    - the **text you had selected** on the page (up to 8,000 characters)
-   - the **playback time** if the page has a video. YouTube ad playback is skipped.
 4. The panel follows the tab you switch to. On pages that have notes, the toolbar icon shows how many.
-5. **All notes** (the magnifier icon) groups notes by day and page. You can search note text, quotes, page titles and addresses, copy a date range, edit a note in place, or delete one (with a five-second undo). Activating a note opens its page; a YouTube note with a playback time opens at that time.
+5. **All notes** (the magnifier icon) groups notes by day and page. You can search note text, quotes, page titles and addresses, copy a date range, edit a note in place, or delete one (with a five-second undo). Activating a note opens its page.
 
 ### What counts as the same page
 
@@ -56,7 +55,7 @@ The extension ID is fixed by the public `key` in `public/manifest.json`, so Chro
 | `storage`, `unlimitedStorage` | Notes, drafts and settings. `unlimitedStorage` lifts the 10 MB limit of extension storage. |
 | `tabs` | The URL and title of the tab you are viewing |
 | `sidePanel` | The side panel |
-| `scripting` + `<all_urls>` | Reading the selected text and the video playback time from the page you are viewing |
+| `scripting` + `<all_urls>` | Reading the selected text from the page you are viewing |
 | `clipboardWrite` | Copying notes |
 
 No page content, URL or note leaves the browser. On pages where script injection is blocked (`chrome://` pages, the Chrome Web Store, the PDF viewer), a note is saved with the URL and title only.
@@ -72,7 +71,7 @@ type PageMemo = {
   title?: string
   note: string
   selectedText?: string
-  mediaTimeSeconds?: number
+  mediaTimeSeconds?: number  // legacy (video playback position); no longer captured or shown, kept so exports stay lossless
   createdAt: string   // ISO 8601
   updatedAt?: string  // set when the note is edited; createdAt never changes
 }

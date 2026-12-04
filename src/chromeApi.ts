@@ -43,34 +43,21 @@ export function subscribeToActiveTab(onChange: (tab: ActiveTab) => void): () => 
 
 export type PageContext = {
   selectedText?: string
-  mediaTimeSeconds?: number
 }
 
 export const MAX_SELECTED_TEXT_CHARS = 8000
 const PAGE_CONTEXT_TIMEOUT_MS = 1500
 
-/**
- * Runs inside the page, so it must not reference anything outside its body.
- * Returns the selected text and the position of the video being watched.
- */
-function collectPageContext(maxSelectedChars: number): { selectedText: string; mediaTimeSeconds: number | null } {
+/** Runs inside the page, so it must not reference anything outside its body. */
+function collectPageContext(maxSelectedChars: number): { selectedText: string } {
   const selectedText = (window.getSelection()?.toString() ?? '').trim().slice(0, maxSelectedChars)
-  // While YouTube plays an ad the same <video> element reports the ad's position.
-  const adPlaying = document.querySelector('.html5-video-player.ad-showing') !== null
-  const videos = adPlaying ? [] : Array.from(document.querySelectorAll('video'))
-    .filter((video) => Number.isFinite(video.currentTime) && video.currentTime > 0 && !video.ended)
-  const playing = videos.filter((video) => !video.paused)
-  // Prefer what is playing; a video paused to write the memo still counts.
-  const candidates = playing.length > 0 ? playing : videos
-  const area = (video: HTMLVideoElement) => video.clientWidth * video.clientHeight
-  const video = candidates.sort((left, right) => area(right) - area(left))[0]
-  return { selectedText, mediaTimeSeconds: video ? Math.floor(video.currentTime) : null }
+  return { selectedText }
 }
 
 /**
- * Reads the selection and video position from the tab being annotated. Pages
- * that refuse script injection (chrome://, the Web Store, PDFs, …) simply yield
- * no extra context: saving a memo must never depend on this.
+ * Reads the selection from the tab being annotated. Pages that refuse script
+ * injection (chrome://, the Web Store, PDFs, …) simply yield no extra context:
+ * saving a memo must never depend on this.
  */
 export async function readPageContext(tabId: number | undefined): Promise<PageContext> {
   if (tabId == null || typeof chrome === 'undefined' || !chrome.scripting?.executeScript) return {}
@@ -80,29 +67,22 @@ export async function readPageContext(tabId: number | undefined): Promise<PageCo
     const results = await Promise.race([injection, timeout])
     const result = results?.[0]?.result
     if (!result) return {}
-    return {
-      ...(typeof result.selectedText === 'string' && result.selectedText ? { selectedText: result.selectedText } : {}),
-      ...(typeof result.mediaTimeSeconds === 'number' && Number.isFinite(result.mediaTimeSeconds) && result.mediaTimeSeconds >= 0
-        ? { mediaTimeSeconds: result.mediaTimeSeconds }
-        : {})
-    }
+    return typeof result.selectedText === 'string' && result.selectedText ? { selectedText: result.selectedText } : {}
   } catch {
     return {}
   }
 }
 
 /**
- * Opens a page in the browser. With `tabId`, the address replaces that tab's
- * (a video reopened at a moment); otherwise a new tab is opened. Only web
- * pages and the new tab can be opened; anything else resolves to false.
+ * Opens a page in a new browser tab. Only web pages and the new tab can be
+ * opened; anything else resolves to false.
  */
-export async function openPage(url: string, options: { tabId?: number } = {}): Promise<boolean> {
+export async function openPage(url: string): Promise<boolean> {
   const target = openableTarget(url)
   if (!target) return false
   try {
     if (hasChromeTabs()) {
       if (target === 'newtab') await chrome.tabs.create({ active: true })
-      else if (options.tabId != null) await chrome.tabs.update(options.tabId, { url: target, active: true })
       else await chrome.tabs.create({ url: target, active: true })
       return true
     }

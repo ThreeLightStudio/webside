@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { badgeTextForUrl, daysBefore, formatBadgeCount, formatMediaTime, groupMemosByDay, noteOpenUrl } from '../src/pageNotes'
+import { badgeTextForUrl, daysBefore, formatBadgeCount, groupMemosByDay } from '../src/pageNotes'
 import type { PageMemo } from '../src/types'
 
 function memo(overrides: Partial<PageMemo> = {}): PageMemo {
@@ -13,12 +13,6 @@ function memo(overrides: Partial<PageMemo> = {}): PageMemo {
 }
 
 describe('note formatting', () => {
-  it('formats a playback position', () => {
-    expect(formatMediaTime(0)).toBe('0:00')
-    expect(formatMediaTime(754)).toBe('12:34')
-    expect(formatMediaTime(3723.9)).toBe('1:02:03')
-  })
-
   it('formats the toolbar badge', () => {
     expect(formatBadgeCount(0)).toBe('')
     expect(formatBadgeCount(3)).toBe('3')
@@ -46,14 +40,6 @@ describe('badge count for the page in view', () => {
   it('caps at 99+', () => {
     const many = Array.from({ length: 120 }, (_, index) => memo({ id: `m${index}`, url: 'https://example.com/a' }))
     expect(badgeTextForUrl(many, 'https://example.com/a')).toBe('99+')
-  })
-})
-
-describe('noteOpenUrl', () => {
-  it('reopens a YouTube memo at the noted moment and other pages as they were', () => {
-    expect(noteOpenUrl(memo({ url: 'https://youtu.be/dQw4w9WgXcQ?si=abc', mediaTimeSeconds: 754.6 }))).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=754s')
-    expect(noteOpenUrl(memo({ url: 'https://example.com/a?utm_source=x#part', mediaTimeSeconds: 10 }))).toBe('https://example.com/a?utm_source=x#part')
-    expect(noteOpenUrl(memo({ url: 'https://example.com/a' }))).toBe('https://example.com/a')
   })
 })
 

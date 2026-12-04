@@ -1,6 +1,5 @@
 import { createI18n } from './i18n'
 import type { Locale } from './i18n'
-import { formatMediaTime } from './pageNotes'
 import type { PageMemo } from './types'
 
 export type ThoughtCopyRange = 'today' | 'week' | 'month' | 'custom' | 'all'
@@ -152,8 +151,7 @@ export function formatPageNotesForClipboard(
     .sort((a, b) => recordedTime(a) - recordedTime(b) || a.id.localeCompare(b.id))
     .map((memo) => {
       const time = localTime(memo, formatDate, options)
-      const header = memo.mediaTimeSeconds !== undefined ? `${time} · ${t('clipboard.mediaTime', { time: formatMediaTime(memo.mediaTimeSeconds) })}` : time
-      return ['---', header, ...quoteLines(memo), memo.note].join('\n')
+      return ['---', time, ...quoteLines(memo), memo.note].join('\n')
     })
   return [heading, ...entries].join('\n\n')
 }

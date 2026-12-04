@@ -1,8 +1,7 @@
 import { Check, ChevronDown, Copy, RotateCcw, Search, Settings, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { openPage } from '../chromeApi'
 import { normalizeUrl } from '../normalizeUrl'
-import { daysBefore, formatMediaTime, groupMemosByDay, noteOpenUrl } from '../pageNotes'
+import { daysBefore, groupMemosByDay } from '../pageNotes'
 import { canCaptureOnUrl, pageHostLabel } from '../pageRules'
 import { currentSaveShortcutLabel } from '../shortcut'
 import { memosForUrl, putMemo, removeMemo, updateMemoNote } from '../store/memoStore'
@@ -10,7 +9,7 @@ import { copyTextToClipboard, formatPageNotesForClipboard } from '../thoughtExpo
 import type { PageMemo } from '../types'
 import { isUndoOpen, startUndo } from '../undoWindow'
 import type { PendingUndo } from '../undoWindow'
-import { Button, Composer, EditingBar, EmptyState, HeaderSkeleton, HeaderStatus, IconButton, MediaChip, MemoRow, Notice, PageHeader, QuoteAttachment } from '../ui'
+import { Button, Composer, EditingBar, EmptyState, HeaderSkeleton, HeaderStatus, IconButton, MemoRow, Notice, PageHeader, QuoteAttachment } from '../ui'
 import type { MenuItem } from '../ui'
 import type { ScreenProps } from './types'
 import { useNoteDraft } from './useNoteDraft'
@@ -110,7 +109,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
     savingRef.current = true
     setSaving(true)
     try {
-      // Pages that cannot be read give no quote or video position; the memo is saved all the same.
+      // Pages that cannot be read give no quote; the memo is saved all the same.
       const attached = await preview.forSave()
       const memo: PageMemo = {
         id: crypto.randomUUID(),
@@ -130,7 +129,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
       setSaveFailed(undefined)
       clearNote(memo.url)
       setFreshId(memo.id)
-      // The quote and video position were used; the next memo starts from a fresh read.
+      // The quote was used; the next memo starts from a fresh read.
       preview.reset()
       if (document.activeElement === inputRef.current) void preview.refresh()
       await refreshMemos()
@@ -212,10 +211,6 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
     }
   }, [activeTab, locale, t])
 
-  const openMedia = useCallback((memo: PageMemo) => {
-    void openPage(noteOpenUrl(memo), activeTab?.tabId != null ? { tabId: activeTab.tabId } : {})
-  }, [activeTab?.tabId])
-
   const menuFor = (memo: PageMemo): MenuItem[] => [
     { id: 'copy', label: t('capture.menuCopy'), onSelect: () => { void copyMemos([memo]) } },
     { id: 'edit', label: t('capture.menuEdit'), onSelect: () => startEdit(memo) },
@@ -238,13 +233,11 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   }
 
   const isEditing = editing !== undefined
-  const mediaLabel = (seconds: number) => t('capture.mediaChip', { time: formatMediaTime(seconds) })
   const undoVisible = pendingUndo !== undefined && normalizeUrl(pendingUndo.memo.url) === pageKey
   const showTimeline = canWrite && (count > 0 || undoVisible)
   const hint = !canWrite
     ? t('capture.hintUnsupported')
     : isEditing ? t('capture.hintEdit', { shortcut })
-    : preview.mediaTime !== undefined ? t('capture.hintMedia', { shortcut })
     : t('capture.hint', { shortcut })
 
   const copyControl = !canWrite || count === 0 ? undefined : copiedCount !== undefined ? (
@@ -269,10 +262,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
       {isEditing ? (
         <EditingBar text={t('capture.editing', { time: editing.time })} cancelLabel={t('capture.cancel')} onCancel={cancelEdit} />
       ) : (
-        <>
-          {preview.quoteText ? <QuoteAttachment text={preview.quoteText} removeLabel={t('capture.quoteRemove')} onRemove={preview.dismissQuote} /> : null}
-          {preview.mediaTime !== undefined ? <MediaChip>{mediaLabel(preview.mediaTime)}</MediaChip> : null}
-        </>
+        preview.quoteText ? <QuoteAttachment text={preview.quoteText} removeLabel={t('capture.quoteRemove')} onRemove={preview.dismissQuote} /> : null
       )}
     </>
   )
@@ -307,7 +297,6 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
             {groupMemosByDay(pageMemos).flatMap((group) => [
               <li key={`day-${group.day.getTime()}`} className="ws-timeline__day">{dayLabel(group.day)}</li>,
               ...group.memos.map((memo) => {
-                const seekable = memo.mediaTimeSeconds !== undefined && noteOpenUrl(memo) !== memo.url
                 const fresh = memo.id === freshId
                 return (
                   <MemoRow
@@ -315,8 +304,6 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
                     time={fresh ? t('time.justNow') : timeOf(memo)}
                     note={memo.note}
                     {...(memo.selectedText ? { quote: memo.selectedText } : {})}
-                    {...(memo.mediaTimeSeconds !== undefined ? { mediaLabel: mediaLabel(memo.mediaTimeSeconds) } : {})}
-                    {...(seekable ? { onMediaClick: () => openMedia(memo), mediaTitle: t('capture.openAtTime') } : {})}
                     fresh={fresh}
                     current={editing?.id === memo.id}
                     status={fresh ? (

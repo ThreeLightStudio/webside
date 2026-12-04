@@ -17,7 +17,7 @@ export type PageMemo = {
   note: string
   /** Text that was selected on the page when the memo was written. */
   selectedText?: string
-  /** Playback position, in seconds, of the page's video when the memo was written. */
+  /** Legacy value from an earlier version (video playback position, in seconds); no longer captured or shown, kept so exports stay lossless. */
   mediaTimeSeconds?: number
   createdAt: string
   /** Set when the note was edited after it was written. */

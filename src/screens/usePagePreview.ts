@@ -7,8 +7,8 @@ import type { QuotePreviewState } from '../quotePreview'
 import type { ActiveTab } from '../types'
 
 /**
- * What would be attached to a memo written now: the selected text of the page
- * and the video position. Read when the input gains focus or the panel becomes
+ * What would be attached to a memo written now: the selected text of the page.
+ * Read when the input gains focus or the panel becomes
  * visible; the memo is saved with exactly what is shown. A page that cannot be
  * read simply shows nothing: writing never depends on this.
  */
@@ -16,23 +16,19 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean, inputRef
   const tabRef = useRef(tab)
   const enabledRef = useRef(enabled)
   const stateRef = useRef<QuotePreviewState>(UNREAD_QUOTE)
-  const mediaRef = useRef<number | undefined>(undefined)
   const seqRef = useRef(0)
   /** The read in flight, so a save started right after it waits for what will be shown. */
   const pendingRef = useRef<Promise<void> | undefined>(undefined)
   const [quoteText, setQuoteText] = useState<string | undefined>(undefined)
-  const [mediaTime, setMediaTime] = useState<number | undefined>(undefined)
 
   useEffect(() => {
     tabRef.current = tab
     enabledRef.current = enabled
   }, [tab, enabled])
 
-  const apply = useCallback((state: QuotePreviewState, media: number | undefined) => {
+  const apply = useCallback((state: QuotePreviewState) => {
     stateRef.current = state
-    mediaRef.current = media
     setQuoteText(state.text)
-    setMediaTime(media)
   }, [])
 
   const refresh = useCallback(() => {
@@ -41,7 +37,7 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean, inputRef
     const seq = ++seqRef.current
     const pending = readPageContext(current.tabId).then((context) => {
       if (seq !== seqRef.current) return
-      apply(quoteAfterRead(stateRef.current, context.selectedText), context.mediaTimeSeconds)
+      apply(quoteAfterRead(stateRef.current, context.selectedText))
     }).catch(() => {})
     pendingRef.current = pending
     return pending
@@ -50,14 +46,14 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean, inputRef
   /** Forget what was read; the next read starts fresh (after a save, or on another page). */
   const reset = useCallback(() => {
     seqRef.current += 1
-    apply(UNREAD_QUOTE, undefined)
+    apply(UNREAD_QUOTE)
   }, [apply])
 
   const dismissQuote = useCallback(() => {
-    apply(quoteAfterDismiss(stateRef.current), mediaRef.current)
+    apply(quoteAfterDismiss(stateRef.current))
   }, [apply])
 
-  // A different page or tab has a different selection and video: drop the preview.
+  // A different page or tab has a different selection: drop the preview.
   const pageKey = tab ? normalizeUrl(tab.url) : undefined
   const tabId = tab?.tabId
   useEffect(() => {
@@ -79,20 +75,16 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean, inputRef
   }, [refresh])
 
   /**
-   * The quote and video position a save attaches: the preview as shown, or a
+   * The quote a save attaches: the preview as shown, or a
    * fresh read when no preview was ever read for this page.
    */
-  const forSave = useCallback(async (): Promise<{ selectedText?: string; mediaTimeSeconds?: number }> => {
+  const forSave = useCallback(async (): Promise<{ selectedText?: string }> => {
     await pendingRef.current
     const state = stateRef.current
     const fresh = state.read ? {} : await readPageContext(tabRef.current?.tabId)
     const selectedText = selectedTextForSave(state, fresh.selectedText)
-    const mediaTimeSeconds = state.read ? mediaRef.current : fresh.mediaTimeSeconds
-    return {
-      ...(selectedText ? { selectedText } : {}),
-      ...(mediaTimeSeconds !== undefined ? { mediaTimeSeconds } : {})
-    }
+    return selectedText ? { selectedText } : {}
   }, [])
 
-  return { quoteText, mediaTime, refresh, reset, dismissQuote, forSave }
+  return { quoteText, refresh, reset, dismissQuote, forSave }
 }

@@ -9,9 +9,7 @@ const ko = {
   'capture.expand': '적는 칸 넓히기',
   'capture.collapse': '적는 칸 줄이기',
   'capture.quoteRemove': '이 인용 빼기',
-  'capture.mediaChip': '재생 시점 {time}',
   'capture.hint': '{shortcut} 로 저장 · 링크와 인용이 함께 붙습니다',
-  'capture.hintMedia': '{shortcut} 로 저장 · 링크와 재생 시점이 함께 붙습니다',
   'capture.hintLong': '{shortcut} 로 저장',
   'capture.hintEdit': '{shortcut} 로 저장 · Esc 로 취소 · 남긴 시간은 그대로 둡니다',
   'capture.hintUnsupported': 'Chrome 내부 페이지는 새 탭만 메모할 수 있습니다',
@@ -41,7 +39,6 @@ const ko = {
   'capture.saveError': '이 기기에 메모를 저장하지 못했습니다. 적은 내용은 그대로 있어요.',
   'capture.retry': '다시 시도',
   'capture.justSaved': '이 기기에 저장했습니다',
-  'capture.openAtTime': '이 시점으로 영상 열기',
   'capture.pageTitleFallback': '이름 없는 페이지'
 } as const
 
@@ -55,9 +52,7 @@ const en: Record<keyof typeof ko, string> = {
   'capture.expand': 'Expand the note box',
   'capture.collapse': 'Shrink the note box',
   'capture.quoteRemove': 'Remove this quote',
-  'capture.mediaChip': 'Playback {time}',
   'capture.hint': '{shortcut} to save · the link and quote are attached',
-  'capture.hintMedia': '{shortcut} to save · the link and playback time are attached',
   'capture.hintLong': '{shortcut} to save',
   'capture.hintEdit': '{shortcut} to save · Esc to cancel · the time written stays as it was',
   'capture.hintUnsupported': 'Only the new tab can take notes among Chrome pages',
@@ -87,7 +82,6 @@ const en: Record<keyof typeof ko, string> = {
   'capture.saveError': 'Could not save the note on this device. What you wrote is still here.',
   'capture.retry': 'Try again',
   'capture.justSaved': 'Saved on this device',
-  'capture.openAtTime': 'Open the video at this time',
   'capture.pageTitleFallback': 'Untitled page'
 }
 

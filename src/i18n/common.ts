@@ -33,7 +33,6 @@ const ko = {
   'clipboard.timeZone': '시간대: {value}',
   'clipboard.page': '페이지: {title}',
   'clipboard.pageEmpty': '이 페이지에 남긴 메모가 없습니다.',
-  'clipboard.mediaTime': '재생 {time}',
   'clipboard.error': '브라우저에서 클립보드에 접근할 수 없습니다.'
 } as const
 
@@ -67,7 +66,6 @@ const en: Record<keyof typeof ko, string> = {
   'clipboard.timeZone': 'Time zone: {value}',
   'clipboard.page': 'Page: {title}',
   'clipboard.pageEmpty': 'No notes on this page.',
-  'clipboard.mediaTime': 'Playback {time}',
   'clipboard.error': 'The browser does not allow access to the clipboard.'
 }
 

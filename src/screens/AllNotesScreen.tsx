@@ -7,7 +7,7 @@ import { Highlight } from './allNotes/Highlight'
 import { CopyMenu } from './allNotes/CopyMenu'
 import { NoteRow, openButtonId } from './allNotes/NoteRow'
 import './allNotes/allNotes.css'
-import { daysBefore, formatMediaTime, noteOpenUrl } from '../pageNotes'
+import { daysBefore } from '../pageNotes'
 import { currentSaveShortcutLabel } from '../shortcut'
 import { putMemo, removeMemo, updateMemoNote } from '../store/memoStore'
 import { copyTextToClipboard, filterThoughtsForCopy, formatPageNotesForClipboard, formatThoughtsForClipboard, getThoughtCopyRange } from '../thoughtExport'
@@ -66,7 +66,7 @@ export function AllNotesScreen({ kv, memos, refreshMemos, i18n, navigate }: Scre
     if (!(await openPage(url))) setError(t('allNotes.openFailed'))
   }, [t])
 
-  const openMemo = useCallback((memo: PageMemo) => { void open(noteOpenUrl(memo)) }, [open])
+  const openMemo = useCallback((memo: PageMemo) => { void open(memo.url) }, [open])
 
   const copyMemo = useCallback(async (memo: PageMemo) => {
     try {
@@ -162,7 +162,6 @@ export function AllNotesScreen({ kv, memos, refreshMemos, i18n, navigate }: Scre
     menuCopy: t('allNotes.menuCopy'),
     menuEdit: t('allNotes.menuEdit'),
     menuDelete: t('allNotes.menuDelete'),
-    playback: (seconds: number) => t('allNotes.playback', { time: formatMediaTime(seconds) }),
     editLabel: t('allNotes.editLabel'),
     editHint: t('allNotes.editHint', { shortcut }),
     editKeepTime: t('allNotes.editKeepTime'),

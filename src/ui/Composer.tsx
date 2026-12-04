@@ -1,4 +1,4 @@
-import { ArrowUp, Check, Maximize2, Minimize2, Pencil, Play, X } from 'lucide-react'
+import { ArrowUp, Check, Maximize2, Minimize2, Pencil, X } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import type { KeyboardEvent, ReactNode, Ref } from 'react'
 import { Button } from './Button'
@@ -28,7 +28,7 @@ export type ComposerProps = {
   hint: string
   /** Hint of the expanded layout; defaults to `hint`. */
   hintLong?: string
-  /** Rendered above the box: quote, playback chip, error, editing bar. */
+  /** Rendered above the box: quote, error, editing bar. */
   top?: ReactNode
   /** Called when the textarea gains focus. */
   onFocus?: () => void
@@ -145,16 +145,6 @@ export function QuoteAttachment({ text, removeLabel, onRemove }: QuoteAttachment
       <blockquote className="ws-attach__quote">{text}</blockquote>
       <IconButton variant="mark" size="sm" label={removeLabel} icon={<X size={15} aria-hidden="true" />} onClick={onRemove} />
     </div>
-  )
-}
-
-/** "재생 시점 12:40": the video position that will be attached. */
-export function MediaChip({ children }: { children: ReactNode }) {
-  return (
-    <span className="ws-chip">
-      <Play size={11} aria-hidden="true" />
-      {children}
-    </span>
   )
 }
 

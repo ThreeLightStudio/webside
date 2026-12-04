@@ -128,7 +128,6 @@
 .ws-an-memo__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ws-an-memo__quote { display: block; padding-left: 10px; border-left: 2px solid var(--ws-line-input); font-size: var(--ws-fs-quote); line-height: var(--ws-lh-quote); color: var(--ws-text-muted); white-space: pre-wrap; }
 .ws-an-memo__note { display: block; white-space: pre-wrap; }
-.ws-an-memo__meta { display: inline-flex; align-items: center; gap: 4px; font-size: var(--ws-fs-aux); font-variant-numeric: tabular-nums; color: var(--ws-text-muted); }
 .ws-an__mark { padding: 0 2px; border-radius: 3px; background: var(--ws-highlighter); color: var(--ws-text); }
 @media (prefers-color-scheme: dark) {
   .ws-an__mark { color: var(--ws-on-accent); }

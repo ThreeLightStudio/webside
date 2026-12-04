@@ -183,10 +183,6 @@
 .ws-memo__note { margin: 0; white-space: pre-wrap; }
 .ws-memo__note--clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .ws-memo__expand { align-self: flex-start; margin-left: -8px; }
-.ws-memo__meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--ws-fs-aux); color: var(--ws-text-muted); }
-.ws-memo__media { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; color: inherit; font-size: inherit; font-variant-numeric: tabular-nums; }
-button.ws-memo__media { margin: -4px -6px; padding: 4px 6px; border-radius: var(--ws-radius-xs); }
-button.ws-memo__media:hover { background: var(--ws-hover); }
 .ws-memo__status { display: flex; align-items: center; gap: 5px; font-size: var(--ws-fs-aux); color: var(--ws-text-muted); }
 
 /* Composer */
@@ -239,7 +235,6 @@ button.ws-memo__media:hover { background: var(--ws-hover); }
 /* Attachments above the input */
 .ws-attach { display: flex; align-items: flex-start; gap: 6px; padding: 8px 6px 8px 12px; border-radius: var(--ws-radius-sm); background: var(--ws-mark-bg); color: var(--ws-on-mark); }
 .ws-attach__quote { flex: 1; margin: 0; min-width: 0; font-size: var(--ws-fs-quote); line-height: var(--ws-lh-quote); white-space: pre-wrap; }
-.ws-chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; height: var(--ws-hit-xs); padding: 0 10px; border-radius: var(--ws-radius-sm); background: var(--ws-mark-bg); color: var(--ws-on-mark); font-size: var(--ws-fs-aux); font-variant-numeric: tabular-nums; }
 
 /* Collapsed-timeline bar shown while the input is expanded */
 .ws-bar {

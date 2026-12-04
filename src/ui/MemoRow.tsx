@@ -1,4 +1,4 @@
-import { Ellipsis, Play } from 'lucide-react'
+import { Ellipsis } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { IconButton } from './IconButton'
@@ -10,11 +10,6 @@ export type MemoRowProps = {
   time: string
   note: string
   quote?: string
-  /** "재생 시점 4:18"; shown under the note. */
-  mediaLabel?: string
-  /** Makes the media label a button (e.g. reopen the video at that time). */
-  onMediaClick?: () => void
-  mediaTitle?: string
   /** Just written: bold time, dark quote rule. */
   fresh?: boolean
   /** The row being edited: shaded background. */
@@ -31,7 +26,7 @@ export type MemoRowProps = {
 
 /** One memo in the three-column layout: time, text, "more" menu. */
 export function MemoRow({
-  time, note, quote, mediaLabel, onMediaClick, mediaTitle, fresh, current, status, menuItems, moreLabel, menuLabel, showMoreLabel, showLessLabel
+  time, note, quote, fresh, current, status, menuItems, moreLabel, menuLabel, showMoreLabel, showLessLabel
 }: MemoRowProps) {
   const noteRef = useRef<HTMLParagraphElement>(null)
   const [expanded, setExpanded] = useState(false)
@@ -54,17 +49,6 @@ export function MemoRow({
           <button type="button" className="ws-button ws-button--text ws-memo__expand" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
             {expanded ? showLessLabel : showMoreLabel}
           </button>
-        ) : null}
-        {mediaLabel ? (
-          <span className="ws-memo__meta">
-            {onMediaClick ? (
-              <button type="button" className="ws-memo__media" title={mediaTitle} onClick={onMediaClick}>
-                <Play size={11} aria-hidden="true" />{mediaLabel}
-              </button>
-            ) : (
-              <span className="ws-memo__media"><Play size={11} aria-hidden="true" />{mediaLabel}</span>
-            )}
-          </span>
         ) : null}
         {status}
       </div>

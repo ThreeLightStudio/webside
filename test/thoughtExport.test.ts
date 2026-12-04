@@ -89,7 +89,7 @@ describe('page memo clipboard format', () => {
     expect(copied.indexOf('second memo')).toBeLessThan(copied.indexOf('third memo'))
   })
 
-  it('shows the quote with a prefix on every line and the playback position', () => {
+  it('shows the quote with a prefix on every line and ignores a legacy playback position', () => {
     expect(formatPageNotesForClipboard(notes, page, 'en', options)).toBe([
       'Webside notes',
       'Page: Intro to Rust',
@@ -98,11 +98,11 @@ describe('page memo clipboard format', () => {
       'Time zone: GMT+9 (Asia/Seoul)',
       '',
       '---',
-      'Jul 25, 2026, 11:00 AM · Playback 12:34',
+      'Jul 25, 2026, 11:00 AM',
       'first memo',
       '',
       '---',
-      'Jul 25, 2026, 12:00 PM · Playback 1:02:03',
+      'Jul 25, 2026, 12:00 PM',
       '> borrow checker',
       '> lifetimes',
       'second memo',
@@ -116,7 +116,7 @@ describe('page memo clipboard format', () => {
   it('uses Korean labels and leaves out a missing title', () => {
     const copied = formatPageNotesForClipboard([notes[1]], { url: page.url }, 'ko', options)
     expect(copied.split('\n').slice(0, 4)).toEqual(['Webside 메모', 'URL: https://www.youtube.com/watch?v=abcdefghijk', '메모 1개', '시간대: GMT+9 (Asia/Seoul)'])
-    expect(copied).toContain('재생 12:34')
+    expect(copied).not.toContain('12:34')
   })
 
   it('says so when the page has no memos', () => {

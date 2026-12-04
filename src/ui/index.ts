@@ -1,6 +1,6 @@
 export { Button } from './Button'
 export type { ButtonProps, ButtonSize, ButtonVariant } from './Button'
-export { Composer, EditingBar, MediaChip, QuoteAttachment } from './Composer'
+export { Composer, EditingBar, QuoteAttachment } from './Composer'
 export type { ComposerProps, EditingBarProps, QuoteAttachmentProps } from './Composer'
 export { IconButton } from './IconButton'
 export type { IconButtonProps, IconButtonVariant } from './IconButton'
