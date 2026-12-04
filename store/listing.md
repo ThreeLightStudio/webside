@@ -88,7 +88,7 @@ Notes on the description:
 - All of it is stored on the device only and is never transmitted, sold or shared.
 - Certify all three statements (no sale to third parties, no use unrelated to the single purpose, no use for creditworthiness or lending).
 
-**Privacy policy URL**: needed. Google treats notes, page addresses and selected text as user data even when they never leave the device. Draft: `PRIVACY.md`. It needs a public address (the repository once public, or a page on the studio site).
+**Privacy policy URL**: `https://threelight-studio.com/webside/privacy`. Google treats notes, page addresses and selected text as user data even when they never leave the device. The page is a static file in the studio site repository; `PRIVACY.md` here holds the same text, so change both together.
 
 ## Before submitting (done in the dashboard by the account owner)
 
