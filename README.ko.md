@@ -97,6 +97,10 @@ pnpm verify   # typecheck + test + build
 - `src/background.ts`: 아이콘 클릭과 단축키, 툴바 배지
 - `src/i18n/`: 한국어·영어 문장
 
+## 이전 맥락
+
+Webside는 [ThreeLightStudio/context-os](https://github.com/ThreeLightStudio/context-os)의 Chrome 확장에서 이어집니다. 그 프로젝트에는 동기화 서버와 다른 클라이언트도 있었습니다. 그 저장소는 보관 상태로 이전 이력을 담고 있고, 이 저장소는 기기에만 저장하는 확장에서 새로 시작합니다.
+
 ## 라이선스
 
 MIT

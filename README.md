@@ -97,6 +97,10 @@ pnpm verify   # typecheck + test + build
 - `src/background.ts`: icon click and shortcut, toolbar badge
 - `src/i18n/`: Korean and English strings
 
+## History
+
+Webside continues the Chrome extension from [ThreeLightStudio/context-os](https://github.com/ThreeLightStudio/context-os), an earlier project that also had a sync server and other clients. That repository is archived and keeps the earlier history; this one starts from the local-only extension.
+
 ## License
 
 MIT
