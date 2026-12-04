@@ -251,8 +251,13 @@
 .ws-composer__footer .ws-composer__hint { flex: 1; padding-left: 4px; }
 
 /* Attachments above the input */
-.ws-attach { display: flex; align-items: flex-start; gap: 6px; padding: 8px 6px 8px 12px; border-radius: var(--ws-radius-sm); background: var(--ws-mark-bg); color: var(--ws-on-mark); }
-.ws-attach__quote { flex: 1; margin: 0; min-width: 0; font-size: var(--ws-fs-quote); line-height: var(--ws-lh-quote); white-space: pre-wrap; }
+.ws-attach { flex: none; display: flex; align-items: flex-start; gap: 6px; padding: 8px 6px 8px 12px; border-radius: var(--ws-radius-sm); background: var(--ws-mark-bg); color: var(--ws-on-mark); }
+/* A preview only: a long selection is cut to three lines here so the input
+   always stays in reach. The memo is saved with the whole text. */
+.ws-attach__quote {
+  flex: 1; margin: 0; min-width: 0; font-size: var(--ws-fs-quote); line-height: var(--ws-lh-quote); white-space: pre-wrap;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
 
 /* Collapsed-timeline bar shown while the input is expanded */
 .ws-bar {
