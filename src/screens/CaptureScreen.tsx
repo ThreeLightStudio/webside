@@ -10,11 +10,24 @@ import { copyTextToClipboard, formatPageNotesForClipboard } from '../thoughtExpo
 import type { PageMemo } from '../types'
 import { isUndoOpen, startUndo } from '../undoWindow'
 import type { PendingUndo } from '../undoWindow'
-import { Button, Composer, EditingBar, EmptyState, HeaderSkeleton, HeaderStatus, IconButton, MemoRow, Notice, PageHeader, QuoteAttachment } from '../ui'
+import { Button, Composer, EditingBar, EmptyState, HeaderSkeleton, HeaderStatus, IconButton, MemoRow, Notice, PageHeader, QuoteAttachment, TermHelp } from '../ui'
 import type { MenuItem } from '../ui'
 import type { ScreenProps } from './types'
 import { useNoteDraft } from './useNoteDraft'
 import { usePagePreview } from './usePagePreview'
+
+const TERM_MARK = /\[\[(.+?)\]\]/
+
+/** Hint strings mark the word that explains itself as `[[word]]`. */
+function plainHint(text: string): string {
+  return text.replace(TERM_MARK, '$1')
+}
+
+function hintWithHelp(text: string, help: string) {
+  const match = TERM_MARK.exec(text)
+  if (!match) return text
+  return <>{text.slice(0, match.index)}<TermHelp term={match[1] ?? ''} help={help} />{text.slice(match.index + match[0].length)}</>
+}
 
 const COPIED_VISIBLE_MS = 3000
 const ERROR_VISIBLE_MS = 6000
@@ -32,7 +45,7 @@ export function CaptureLoading({ i18n }: { i18n: I18n }) {
       <Composer
         value="" onChange={() => {}} onSubmit={() => {}} label={t('capture.noteLabel')} placeholder={t('capture.placeholder')}
         disabled canSubmit={false} expanded={false} onExpandedChange={() => {}} submitLabel={t('capture.save')} submitLongLabel={t('capture.saveLong')}
-        expandLabel={t('capture.expand')} collapseLabel={t('capture.collapse')} hint={t('capture.hint', { shortcut: currentSaveShortcutLabel() })}
+        expandLabel={t('capture.expand')} collapseLabel={t('capture.collapse')} hint={plainHint(t('capture.hint', { shortcut: currentSaveShortcutLabel() }))}
       />
     </div>
   )
@@ -243,7 +256,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   }
   const blockedHint = (
     <>
-      {t('capture.hintBlocked', { shortcut })}
+      <span className="ws-composer__hint-text">{hintWithHelp(t('capture.hintBlocked', { shortcut }), t('capture.quoteHelpBlocked'))}</span>
       <button type="button" className="ws-composer__hint-action" aria-label={t('capture.allowSiteLabel')} onClick={allowSite}>{t('capture.allowSite')}</button>
     </>
   )
@@ -251,7 +264,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
     ? t('capture.hintUnsupported')
     : isEditing ? t('capture.hintEdit', { shortcut })
     : quoteBlocked ? blockedHint
-    : t('capture.hint', { shortcut })
+    : <span className="ws-composer__hint-text">{hintWithHelp(t('capture.hint', { shortcut }), t('capture.quoteHelp'))}</span>
 
   const copyControl = !canWrite || count === 0 ? undefined : copiedCount !== undefined ? (
     <HeaderStatus icon={<Check size={13} strokeWidth={2.5} aria-hidden="true" />}>
