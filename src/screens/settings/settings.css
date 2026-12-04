@@ -38,3 +38,5 @@
   padding: 2px 7px; border: var(--ws-border) solid var(--ws-line-input); border-radius: 6px;
   background: var(--ws-bg); color: var(--ws-text); font: inherit; font-size: var(--ws-fs-aux);
 }
+
+.ws-settings__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--ws-fs-ui); }

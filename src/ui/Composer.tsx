@@ -25,9 +25,9 @@ export type ComposerProps = {
   submitLongLabel: string
   expandLabel: string
   collapseLabel: string
-  hint: string
+  hint: ReactNode
   /** Hint of the expanded layout; defaults to `hint`. */
-  hintLong?: string
+  hintLong?: ReactNode
   /** Rendered above the box: quote, error, editing bar. */
   top?: ReactNode
   /** Called when the textarea gains focus. */

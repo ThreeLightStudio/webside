@@ -12,24 +12,33 @@ const kv = chromeKv()
 
 // ── Side panel ──────────────────────────────────────────────────────────────
 
-function openPanelOnActionClick() {
-  chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true }).catch(() => {})
+function configurePanelBehavior() {
+  // The extension handles the icon click itself (chrome.action.onClicked): only
+  // a click it handles grants activeTab, which lets the panel read the selected
+  // text of the tab it was opened on. openPanelOnActionClick would open the
+  // panel without that grant.
+  chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: false }).catch(() => {})
 }
 
-// The manifest has no popup, so the toolbar icon always opens the side panel.
 // Set this on every worker start so an updated or reloaded extension keeps it.
-openPanelOnActionClick()
+configurePanelBehavior()
 
-chrome.commands.onCommand.addListener((command, tab) => {
-  if (command !== TOGGLE_PANEL_COMMAND || !chrome.sidePanel || tab?.windowId == null) return
+function togglePanel(tab: chrome.tabs.Tab | undefined) {
+  if (!chrome.sidePanel || tab?.windowId == null) return
   const windowId = tab.windowId
-  // sidePanel.open() only works inside the shortcut's user gesture, so it must
-  // not wait on anything. It is a no-op when the panel is already open; in that
-  // case the open panel receives the message below and closes itself. A panel
-  // this call just created is not listening yet and stays open.
+  // sidePanel.open() only works inside the user gesture (shortcut or icon
+  // click), so it must not wait on anything. It is a no-op when the panel is
+  // already open; in that case the open panel receives the message below and
+  // closes itself. A panel this call just created is not listening yet and
+  // stays open.
   chrome.sidePanel.open({ windowId }).catch(() => {})
   chrome.runtime.sendMessage({ type: TOGGLE_SIDE_PANEL_MESSAGE, windowId }).catch(() => {})
+}
+
+chrome.commands.onCommand.addListener((command, tab) => {
+  if (command === TOGGLE_PANEL_COMMAND) togglePanel(tab)
 })
+chrome.action.onClicked.addListener((tab) => togglePanel(tab))
 
 // ── Data ────────────────────────────────────────────────────────────────────
 
@@ -39,7 +48,7 @@ function migrated() {
 }
 
 chrome.runtime.onInstalled.addListener(() => {
-  openPanelOnActionClick()
+  configurePanelBehavior()
   void migrated().then(refreshVisibleTabBadges)
 })
 chrome.runtime.onStartup.addListener(() => { void migrated().then(refreshVisibleTabBadges) })

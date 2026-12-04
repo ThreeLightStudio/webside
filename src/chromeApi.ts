@@ -1,4 +1,5 @@
 import { openableTarget } from './pageRules'
+import { isAccessBlockable, originPatternForUrl } from './siteAccess'
 import type { ActiveTab } from './types'
 
 function hasChromeTabs() {
@@ -43,6 +44,8 @@ export function subscribeToActiveTab(onChange: (tab: ActiveTab) => void): () => 
 
 export type PageContext = {
   selectedText?: string
+  /** Reading was refused on a normal web page: the user could allow it for this site. */
+  blocked?: true
 }
 
 export const MAX_SELECTED_TEXT_CHARS = 8000
@@ -57,9 +60,10 @@ function collectPageContext(maxSelectedChars: number): { selectedText: string } 
 /**
  * Reads the selection from the tab being annotated. Pages that refuse script
  * injection (chrome://, the Web Store, PDFs, …) simply yield no extra context:
- * saving a memo must never depend on this.
+ * saving a memo must never depend on this. A refusal on a normal web page
+ * (no activeTab grant, no site access) is reported as `blocked`.
  */
-export async function readPageContext(tabId: number | undefined): Promise<PageContext> {
+export async function readPageContext(tabId: number | undefined, url?: string): Promise<PageContext> {
   if (tabId == null || typeof chrome === 'undefined' || !chrome.scripting?.executeScript) return {}
   try {
     const injection = chrome.scripting.executeScript({ target: { tabId }, func: collectPageContext, args: [MAX_SELECTED_TEXT_CHARS] })
@@ -69,7 +73,64 @@ export async function readPageContext(tabId: number | undefined): Promise<PageCo
     if (!result) return {}
     return typeof result.selectedText === 'string' && result.selectedText ? { selectedText: result.selectedText } : {}
   } catch {
-    return {}
+    return isAccessBlockable(url) ? { blocked: true } : {}
+  }
+}
+
+// ── Site access (optional host permissions) ─────────────────────────────────
+
+const ALL_SITES = { origins: ['<all_urls>'] }
+
+/** False in the Vite dev server, where there is no chrome.permissions. */
+export function hasPermissionsApi() {
+  return typeof chrome !== 'undefined' && Boolean(chrome.permissions)
+}
+
+export async function hasAllSitesAccess(): Promise<boolean> {
+  if (!hasPermissionsApi()) return false
+  try {
+    return await chrome.permissions.contains(ALL_SITES)
+  } catch {
+    return false
+  }
+}
+
+/** Call directly inside a click handler: Chrome needs the user gesture. */
+export async function requestAllSitesAccess(): Promise<boolean> {
+  if (!hasPermissionsApi()) return false
+  try {
+    return await chrome.permissions.request(ALL_SITES)
+  } catch {
+    return false
+  }
+}
+
+export async function removeAllSitesAccess(): Promise<boolean> {
+  if (!hasPermissionsApi()) return false
+  try {
+    return await chrome.permissions.remove(ALL_SITES)
+  } catch {
+    return false
+  }
+}
+
+/** Asks for the site of `url` only. Call directly inside a click handler (no await before it). */
+export function requestSiteAccess(url: string): Promise<boolean> {
+  const pattern = originPatternForUrl(url)
+  if (!pattern || !hasPermissionsApi()) return Promise.resolve(false)
+  return chrome.permissions.request({ origins: [pattern] }).catch(() => false)
+}
+
+/** Calls back whenever site access is granted or removed, here or elsewhere. */
+export function subscribeAccessChanges(onChange: () => void): () => void {
+  if (!hasPermissionsApi() || !chrome.permissions.onAdded) return () => {}
+  const { onAdded, onRemoved } = chrome.permissions
+  onAdded.addListener(onChange)
+  onRemoved.addListener(onChange)
+  // The typings of these two events omit removeListener, which exists at runtime.
+  return () => {
+    ;(onAdded as unknown as chrome.events.Event<() => void>).removeListener(onChange)
+    ;(onRemoved as unknown as chrome.events.Event<() => void>).removeListener(onChange)
   }
 }
 

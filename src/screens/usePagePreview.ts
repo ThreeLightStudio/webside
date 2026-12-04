@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
-import { readPageContext } from '../chromeApi'
+import { readPageContext, subscribeAccessChanges } from '../chromeApi'
 import { normalizeUrl } from '../normalizeUrl'
 import { quoteAfterDismiss, quoteAfterRead, selectedTextForSave, UNREAD_QUOTE } from '../quotePreview'
 import type { QuotePreviewState } from '../quotePreview'
@@ -20,6 +20,8 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean, inputRef
   /** The read in flight, so a save started right after it waits for what will be shown. */
   const pendingRef = useRef<Promise<void> | undefined>(undefined)
   const [quoteText, setQuoteText] = useState<string | undefined>(undefined)
+  /** The last read of this tab was refused on a normal web page. */
+  const [quoteBlocked, setQuoteBlocked] = useState(false)
 
   useEffect(() => {
     tabRef.current = tab
@@ -35,8 +37,9 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean, inputRef
     const current = tabRef.current
     if (!current || !enabledRef.current) return Promise.resolve()
     const seq = ++seqRef.current
-    const pending = readPageContext(current.tabId).then((context) => {
+    const pending = readPageContext(current.tabId, current.url).then((context) => {
       if (seq !== seqRef.current) return
+      setQuoteBlocked(context.blocked === true)
       apply(quoteAfterRead(stateRef.current, context.selectedText))
     }).catch(() => {})
     pendingRef.current = pending
@@ -46,6 +49,7 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean, inputRef
   /** Forget what was read; the next read starts fresh (after a save, or on another page). */
   const reset = useCallback(() => {
     seqRef.current += 1
+    setQuoteBlocked(false)
     apply(UNREAD_QUOTE)
   }, [apply])
 
@@ -60,6 +64,9 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean, inputRef
     reset()
     if (pageKey !== undefined && document.activeElement === inputRef.current) void refresh()
   }, [pageKey, tabId, reset, refresh, inputRef])
+
+  // Allowing or removing site access changes what can be read: read again.
+  useEffect(() => subscribeAccessChanges(() => { void refresh() }), [refresh])
 
   useEffect(() => {
     const onVisibilityChange = () => { if (document.visibilityState === 'visible') void refresh() }
@@ -81,10 +88,10 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean, inputRef
   const forSave = useCallback(async (): Promise<{ selectedText?: string }> => {
     await pendingRef.current
     const state = stateRef.current
-    const fresh = state.read ? {} : await readPageContext(tabRef.current?.tabId)
+    const fresh = state.read ? {} : await readPageContext(tabRef.current?.tabId, tabRef.current?.url)
     const selectedText = selectedTextForSave(state, fresh.selectedText)
     return selectedText ? { selectedText } : {}
   }, [])
 
-  return { quoteText, refresh, reset, dismissQuote, forSave }
+  return { quoteText, quoteBlocked, refresh, reset, dismissQuote, forSave }
 }

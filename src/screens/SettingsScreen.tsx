@@ -5,6 +5,7 @@ import { currentPlatform } from '../settingsModel'
 import { saveLocale } from '../store/settingsStore'
 import { IconButton, Notice } from '../ui'
 import { BackupCard } from './settings/BackupCard'
+import { QuotesCard } from './settings/QuotesCard'
 import { ShortcutsCard } from './settings/ShortcutsCard'
 import './settings/settings.css'
 import type { ScreenProps } from './types'
@@ -35,6 +36,7 @@ export function SettingsScreen({ kv, surface, memos, refreshMemos, localePrefere
       </header>
       <div className="ws-simple ws-settings">
         <BackupCard kv={kv} memos={memos} refreshMemos={refreshMemos} i18n={i18n} />
+        <QuotesCard i18n={i18n} />
         <section className="ws-card" aria-labelledby="ws-settings-language-title">
           <h2 className="ws-card__title" id="ws-settings-language-title">{t('settings.languageTitle')}</h2>
           <label>

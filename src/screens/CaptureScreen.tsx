@@ -1,5 +1,6 @@
 import { Check, ChevronDown, Copy, RotateCcw, Search, Settings, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { requestSiteAccess } from '../chromeApi'
 import { normalizeUrl } from '../normalizeUrl'
 import { daysBefore, groupMemosByDay } from '../pageNotes'
 import { canCaptureOnUrl, pageHostLabel } from '../pageRules'
@@ -235,9 +236,21 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   const isEditing = editing !== undefined
   const undoVisible = pendingUndo !== undefined && normalizeUrl(pendingUndo.memo.url) === pageKey
   const showTimeline = canWrite && (count > 0 || undoVisible)
+  const quoteBlocked = canWrite && !isEditing && preview.quoteBlocked
+  const allowSite = () => {
+    // Straight from the click: the permission prompt needs the user gesture.
+    void requestSiteAccess(activeTab.url).then((granted) => { if (granted) void preview.refresh() })
+  }
+  const blockedHint = (
+    <>
+      {t('capture.hintBlocked', { shortcut })}
+      <button type="button" className="ws-composer__hint-action" aria-label={t('capture.allowSiteLabel')} onClick={allowSite}>{t('capture.allowSite')}</button>
+    </>
+  )
   const hint = !canWrite
     ? t('capture.hintUnsupported')
     : isEditing ? t('capture.hintEdit', { shortcut })
+    : quoteBlocked ? blockedHint
     : t('capture.hint', { shortcut })
 
   const copyControl = !canWrite || count === 0 ? undefined : copiedCount !== undefined ? (
@@ -350,7 +363,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
         expandLabel={t('capture.expand')}
         collapseLabel={t('capture.collapse')}
         hint={hint}
-        hintLong={isEditing ? hint : t('capture.hintLong', { shortcut })}
+        hintLong={isEditing || quoteBlocked ? hint : t('capture.hintLong', { shortcut })}
         top={top}
         onFocus={() => { void preview.refresh() }}
       />

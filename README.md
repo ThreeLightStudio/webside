@@ -15,6 +15,7 @@ A Chrome extension for writing notes next to the page or video you are viewing.
 3. Saved with each note:
    - the page URL and title
    - the **text you had selected** on the page (up to 8,000 characters)
+   Quotes are read on the tab where you opened Webside. To get them on other tabs too, allow one site with **Allow** on the note screen, or all sites in Settings.
 4. The panel follows the tab you switch to. On pages that have notes, the toolbar icon shows how many.
 5. **All notes** (the magnifier icon) groups notes by day and page. You can search note text, quotes, page titles and addresses, copy a date range, edit a note in place, or delete one (with a five-second undo). Activating a note opens its page.
 
@@ -55,7 +56,8 @@ The extension ID is fixed by the public `key` in `public/manifest.json`, so Chro
 | `storage`, `unlimitedStorage` | Notes, drafts and settings. `unlimitedStorage` lifts the 10 MB limit of extension storage. |
 | `tabs` | The URL and title of the tab you are viewing |
 | `sidePanel` | The side panel |
-| `scripting` + `<all_urls>` | Reading the selected text from the page you are viewing |
+| `activeTab` + `scripting` | Reading the selected text on the tab where you opened Webside (with the icon or the shortcut) |
+| Optional: all sites, or one site | Reading the selected text on other tabs. Asked only when you turn it on in Settings or press Allow on a note screen |
 | `clipboardWrite` | Copying notes |
 
 No page content, URL or note leaves the browser. On pages where script injection is blocked (`chrome://` pages, the Chrome Web Store, the PDF viewer), a note is saved with the URL and title only.
