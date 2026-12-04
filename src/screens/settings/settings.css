@@ -12,7 +12,8 @@
   background: var(--ws-bg); font-size: var(--ws-fs-quote);
 }
 .ws-settings__summary-muted { color: var(--ws-text-muted); text-align: right; }
-.ws-settings__actions { display: flex; gap: 8px; }
+/* Side by side while both labels fit; stacked when they do not (narrow panel, longer language). */
+.ws-settings__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .ws-settings__actions .ws-button { flex: 1; }
 
 .ws-settings__ask {
