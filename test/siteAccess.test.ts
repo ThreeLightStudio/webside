@@ -4,7 +4,7 @@ import { isAccessBlockable, originPatternForUrl } from '../src/siteAccess'
 describe('originPatternForUrl', () => {
   it('covers the whole site of a web page', () => {
     expect(originPatternForUrl('https://example.com/a/b?q=1#x')).toBe('https://example.com/*')
-    expect(originPatternForUrl('http://example.com:8080/')).toBe('http://example.com:8080/*')
+    expect(originPatternForUrl('http://example.com:8080/')).toBe('http://example.com/*')
     expect(originPatternForUrl('https://sub.example.com/')).toBe('https://sub.example.com/*')
   })
 

@@ -12,10 +12,14 @@ function parseWebUrl(url: string | undefined): URL | undefined {
   }
 }
 
-/** The host permission that covers a web page's whole site: `https://example.com/*`. Undefined for anything but http(s). */
+/**
+ * The host permission that covers a web page's whole site: `https://example.com/*`.
+ * The port is left out: Chrome host permissions cover every port of a host.
+ * Undefined for anything but http(s).
+ */
 export function originPatternForUrl(url: string | undefined): string | undefined {
   const parsed = parseWebUrl(url)
-  return parsed ? `${parsed.protocol}//${parsed.host}/*` : undefined
+  return parsed ? `${parsed.protocol}//${parsed.hostname}/*` : undefined
 }
 
 /**
