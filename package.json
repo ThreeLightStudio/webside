@@ -12,7 +12,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "verify": "pnpm typecheck && pnpm test && pnpm build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "store:zip": "pnpm verify && node store/zip.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",

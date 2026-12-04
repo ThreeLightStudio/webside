@@ -96,4 +96,4 @@ Notes on the description:
 - 2-Step Verification on the Google account.
 - Verified contact email (it cannot be changed later).
 - Trader / non-trader declaration.
-- Upload the ZIP of `dist/`, then fill the two tabs above.
+- Run `pnpm store:zip` and upload `webside-<version>.zip`, then fill the two tabs above. The package leaves out the manifest `key`, so the store version has a different ID from an unpacked install and does not share its notes; move them with export and import.

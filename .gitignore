@@ -12,5 +12,8 @@ coverage/
 .agents/
 .codex/
 
+# Store package (pnpm store:zip)
+webside-*.zip
+
 # Exported notes
 webside-notes-*.json
