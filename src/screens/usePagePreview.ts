@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { RefObject } from 'react'
 import { readPageContext, subscribeAccessChanges } from '../chromeApi'
 import { normalizeUrl } from '../normalizeUrl'
 import { quoteAfterDismiss, quoteAfterRead, selectedTextForSave, UNREAD_QUOTE } from '../quotePreview'
@@ -8,11 +7,11 @@ import type { ActiveTab } from '../types'
 
 /**
  * What would be attached to a memo written now: the selected text of the page.
- * Read when the input gains focus or the panel becomes
- * visible; the memo is saved with exactly what is shown. A page that cannot be
+ * Read when the page in view changes, when the input gains focus and when the
+ * panel becomes visible; the memo is saved with exactly what is shown. A page that cannot be
  * read simply shows nothing: writing never depends on this.
  */
-export function usePagePreview(tab: ActiveTab | null, enabled: boolean, inputRef: RefObject<HTMLTextAreaElement | null>) {
+export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
   const tabRef = useRef(tab)
   const enabledRef = useRef(enabled)
   const stateRef = useRef<QuotePreviewState>(UNREAD_QUOTE)
@@ -62,8 +61,10 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean, inputRef
   const tabId = tab?.tabId
   useEffect(() => {
     reset()
-    if (pageKey !== undefined && document.activeElement === inputRef.current) void refresh()
-  }, [pageKey, tabId, reset, refresh, inputRef])
+    // Read at once, focused or not: whether this tab can be read should show
+    // as soon as the tab changes, not only after the input is clicked.
+    if (pageKey !== undefined) void refresh()
+  }, [pageKey, tabId, reset, refresh])
 
   // Allowing or removing site access changes what can be read: read again.
   useEffect(() => subscribeAccessChanges(() => { void refresh() }), [refresh])

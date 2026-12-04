@@ -33,6 +33,8 @@ export function Notice({ tone = 'info', icon, action, className, children }: Not
 
 export type EmptyStateProps = {
   title: string
+  /** A small picture above the title, e.g. a lock for a page that cannot take notes. */
+  icon?: ReactNode
   children?: ReactNode
   /** `alert` for a failure, `status` for loading, none for a plain empty state. */
   role?: 'alert' | 'status'
@@ -40,9 +42,10 @@ export type EmptyStateProps = {
 }
 
 /** Centered title and one line of help, for empty, unsupported, loading and failed screens. */
-export function EmptyState({ title, children, role, action }: EmptyStateProps) {
+export function EmptyState({ title, icon, children, role, action }: EmptyStateProps) {
   return (
     <div className="ws-empty" role={role}>
+      {icon ? <span className="ws-empty__icon" aria-hidden="true">{icon}</span> : null}
       {title ? <strong className="ws-empty__title">{title}</strong> : null}
       {children ? <p className="ws-empty__body">{children}</p> : null}
       {action ? <div className="ws-empty__action">{action}</div> : null}

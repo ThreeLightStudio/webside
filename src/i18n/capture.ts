@@ -2,7 +2,7 @@
 const ko = {
   'capture.noteLabel': '메모',
   'capture.placeholder': '보면서 떠오른 것을 적으세요',
-  'capture.placeholderUnsupported': '새 탭이나 웹페이지에서 메모할 수 있어요',
+  'capture.placeholderUnsupported': '이 페이지에서는 적을 수 없어요',
   'capture.save': '메모 남기기',
   'capture.saveLong': '남기기',
   'capture.saveEdit': '고친 내용 저장',
@@ -50,7 +50,7 @@ const ko = {
 const en: Record<keyof typeof ko, string> = {
   'capture.noteLabel': 'Note',
   'capture.placeholder': 'Write what comes to mind',
-  'capture.placeholderUnsupported': 'You can write notes on a new tab or a web page',
+  'capture.placeholderUnsupported': 'Notes are off on this page',
   'capture.save': 'Save note',
   'capture.saveLong': 'Save',
   'capture.saveEdit': 'Save changes',

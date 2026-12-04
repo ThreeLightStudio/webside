@@ -125,6 +125,7 @@
   padding: 24px 40px;
   text-align: center;
 }
+.ws-empty__icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 6px; border-radius: 50%; background: var(--ws-hover); color: var(--ws-text-muted); }
 .ws-empty__title { font-size: var(--ws-fs-screen-title); font-weight: var(--ws-fw-strong); }
 .ws-empty__body { margin: 0; font-size: var(--ws-fs-quote); line-height: var(--ws-lh-quote); color: var(--ws-text-muted); }
 .ws-empty__action { margin-top: 8px; }
@@ -219,6 +220,7 @@
   line-height: var(--ws-lh-input);
 }
 .ws-composer__input--filled { min-height: 62px; }
+.ws-composer__input:disabled { overflow: hidden; }
 .ws-composer__input::placeholder { color: var(--ws-text-muted); opacity: 1; }
 .ws-composer__hint { position: relative; display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 4px; font-size: var(--ws-fs-aux); color: var(--ws-text-muted); }
 .ws-composer__hint-text { flex: 1; min-width: 0; }

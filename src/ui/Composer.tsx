@@ -1,4 +1,4 @@
-import { ArrowUp, Check, Maximize2, Minimize2, Pencil, X } from 'lucide-react'
+import { ArrowUp, Check, Lock, Maximize2, Minimize2, Pencil, X } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import type { KeyboardEvent, ReactNode, Ref } from 'react'
 import { Button } from './Button'
@@ -19,7 +19,7 @@ export type ComposerProps = {
   expanded: boolean
   onExpandedChange: (expanded: boolean) => void
   /** Icon of the submit button: arrow for a new note, check when saving an edit. */
-  submitIcon?: 'send' | 'check'
+  submitIcon?: 'send' | 'check' | 'lock'
   submitLabel: string
   /** Text of the submit button in the expanded layout ("남기기"). */
   submitLongLabel: string
@@ -76,7 +76,7 @@ export function Composer({
     }
   }
 
-  const SubmitIcon = submitIcon === 'check' ? Check : ArrowUp
+  const SubmitIcon = submitIcon === 'check' ? Check : submitIcon === 'lock' ? Lock : ArrowUp
   const toggle = (
     <IconButton
       variant="field"

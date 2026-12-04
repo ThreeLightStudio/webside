@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Copy, RotateCcw, Search, Settings, Undo2 } from 'lucide-react'
+import { Check, ChevronDown, Copy, Lock, RotateCcw, Search, Settings, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { requestSiteAccess } from '../chromeApi'
 import { normalizeUrl } from '../normalizeUrl'
@@ -63,7 +63,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   const pageMemos = useMemo(() => (pageUrl ? memosForUrl(memos, pageUrl) : []), [memos, pageUrl])
 
   const { note, changeNote, clearNote } = useNoteDraft(kv, canWrite ? pageUrl : undefined)
-  const preview = usePagePreview(activeTab, canWrite, inputRef)
+  const preview = usePagePreview(activeTab, canWrite)
 
   const [expanded, setExpanded] = useState(false)
   const [editing, setEditing] = useState<{ id: string; time: string } | undefined>(undefined)
@@ -356,7 +356,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
       ) : canWrite ? (
         <EmptyState title={t('capture.emptyTitle')}>{t('capture.emptyBody')}</EmptyState>
       ) : (
-        <EmptyState title={t('capture.unsupportedTitle')}>{t('capture.unsupportedBody')}</EmptyState>
+        <EmptyState icon={<Lock size={22} strokeWidth={2} />} title={t('capture.unsupportedTitle')}>{t('capture.unsupportedBody')}</EmptyState>
       )}
       <Composer
         inputRef={inputRef}
@@ -370,7 +370,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
         canSubmit={!saving && (isEditing ? editText : note).trim() !== ''}
         expanded={expanded && canWrite}
         onExpandedChange={setExpanded}
-        submitIcon={isEditing ? 'check' : 'send'}
+        submitIcon={!canWrite ? 'lock' : isEditing ? 'check' : 'send'}
         submitLabel={isEditing ? t('capture.saveEdit') : t('capture.save')}
         submitLongLabel={t('capture.saveLong')}
         expandLabel={t('capture.expand')}
