@@ -103,4 +103,4 @@ Webside continues the Chrome extension from [ThreeLightStudio/context-os](https:
 
 ## License
 
-MIT
+[MIT](LICENSE). The license covers the code. The Webside name and icon are not licensed for use in other products.

@@ -103,4 +103,4 @@ Webside는 [ThreeLightStudio/context-os](https://github.com/ThreeLightStudio/con
 
 ## 라이선스
 
-MIT
+[MIT](LICENSE). 라이선스는 코드에 적용됩니다. Webside 이름과 아이콘은 다른 제품에 쓰도록 허락한 것이 아닙니다.
