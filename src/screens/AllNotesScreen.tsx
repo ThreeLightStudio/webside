@@ -91,7 +91,20 @@ export function AllNotesScreen({ kv, memos, refreshMemos, i18n, navigate }: Scre
     return undefined
   }, [locale, memos, t])
 
-  const startEdit = useCallback((memo: PageMemo) => setEditingId(memo.id), [])
+  // Unsaved text in an open editor is not thrown away by starting another edit:
+  // the open editor gets the focus back instead, to be saved or cancelled first.
+  const editingIdRef = useRef<string | undefined>(undefined)
+  editingIdRef.current = editingId
+  const editDirtyRef = useRef(false)
+  const setEditDirty = useCallback((dirty: boolean) => { editDirtyRef.current = dirty }, [])
+  const startEdit = useCallback((memo: PageMemo) => {
+    const open = editingIdRef.current
+    if (open !== undefined && open !== memo.id && editDirtyRef.current) {
+      document.querySelector<HTMLTextAreaElement>('.ws-an-memo--editing textarea')?.focus()
+      return
+    }
+    setEditingId(memo.id)
+  }, [])
 
   const cancelEdit = useCallback((memo: PageMemo) => {
     setEditingId(undefined)
@@ -265,6 +278,7 @@ export function AllNotesScreen({ kv, memos, refreshMemos, i18n, navigate }: Scre
                           onOpen={openMemo}
                           onCopy={copyMemo}
                           onStartEdit={startEdit}
+                          onEditDirtyChange={setEditDirty}
                           onDelete={deleteMemo}
                           onCancelEdit={cancelEdit}
                           onSaveEdit={saveEdit}

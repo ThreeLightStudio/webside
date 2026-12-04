@@ -32,6 +32,8 @@ export type NoteRowProps = {
   onOpen: (memo: PageMemo) => void
   onCopy: (memo: PageMemo) => void
   onStartEdit: (memo: PageMemo) => void
+  /** Whether the open editor holds text that differs from the saved note. */
+  onEditDirtyChange: (dirty: boolean) => void
   onDelete: (memo: PageMemo) => void
   onCancelEdit: (memo: PageMemo) => void
   /** Resolves to true once saved; false keeps the editor open with its text. */
@@ -73,13 +75,19 @@ function ReadingRow({ memo, query, time, text, onOpen, onCopy, onStartEdit, onDe
   )
 }
 
-function EditingRow({ memo, time, text, onCancelEdit, onSaveEdit }: NoteRowProps) {
+function EditingRow({ memo, time, text, onCancelEdit, onSaveEdit, onEditDirtyChange }: NoteRowProps) {
   const [value, setValue] = useState(memo.note)
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const savingRef = useRef(false)
   const canSave = !saving && value.trim() !== ''
+  const dirty = value !== memo.note
+
+  useEffect(() => {
+    onEditDirtyChange(dirty)
+    return () => onEditDirtyChange(false)
+  }, [dirty, onEditDirtyChange])
 
   useEffect(() => {
     const input = inputRef.current
