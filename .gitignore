@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Local agent/editor state
+.claude/
+.serena/
+.agents/
+.codex/
+
+# Exported notes
+webside-notes-*.json

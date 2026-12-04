@@ -1,0 +1,372 @@
+import { Check, ChevronDown, Copy, RotateCcw, Search, Settings, Undo2 } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { openPage } from '../chromeApi'
+import { normalizeUrl } from '../normalizeUrl'
+import { daysBefore, formatMediaTime, groupMemosByDay, noteOpenUrl } from '../pageNotes'
+import { canCaptureOnUrl, pageHostLabel } from '../pageRules'
+import { currentSaveShortcutLabel } from '../shortcut'
+import { memosForUrl, putMemo, removeMemo, updateMemoNote } from '../store/memoStore'
+import { copyTextToClipboard, formatPageNotesForClipboard } from '../thoughtExport'
+import type { PageMemo } from '../types'
+import { isUndoOpen, startUndo } from '../undoWindow'
+import type { PendingUndo } from '../undoWindow'
+import { Button, Composer, EditingBar, EmptyState, HeaderSkeleton, HeaderStatus, IconButton, MediaChip, MemoRow, Notice, PageHeader, QuoteAttachment } from '../ui'
+import type { MenuItem } from '../ui'
+import type { ScreenProps } from './types'
+import { useNoteDraft } from './useNoteDraft'
+import { usePagePreview } from './usePagePreview'
+
+const COPIED_VISIBLE_MS = 3000
+const ERROR_VISIBLE_MS = 6000
+const FRESH_VISIBLE_MS = 60_000
+
+type I18n = ScreenProps['i18n']
+
+/** The app while it opens: grey header, a status line and a disabled input. */
+export function CaptureLoading({ i18n }: { i18n: I18n }) {
+  const { t } = i18n
+  return (
+    <div className="ws-screen">
+      <HeaderSkeleton />
+      <div className="ws-empty" role="status"><p className="ws-empty__body">{t('app.loading')}</p></div>
+      <Composer
+        value="" onChange={() => {}} onSubmit={() => {}} label={t('capture.noteLabel')} placeholder={t('capture.placeholder')}
+        disabled canSubmit={false} expanded={false} onExpandedChange={() => {}} submitLabel={t('capture.save')} submitLongLabel={t('capture.saveLong')}
+        expandLabel={t('capture.expand')} collapseLabel={t('capture.collapse')} hint={t('capture.hint', { shortcut: currentSaveShortcutLabel() })}
+      />
+    </div>
+  )
+}
+
+export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, navigate }: ScreenProps) {
+  const { t, locale, formatDate } = i18n
+  const shortcut = currentSaveShortcutLabel()
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const timelineRef = useRef<HTMLDivElement>(null)
+
+  const pageUrl = activeTab?.url
+  const canWrite = canCaptureOnUrl(pageUrl)
+  const pageKey = pageUrl ? normalizeUrl(pageUrl) : undefined
+  const pageMemos = useMemo(() => (pageUrl ? memosForUrl(memos, pageUrl) : []), [memos, pageUrl])
+
+  const { note, changeNote, clearNote } = useNoteDraft(kv, canWrite ? pageUrl : undefined)
+  const preview = usePagePreview(activeTab, canWrite, inputRef)
+
+  const [expanded, setExpanded] = useState(false)
+  const [editing, setEditing] = useState<{ id: string; time: string } | undefined>(undefined)
+  const [editText, setEditText] = useState('')
+  const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
+  const [saveFailed, setSaveFailed] = useState<'save' | 'edit' | undefined>(undefined)
+  const [freshId, setFreshId] = useState<string | undefined>(undefined)
+  const [pendingUndo, setPendingUndo] = useState<PendingUndo | undefined>(undefined)
+  const [copiedCount, setCopiedCount] = useState<number | undefined>(undefined)
+  const [transientError, setTransientError] = useState<string | undefined>(undefined)
+
+  // Another page: nothing of the previous one (edit, error, fresh mark) carries over.
+  useEffect(() => {
+    setEditing(undefined)
+    setSaveFailed(undefined)
+    setFreshId(undefined)
+    setCopiedCount(undefined)
+    setTransientError(undefined)
+  }, [pageKey])
+
+  useEffect(() => {
+    if (copiedCount === undefined) return
+    const timer = setTimeout(() => setCopiedCount(undefined), COPIED_VISIBLE_MS)
+    return () => clearTimeout(timer)
+  }, [copiedCount])
+
+  useEffect(() => {
+    if (!transientError) return
+    const timer = setTimeout(() => setTransientError(undefined), ERROR_VISIBLE_MS)
+    return () => clearTimeout(timer)
+  }, [transientError])
+
+  useEffect(() => {
+    if (!freshId) return
+    const timer = setTimeout(() => setFreshId(undefined), FRESH_VISIBLE_MS)
+    return () => clearTimeout(timer)
+  }, [freshId])
+
+  useEffect(() => {
+    if (!pendingUndo) return
+    const timer = setTimeout(() => setPendingUndo(undefined), Math.max(0, pendingUndo.expiresAt - Date.now()))
+    return () => clearTimeout(timer)
+  }, [pendingUndo])
+
+  // The newest memo is at the bottom: keep it in view when memos arrive or the page changes.
+  const lastMemoId = pageMemos[0]?.id
+  useEffect(() => {
+    const element = timelineRef.current
+    if (element) element.scrollTop = element.scrollHeight
+  }, [lastMemoId, pageKey, pendingUndo, expanded])
+
+  const submitNew = useCallback(async () => {
+    if (!activeTab || !canWrite || savingRef.current) return
+    const text = note.trim()
+    if (!text) return
+    savingRef.current = true
+    setSaving(true)
+    try {
+      // Pages that cannot be read give no quote or video position; the memo is saved all the same.
+      const attached = await preview.forSave()
+      const memo: PageMemo = {
+        id: crypto.randomUUID(),
+        url: activeTab.url,
+        ...(activeTab.title ? { title: activeTab.title } : {}),
+        note: text,
+        ...attached,
+        createdAt: new Date().toISOString()
+      }
+      try {
+        await putMemo(kv, memo)
+      } catch {
+        // Nothing was saved: the text stays in the input.
+        setSaveFailed('save')
+        return
+      }
+      setSaveFailed(undefined)
+      clearNote(memo.url)
+      setFreshId(memo.id)
+      // The quote and video position were used; the next memo starts from a fresh read.
+      preview.reset()
+      if (document.activeElement === inputRef.current) void preview.refresh()
+      await refreshMemos()
+    } finally {
+      savingRef.current = false
+      setSaving(false)
+    }
+  }, [activeTab, canWrite, clearNote, kv, note, preview, refreshMemos])
+
+  const startEdit = useCallback((memo: PageMemo) => {
+    setSaveFailed(undefined)
+    setEditing({ id: memo.id, time: formatDate(new Date(memo.createdAt), { timeStyle: 'short' }) })
+    setEditText(memo.note)
+    // The textarea keeps its place in the tree, so focus it once the text is in.
+    requestAnimationFrame(() => {
+      const input = inputRef.current
+      if (!input) return
+      input.focus()
+      input.setSelectionRange(input.value.length, input.value.length)
+    })
+  }, [formatDate])
+
+  const cancelEdit = useCallback(() => {
+    setEditing(undefined)
+    setSaveFailed(undefined)
+    inputRef.current?.focus()
+  }, [])
+
+  const submitEdit = useCallback(async () => {
+    if (!editing || savingRef.current || editText.trim() === '') return
+    savingRef.current = true
+    setSaving(true)
+    try {
+      await updateMemoNote(kv, editing.id, editText, new Date())
+      setEditing(undefined)
+      setSaveFailed(undefined)
+      await refreshMemos()
+    } catch {
+      setSaveFailed('edit')
+    } finally {
+      savingRef.current = false
+      setSaving(false)
+    }
+  }, [editText, editing, kv, refreshMemos])
+
+  const deleteMemo = useCallback(async (memo: PageMemo) => {
+    try {
+      const removed = await removeMemo(kv, memo.id)
+      if (!removed) return
+      if (editing?.id === memo.id) setEditing(undefined)
+      // A second delete replaces the bar: only the latest one can be undone.
+      setPendingUndo(startUndo(removed, Date.now()))
+      await refreshMemos()
+    } catch {
+      setTransientError(t('capture.deleteError'))
+    }
+  }, [editing?.id, kv, refreshMemos, t])
+
+  const undoDelete = useCallback(async () => {
+    const pending = pendingUndo
+    if (!isUndoOpen(pending, Date.now())) return
+    try {
+      // The same id and creation time: the memo returns to where it was.
+      await putMemo(kv, pending.memo)
+      setPendingUndo(undefined)
+      await refreshMemos()
+    } catch {
+      setTransientError(t('capture.undoError'))
+    }
+  }, [kv, pendingUndo, refreshMemos, t])
+
+  const copyMemos = useCallback(async (list: PageMemo[]) => {
+    if (!activeTab) return
+    try {
+      await copyTextToClipboard(formatPageNotesForClipboard(list, { title: activeTab.title, url: activeTab.url }, locale), locale)
+      setCopiedCount(list.length)
+    } catch {
+      setTransientError(t('capture.copyError'))
+    }
+  }, [activeTab, locale, t])
+
+  const openMedia = useCallback((memo: PageMemo) => {
+    void openPage(noteOpenUrl(memo), activeTab?.tabId != null ? { tabId: activeTab.tabId } : {})
+  }, [activeTab?.tabId])
+
+  const menuFor = (memo: PageMemo): MenuItem[] => [
+    { id: 'copy', label: t('capture.menuCopy'), onSelect: () => { void copyMemos([memo]) } },
+    { id: 'edit', label: t('capture.menuEdit'), onSelect: () => startEdit(memo) },
+    { id: 'delete', label: t('capture.menuDelete'), danger: true, onSelect: () => { void deleteMemo(memo) } }
+  ]
+
+  if (!activeTab) return <CaptureLoading i18n={i18n} />
+
+  const host = pageHostLabel(activeTab.url)
+  const count = pageMemos.length
+  const subtitle = !canWrite
+    ? activeTab.url
+    : count === 0 ? t('capture.summaryNone', { host }) : t(count === 1 ? 'capture.summaryOne' : 'capture.summary', { host, count })
+  const timeOf = (memo: PageMemo) => formatDate(new Date(memo.createdAt), { timeStyle: 'short' })
+  const dayLabel = (day: Date) => {
+    const diff = daysBefore(day, new Date())
+    if (diff === 0) return t('time.today')
+    if (diff === 1) return t('time.yesterday')
+    return formatDate(day, { dateStyle: 'long' })
+  }
+
+  const isEditing = editing !== undefined
+  const mediaLabel = (seconds: number) => t('capture.mediaChip', { time: formatMediaTime(seconds) })
+  const undoVisible = pendingUndo !== undefined && normalizeUrl(pendingUndo.memo.url) === pageKey
+  const showTimeline = canWrite && (count > 0 || undoVisible)
+  const hint = !canWrite
+    ? t('capture.hintUnsupported')
+    : isEditing ? t('capture.hintEdit', { shortcut })
+    : preview.mediaTime !== undefined ? t('capture.hintMedia', { shortcut })
+    : t('capture.hint', { shortcut })
+
+  const copyControl = !canWrite || count === 0 ? undefined : copiedCount !== undefined ? (
+    <HeaderStatus icon={<Check size={13} strokeWidth={2.5} aria-hidden="true" />}>
+      {t(copiedCount === 1 ? 'capture.copiedOne' : 'capture.copied', { count: copiedCount })}
+    </HeaderStatus>
+  ) : (
+    <Button variant="text" icon={<Copy size={13} aria-hidden="true" />} onClick={() => { void copyMemos(pageMemos) }}>{t('capture.copyAll')}</Button>
+  )
+
+  const failure = saveFailed === 'edit' ? t('capture.editError') : saveFailed === 'save' ? t('capture.saveError') : transientError
+  const top = (
+    <>
+      {failure ? (
+        <Notice
+          tone="error"
+          action={saveFailed ? { label: t('capture.retry'), icon: <RotateCcw size={14} aria-hidden="true" />, onClick: () => { void (saveFailed === 'edit' ? submitEdit() : submitNew()) } } : undefined}
+        >
+          {failure}
+        </Notice>
+      ) : null}
+      {isEditing ? (
+        <EditingBar text={t('capture.editing', { time: editing.time })} cancelLabel={t('capture.cancel')} onCancel={cancelEdit} />
+      ) : (
+        <>
+          {preview.quoteText ? <QuoteAttachment text={preview.quoteText} removeLabel={t('capture.quoteRemove')} onRemove={preview.dismissQuote} /> : null}
+          {preview.mediaTime !== undefined ? <MediaChip>{mediaLabel(preview.mediaTime)}</MediaChip> : null}
+        </>
+      )}
+    </>
+  )
+
+  const newest = pageMemos[0]
+  const barLabel = t(count === 1 ? 'capture.collapsedBarOne' : 'capture.collapsedBar', { count })
+
+  return (
+    <div className={`ws-screen ws-capture${expanded ? ' ws-capture--expanded' : ''}`}>
+      <PageHeader
+        title={activeTab.title || t('capture.pageTitleFallback')}
+        subtitle={subtitle}
+        actions={
+          <>
+            <IconButton label={t('nav.allNotes')} icon={<Search size={18} aria-hidden="true" />} onClick={() => navigate('allNotes')} />
+            <IconButton label={t('nav.settings')} icon={<Settings size={18} aria-hidden="true" />} onClick={() => navigate('settings')} />
+          </>
+        }
+        trailing={copyControl}
+      />
+      {expanded && canWrite ? (
+        count > 0 && newest ? (
+          <button type="button" className="ws-bar" aria-expanded="false" onClick={() => setExpanded(false)}>
+            <ChevronDown size={15} aria-hidden="true" />
+            <span className="ws-bar__label">{barLabel}</span>
+            <span className="ws-bar__latest">{timeOf(newest)} · {newest.note}</span>
+          </button>
+        ) : null
+      ) : showTimeline ? (
+        <div className="ws-timeline" ref={timelineRef}>
+          <ol className="ws-timeline__list">
+            {groupMemosByDay(pageMemos).flatMap((group) => [
+              <li key={`day-${group.day.getTime()}`} className="ws-timeline__day">{dayLabel(group.day)}</li>,
+              ...group.memos.map((memo) => {
+                const seekable = memo.mediaTimeSeconds !== undefined && noteOpenUrl(memo) !== memo.url
+                const fresh = memo.id === freshId
+                return (
+                  <MemoRow
+                    key={memo.id}
+                    time={fresh ? t('time.justNow') : timeOf(memo)}
+                    note={memo.note}
+                    {...(memo.selectedText ? { quote: memo.selectedText } : {})}
+                    {...(memo.mediaTimeSeconds !== undefined ? { mediaLabel: mediaLabel(memo.mediaTimeSeconds) } : {})}
+                    {...(seekable ? { onMediaClick: () => openMedia(memo), mediaTitle: t('capture.openAtTime') } : {})}
+                    fresh={fresh}
+                    current={editing?.id === memo.id}
+                    status={fresh ? (
+                      <span role="status" className="ws-memo__status"><Check size={13} strokeWidth={2.5} aria-hidden="true" />{t('capture.justSaved')}</span>
+                    ) : undefined}
+                    menuItems={menuFor(memo)}
+                    moreLabel={t('note.moreActions')}
+                    menuLabel={t('note.moreActions')}
+                    showMoreLabel={t('note.showMore')}
+                    showLessLabel={t('note.showLess')}
+                  />
+                )
+              })
+            ])}
+            {undoVisible ? (
+              <li key="undo" className="ws-timeline__undo">
+                <Notice tone="undo" action={{ label: t('capture.undo'), icon: <Undo2 size={14} aria-hidden="true" />, onClick: () => { void undoDelete() } }}>
+                  {t('capture.deleted')}
+                </Notice>
+              </li>
+            ) : null}
+          </ol>
+        </div>
+      ) : canWrite ? (
+        <EmptyState title={t('capture.emptyTitle')}>{t('capture.emptyBody')}</EmptyState>
+      ) : (
+        <EmptyState title={t('capture.unsupportedTitle')}>{t('capture.unsupportedBody')}</EmptyState>
+      )}
+      <Composer
+        inputRef={inputRef}
+        value={isEditing ? editText : note}
+        onChange={isEditing ? setEditText : changeNote}
+        onSubmit={() => { void (isEditing ? submitEdit() : submitNew()) }}
+        {...(isEditing ? { onCancel: cancelEdit } : {})}
+        label={t('capture.noteLabel')}
+        placeholder={canWrite ? t('capture.placeholder') : t('capture.placeholderUnsupported')}
+        disabled={!canWrite}
+        canSubmit={!saving && (isEditing ? editText : note).trim() !== ''}
+        expanded={expanded && canWrite}
+        onExpandedChange={setExpanded}
+        submitIcon={isEditing ? 'check' : 'send'}
+        submitLabel={isEditing ? t('capture.saveEdit') : t('capture.save')}
+        submitLongLabel={t('capture.saveLong')}
+        expandLabel={t('capture.expand')}
+        collapseLabel={t('capture.collapse')}
+        hint={hint}
+        hintLong={isEditing ? hint : t('capture.hintLong', { shortcut })}
+        top={top}
+        onFocus={() => { void preview.refresh() }}
+      />
+    </div>
+  )
+}

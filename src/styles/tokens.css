@@ -1,0 +1,104 @@
+/*
+ * Webside design tokens. Values come from the confirmed Token-Color,
+ * Token-Type and Token-Space boards. Light is the default; dark follows
+ * the browser through prefers-color-scheme. Components use only these
+ * variables for colour, type, space and radius.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Colour (light) */
+  --ws-bg: #F6F6F4;
+  --ws-surface: #FFFFFF;
+  --ws-text: #1B1B1A;
+  --ws-text-muted: #5F5F5B;
+  --ws-line: #E3E3DF;
+  --ws-line-input: #C6C6C0;
+  --ws-accent: #1B1B1A;
+  --ws-on-accent: #FFFFFF;
+  --ws-mark-bg: #FFF1B5;
+  --ws-on-mark: #3D3200;
+  --ws-highlighter: #FFE14D;
+  --ws-error: #B3261E;
+  --ws-error-bg: #FDECEA;
+  /* Not on the token board; read from the Capture screens. */
+  --ws-error-line: #F0C9C5;
+  --ws-row-active: #ECECE8;
+  --ws-expanded-bg: #FFFFFF;
+  --ws-expanded-bar-bg: #F6F6F4;
+  /* Not defined by the boards: hover is a faint wash of the text colour. */
+  --ws-hover: color-mix(in srgb, var(--ws-text) 6%, transparent);
+  --ws-shadow-color: rgba(27, 27, 26, 0.14);
+
+  /* Type */
+  --ws-font: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
+  --ws-fs-input: 16px;
+  --ws-lh-input: 1.65;
+  --ws-fs-input-long: 17px;
+  --ws-lh-input-long: 1.75;
+  --ws-fs-body: 15px;
+  --ws-lh-body: 1.65;
+  --ws-fs-screen-title: 15px;
+  --ws-lh-screen-title: 1.45;
+  --ws-fs-page-title: 14px;
+  --ws-lh-page-title: 1.45;
+  --ws-fs-ui: 14px;
+  --ws-fs-quote: 13.5px;
+  --ws-lh-quote: 1.6;
+  --ws-fs-help: 13px;
+  --ws-lh-help: 1.6;
+  --ws-fs-aux: 12.5px;
+  --ws-lh-aux: 1.45;
+  --ws-fw-regular: 400;
+  --ws-fw-strong: 600;
+
+  /* Hit sizes */
+  --ws-hit-xs: 28px;
+  --ws-hit-icon: 36px;
+  --ws-hit-secondary: 40px;
+  --ws-hit-primary: 44px;
+
+  /* Radius */
+  --ws-radius-xs: 7px;
+  --ws-radius-sm: 8px;
+  --ws-radius-md: 10px;
+  --ws-radius-lg: 12px;
+  --ws-radius-xl: 14px;
+
+  /* Space */
+  --ws-edge-left: 16px;
+  --ws-edge-right: 8px;
+  --ws-gap-memo: 20px;
+  --ws-gap-card: 12px;
+  --ws-pad-card: 16px;
+  --ws-pad-composer: 12px;
+  --ws-time-col: 66px; /* the boards drew 58px, which wraps "오전 10:10" */
+
+  /* Line and elevation */
+  --ws-border: 1px;
+  --ws-focus-width: 1.5px;
+  --ws-shadow-menu: 0 8px 24px var(--ws-shadow-color);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ws-bg: #1A1A19;
+    --ws-surface: #232322;
+    --ws-text: #ECEBE7;
+    --ws-text-muted: #A6A5A0;
+    --ws-line: #323230;
+    --ws-line-input: #4A4A47;
+    --ws-accent: #F2D55C;
+    --ws-on-accent: #2A2200;
+    --ws-mark-bg: #3A3212;
+    --ws-on-mark: #F3E6A8;
+    --ws-highlighter: #F2D55C;
+    --ws-error: #F2A59F;
+    --ws-error-bg: #3A1F1D;
+    --ws-error-line: #5C3431;
+    --ws-row-active: #2C2C2A;
+    --ws-expanded-bg: #1A1A19;
+    --ws-expanded-bar-bg: #232322;
+    --ws-shadow-color: rgba(0, 0, 0, 0.5);
+  }
+}
