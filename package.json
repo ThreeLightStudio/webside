@@ -1,6 +1,6 @@
 {
   "name": "webside",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Chrome extension for writing notes next to the page or video you are viewing. Notes stay in your browser.",
