@@ -38,6 +38,12 @@ Notes live in this browser profile. **Removing the extension removes its notes**
 
 Clearing browsing data does not remove extension storage.
 
+## Install
+
+Install Webside from the [Chrome Web Store](https://chromewebstore.google.com/detail/webside/jfjoeadafnajolphnlmapehjdimpklok).
+
+The store version and a copy loaded from source are separate installations with separate storage. To move notes from one to the other, export in Settings and import in the other.
+
 ## Install from source
 
 ```bash

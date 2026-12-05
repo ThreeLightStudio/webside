@@ -38,6 +38,12 @@ English: [README.md](README.md)
 
 인터넷 사용 기록을 삭제해도 확장의 저장소는 지워지지 않습니다.
 
+## 설치
+
+[Chrome 웹 스토어](https://chromewebstore.google.com/detail/webside/jfjoeadafnajolphnlmapehjdimpklok)에서 설치합니다.
+
+스토어판과 소스에서 로드한 확장은 서로 다른 설치이고 저장소도 따로입니다. 메모를 옮기려면 설정에서 내보내기 한 뒤 다른 쪽에서 가져오기 합니다.
+
 ## 소스에서 설치
 
 ```bash
