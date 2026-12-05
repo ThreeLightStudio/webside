@@ -2,6 +2,11 @@
 
 What changed for people who use Webside, by version. Each version listed here was published on the [Chrome Web Store](https://chromewebstore.google.com/detail/webside/jfjoeadafnajolphnlmapehjdimpklok). How versions are numbered is in [AGENTS.md](AGENTS.md#versions-and-releases).
 
+## 0.2.0 (2026-12-05)
+
+- On a tab where quotes cannot be read, the explanation behind the word "quote" now tells you that turning on "Read selected text on all sites" in Settings saves you from allowing each site, and has an "Open Settings" button that takes you to that switch.
+- The explanation of quotes is worded more plainly, in English and Korean.
+
 ## 0.1.0 (2026-12-05)
 
 The first version on the Chrome Web Store.
