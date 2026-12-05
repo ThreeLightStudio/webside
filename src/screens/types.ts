@@ -5,6 +5,9 @@ import type { ActiveTab, ChromeSurface, PageMemo } from '../types'
 
 export type ScreenName = 'capture' | 'allNotes' | 'settings'
 
+/** A part of a screen to bring into view when the screen opens. */
+export type ScreenFocus = 'quotes'
+
 /** What the app shell hands to every screen. */
 export type ScreenProps = {
   kv: Kv
@@ -16,5 +19,7 @@ export type ScreenProps = {
   activeTab: ActiveTab | null
   i18n: ReturnType<typeof createI18n>
   localePreference: LocalePreference
-  navigate: (screen: ScreenName) => void
+  navigate: (screen: ScreenName, focus?: ScreenFocus) => void
+  /** Set when the screen was opened to show one part of it. */
+  focus?: ScreenFocus
 }

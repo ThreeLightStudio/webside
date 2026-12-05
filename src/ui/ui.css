@@ -238,6 +238,13 @@
   width: min(300px, calc(100% - 8px)); box-sizing: border-box; padding: 10px 12px;
   border-radius: var(--ws-radius-md); background: var(--ws-text); color: var(--ws-bg);
   font-size: var(--ws-fs-aux); line-height: 1.55; box-shadow: var(--ws-shadow-menu);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+}
+/* Covers the gap between the word and the bubble, so the pointer can cross it. */
+.ws-term__tip::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 12px; }
+.ws-term__action {
+  padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 .ws-composer__editing { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 6px; font-size: var(--ws-fs-help); color: var(--ws-text); }
 .ws-composer__editing-text { flex: 1; }

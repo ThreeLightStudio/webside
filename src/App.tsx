@@ -6,7 +6,7 @@ import type { LocalePreference } from './i18n'
 import { AllNotesScreen } from './screens/AllNotesScreen'
 import { CaptureLoading, CaptureScreen } from './screens/CaptureScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
-import type { ScreenName } from './screens/types'
+import type { ScreenFocus, ScreenName } from './screens/types'
 import { closeSidePanelOnToggle } from './sidePanelToggle'
 import { chromeKv } from './store/kv'
 import { listMemos, subscribeMemos } from './store/memoStore'
@@ -27,6 +27,11 @@ export function App({ surface }: { surface: ChromeSurface }) {
   const [memos, setMemos] = useState<PageMemo[]>([])
   const [activeTab, setActiveTab] = useState<ActiveTab | null>(null)
   const [screen, setScreen] = useState<ScreenName>(surface === 'options' ? 'settings' : 'capture')
+  const [focus, setFocus] = useState<ScreenFocus | undefined>(undefined)
+  const navigate = useCallback((next: ScreenName, nextFocus?: ScreenFocus) => {
+    setScreen(next)
+    setFocus(nextFocus)
+  }, [])
 
   const refreshMemos = useCallback(async () => {
     try {
@@ -98,7 +103,7 @@ export function App({ surface }: { surface: ChromeSurface }) {
     return <div className="ws-app"><CaptureLoading i18n={i18n} /></div>
   }
 
-  const props = { kv, surface, memos, refreshMemos, activeTab, i18n, localePreference, navigate: setScreen }
+  const props = { kv, surface, memos, refreshMemos, activeTab, i18n, localePreference, navigate, focus }
   return (
     <div className="ws-app">
       {screen === 'capture' ? <CaptureScreen {...props} /> : screen === 'allNotes' ? <AllNotesScreen {...props} /> : <SettingsScreen {...props} />}
