@@ -11,6 +11,7 @@ import type { PageMemo } from '../types'
 import { isUndoOpen, startUndo } from '../undoWindow'
 import type { PendingUndo } from '../undoWindow'
 import { Button, Composer, EditingBar, EmptyState, HeaderSkeleton, HeaderStatus, IconButton, MemoRow, Notice, PageHeader, QuoteAttachment, TermHelp } from '../ui'
+import type { TermHelpProps } from '../ui'
 import type { MenuItem } from '../ui'
 import type { ScreenProps } from './types'
 import { useNoteDraft } from './useNoteDraft'
@@ -23,10 +24,10 @@ function plainHint(text: string): string {
   return text.replace(TERM_MARK, '$1')
 }
 
-function hintWithHelp(text: string, help: string) {
+function hintWithHelp(text: string, help: string, extra?: Pick<TermHelpProps, 'more' | 'action'>) {
   const match = TERM_MARK.exec(text)
   if (!match) return text
-  return <>{text.slice(0, match.index)}<TermHelp term={match[1] ?? ''} help={help} />{text.slice(match.index + match[0].length)}</>
+  return <>{text.slice(0, match.index)}<TermHelp term={match[1] ?? ''} help={help} {...extra} />{text.slice(match.index + match[0].length)}</>
 }
 
 const COPIED_VISIBLE_MS = 3000
@@ -256,7 +257,10 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   }
   const blockedHint = (
     <>
-      <span className="ws-composer__hint-text">{hintWithHelp(t('capture.hintBlocked', { shortcut }), t('capture.quoteHelpBlocked'))}</span>
+      <span className="ws-composer__hint-text">{hintWithHelp(t('capture.hintBlocked', { shortcut }), t('capture.quoteHelpBlocked'), {
+        more: t('capture.quoteHelpAllSites', { setting: t('settings.quotesAllSites') }),
+        action: { label: t('capture.openSettings'), onSelect: () => navigate('settings', 'quotes') }
+      })}</span>
       <button type="button" className="ws-composer__hint-action" aria-label={t('capture.allowSiteLabel')} onClick={allowSite}>{t('capture.allowSite')}</button>
     </>
   )
