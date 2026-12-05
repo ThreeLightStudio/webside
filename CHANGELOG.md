@@ -1,0 +1,16 @@
+# Changelog
+
+What changed for people who use Webside, by version. Each version listed here was published on the [Chrome Web Store](https://chromewebstore.google.com/detail/webside/jfjoeadafnajolphnlmapehjdimpklok). How versions are numbered is in [AGENTS.md](AGENTS.md#versions-and-releases).
+
+## 0.1.0 (2026-12-05)
+
+The first version on the Chrome Web Store.
+
+- Write notes in a side panel next to the page you are viewing. Notes are saved with the page's address and title.
+- Select text on the page and it is saved with the note as a quote.
+- All notes: search, grouped by day and page, copy by page or period.
+- Edit in place, and delete with a five-second undo.
+- Export every note to a JSON file and import it back.
+- Notes stay in the browser: no account, no server, no analytics.
+- Reads selected text only on the tab where you opened Webside. Access to one site or to all sites is optional.
+- English and Korean, light and dark.

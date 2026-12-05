@@ -26,6 +26,14 @@ These are the working rules for this repository. [CONTRIBUTING.md](CONTRIBUTING.
 - change the manifest `key`, the version, or anything under `store/` that goes to the Chrome Web Store
 - change how the extension looks or reads. Design is agreed first, then coded
 
+## Versions and releases
+
+- The version is `0.minor.patch` until 1.0. Raise `minor` when a release changes what a user sees or can do (a feature, a screen, wording). Raise `patch` when it only repairs something.
+- A change pull request never raises the version. Changes collect on `main` until the maintainer decides to release.
+- A release is one pull request titled `chore: release x.y.z`. The number is decided there. It raises the version in `package.json` and `public/manifest.json` together and adds the section for that version to `CHANGELOG.md`, written as what a user will notice.
+- After it is merged, the maintainer tags that commit `vx.y.z`, runs `pnpm store:zip` on it and uploads the package to the Chrome Web Store. `pnpm store:zip` stops when the two versions differ.
+- The Chrome Web Store accepts only a version higher than the one it has, so a published number is never reused.
+
 ## Text
 
 - User-facing strings go in `src/i18n/` in Korean and English together.

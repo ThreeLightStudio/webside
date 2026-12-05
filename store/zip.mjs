@@ -8,6 +8,15 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+// The version lives in two files. A release that raised only one of them stops here.
+const readVersion = (path) => JSON.parse(readFileSync(join(root, path), 'utf8')).version
+const packageVersion = readVersion('package.json')
+const manifestVersion = readVersion('public/manifest.json')
+if (packageVersion !== manifestVersion) {
+  console.error(`Version mismatch: package.json is ${packageVersion}, public/manifest.json is ${manifestVersion}. Raise both, then run again.`)
+  process.exit(1)
+}
+
 const staging = mkdtempSync(join(tmpdir(), 'webside-store-'))
 
 try {
