@@ -16,6 +16,7 @@ export function ShortcutsCard({ i18n, platform }: { i18n: ScreenProps['i18n']; p
     <section className="ws-card" aria-labelledby="ws-settings-shortcuts-title">
       <h2 className="ws-card__title" id="ws-settings-shortcuts-title">{t('settings.shortcutsTitle')}</h2>
       <div className="ws-settings__shortcut"><span>{t('settings.shortcutToggle')}</span><Keys keys={labels.toggle} /></div>
+      <div className="ws-settings__shortcut"><span>{t('settings.shortcutPick')}</span><Keys keys={labels.pick} /></div>
       <div className="ws-settings__shortcut"><span>{t('settings.shortcutSave')}</span><Keys keys={labels.save} /></div>
       {labels.apple ? <p className="ws-settings__help">{t('settings.shortcutsNoteWindows')}</p> : null}
     </section>

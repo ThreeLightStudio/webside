@@ -49,10 +49,10 @@ describe('isImportSizeAllowed', () => {
 
 describe('shortcutLabels', () => {
   it('follows the manifest key (Control) on macOS', () => {
-    expect(shortcutLabels('macOS')).toEqual({ toggle: ['⌥', 'L'], save: ['⌘', '↵'], apple: true })
+    expect(shortcutLabels('macOS')).toEqual({ toggle: ['⌥', 'L'], pick: ['⌥', '⇧', 'L'], save: ['⌘', '↵'], apple: true })
   })
   it('uses Ctrl elsewhere', () => {
-    expect(shortcutLabels('Win32')).toEqual({ toggle: ['Alt', 'L'], save: ['Ctrl', 'Enter'], apple: false })
+    expect(shortcutLabels('Win32')).toEqual({ toggle: ['Alt', 'L'], pick: ['Alt', 'Shift', 'L'], save: ['Ctrl', 'Enter'], apple: false })
     expect(shortcutLabels(undefined).apple).toBe(false)
   })
 })

@@ -39,8 +39,9 @@ const ko = {
   'settings.quotesHelpOn': '어느 탭에서든 선택한 문장이 인용으로 붙습니다. 읽은 문장은 메모에만 붙고 밖으로 보내지 않습니다.',
   'settings.shortcutsTitle': '단축키',
   'settings.shortcutToggle': '옆 칸 열고 닫기',
+  'settings.shortcutPick': '페이지에서 영역 고르기',
   'settings.shortcutSave': '메모 저장',
-  'settings.shortcutsNoteWindows': 'Windows와 Linux에서는 ⌥ 대신 Alt, ⌘ 대신 Ctrl을 누릅니다.'
+  'settings.shortcutsNoteWindows': 'Windows와 Linux에서는 ⌥ 대신 Alt, ⇧ 대신 Shift, ⌘ 대신 Ctrl을 누릅니다.'
 } as const
 
 const en: Record<keyof typeof ko, string> = {
@@ -83,8 +84,9 @@ const en: Record<keyof typeof ko, string> = {
   'settings.quotesHelpOn': 'Selected text is attached as a quote from any tab. The text it reads is attached to your note only and is never sent anywhere.',
   'settings.shortcutsTitle': 'Shortcuts',
   'settings.shortcutToggle': 'Open or close the side panel',
+  'settings.shortcutPick': 'Pick an area on the page',
   'settings.shortcutSave': 'Save note',
-  'settings.shortcutsNoteWindows': 'On Windows and Linux, press Alt instead of ⌥ and Ctrl instead of ⌘.'
+  'settings.shortcutsNoteWindows': 'On Windows and Linux, press Alt instead of ⌥, Shift instead of ⇧ and Ctrl instead of ⌘.'
 }
 
 export const messages = { ko, en }

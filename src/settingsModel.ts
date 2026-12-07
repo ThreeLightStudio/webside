@@ -53,12 +53,12 @@ export function isApplePlatform(platform: string | undefined): boolean {
   return /mac|iphone|ipad/i.test(platform ?? '')
 }
 
-export type ShortcutLabels = { toggle: string[]; save: string[]; apple: boolean }
+export type ShortcutLabels = { toggle: string[]; pick: string[]; save: string[]; apple: boolean }
 
-/** Toggle is `Alt+L` in the manifest: the Option key on macOS. */
+/** Toggle is `Alt+L` and the area picker `Alt+Shift+L` in the manifest: Alt is the Option key on macOS. */
 export function shortcutLabels(platform: string | undefined): ShortcutLabels {
-  if (isApplePlatform(platform)) return { toggle: ['⌥', 'L'], save: ['⌘', '↵'], apple: true }
-  return { toggle: ['Alt', 'L'], save: ['Ctrl', 'Enter'], apple: false }
+  if (isApplePlatform(platform)) return { toggle: ['⌥', 'L'], pick: ['⌥', '⇧', 'L'], save: ['⌘', '↵'], apple: true }
+  return { toggle: ['Alt', 'L'], pick: ['Alt', 'Shift', 'L'], save: ['Ctrl', 'Enter'], apple: false }
 }
 
 export function currentPlatform(): string | undefined {
