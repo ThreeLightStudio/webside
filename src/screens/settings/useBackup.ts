@@ -3,7 +3,7 @@ import type { ChangeEvent } from 'react'
 import { importSummary, isImportSizeAllowed, MAX_ARCHIVE_IMPORT_BYTES, MAX_IMPORT_BYTES } from '../../settingsModel'
 import type { ImportSummary } from '../../settingsModel'
 import type { MessageKey, MessageValues } from '../../i18n'
-import { buildArchive, buildExport, exportFileName, parseArchive, parseImport } from '../../store/exportImport'
+import { buildArchive, exportFileName, parseArchive, parseImport } from '../../store/exportImport'
 import type { ParsedArchive } from '../../store/exportImport'
 import { getImage, putImage } from '../../store/imageStore'
 import { putMemos } from '../../store/memoStore'
@@ -13,7 +13,7 @@ import type { PageMemo } from '../../types'
 import type { ScreenProps } from '../types'
 
 export type BackupNotice = { tone: 'info' | 'error'; key: MessageKey; values?: MessageValues }
-/** `images`: the pictures an archive carried, by image id; none for a plain JSON file. */
+/** `images`: the pictures an archive carried, by image id; none for a plain JSON file from before 0.3. */
 export type PendingImport = ImportSummary & { incoming: PageMemo[]; images: Map<string, Blob> }
 
 /** Downloads a file without extra permissions: a Blob and a temporary link. */
@@ -63,15 +63,10 @@ export function useBackup({ kv, memos, refreshMemos }: Pick<ScreenProps, 'kv' | 
     setBusy(true)
     setNotice(undefined)
     const now = new Date()
-    let fileName = exportFileName(now)
+    const fileName = exportFileName(now)
     try {
-      // With picked images the export is a ZIP (memos.json and images/); without, the plain JSON as before.
-      if (current.some((memo) => memo.capture)) {
-        fileName = exportFileName(now, 'zip')
-        download(await buildArchive(current, now, async (imageId) => (await getImage(imageId))?.blob), fileName)
-      } else {
-        download(new Blob([JSON.stringify(buildExport(current, now), null, 2)], { type: 'application/json' }), fileName)
-      }
+      // Always a ZIP (memos.json, and images/ when there are picks), so there is one export format.
+      download(await buildArchive(current, now, async (imageId) => (await getImage(imageId))?.blob), fileName)
     } catch {
       setNotice({ tone: 'error', key: 'settings.exportFailed' })
       setBusy(false)

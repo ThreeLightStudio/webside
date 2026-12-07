@@ -18,10 +18,10 @@ export type WebsideExport = {
 
 export type ImportFailure = 'not-json' | 'wrong-format' | 'unsupported-version' | 'invalid-memo'
 export type ParsedImport = { ok: true; memos: PageMemo[] } | { ok: false; reason: ImportFailure }
-/** An archive also carries the images of picked areas, by image id. */
+/** An archive also carries the images of picked areas, by image id. A plain JSON file (exports before 0.3) has none. */
 export type ParsedArchive = { ok: true; memos: PageMemo[]; images: Map<string, Blob> } | { ok: false; reason: ImportFailure }
 
-/** Inside an export archive: the same JSON a plain export holds, and the images beside it. */
+/** Inside an export archive: the memos as JSON, and the images beside it. */
 export const ARCHIVE_MEMOS_FILE = 'memos.json'
 
 /** Where a capture's image sits in an export archive, and in any folder made from one. */
@@ -41,15 +41,15 @@ export function buildExport(memos: PageMemo[], now: Date): WebsideExport {
 }
 
 /** Uses the local calendar date: the file is named for the day the user saw. */
-export function exportFileName(now: Date, extension: 'json' | 'zip' = 'json'): string {
+export function exportFileName(now: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0')
-  return `webside-notes-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.${extension}`
+  return `webside-notes-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.zip`
 }
 
 /**
- * An export with images: `memos.json` (a plain export) and `images/<id>.webp`
- * for each picked area. An image that can no longer be read is left out; its
- * memo imports with "No image".
+ * The export file, always a ZIP: `memos.json` (the WebsideExport JSON) and
+ * `images/<id>.webp` for each picked area. An image that can no longer be read
+ * is left out; its memo imports with "No image".
  */
 export async function buildArchive(memos: PageMemo[], now: Date, readImage: (imageId: string) => Promise<Blob | undefined>): Promise<Blob> {
   const entries: ZipEntry[] = [{ name: ARCHIVE_MEMOS_FILE, data: new TextEncoder().encode(JSON.stringify(buildExport(memos, now), null, 2)) }]

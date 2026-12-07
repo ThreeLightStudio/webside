@@ -43,6 +43,15 @@ describe('export archive', () => {
     expect(parsed.images.get('img-b')?.type).toBe('image/webp')
   })
 
+  it('holds only memos.json when no memo has a picked area', async () => {
+    const plain = memos.filter((memo) => !memo.capture)
+    const archive = await buildArchive(plain, NOW, async () => { throw new Error('no image should be read') })
+    const files = await readZip(await archive.arrayBuffer())
+    expect([...files.keys()]).toEqual(['memos.json'])
+    const parsed = await parseArchive(await archive.arrayBuffer())
+    expect(parsed).toMatchObject({ ok: true, memos: plain })
+  })
+
   it('is a ZIP other tools open, with images at images/<id>.webp', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'webside-archive-'))
     const file = join(dir, 'export.zip')
