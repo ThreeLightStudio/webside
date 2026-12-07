@@ -10,6 +10,8 @@ export type MemoRowProps = {
   time: string
   note: string
   quote?: string
+  /** A picked image shown as a quote, above the quoted text. */
+  media?: ReactNode
   /** Just written: bold time, dark quote rule. */
   fresh?: boolean
   /** The row being edited: shaded background. */
@@ -26,7 +28,7 @@ export type MemoRowProps = {
 
 /** One memo in the three-column layout: time, text, "more" menu. */
 export function MemoRow({
-  time, note, quote, fresh, current, status, menuItems, moreLabel, menuLabel, showMoreLabel, showLessLabel
+  time, note, quote, media, fresh, current, status, menuItems, moreLabel, menuLabel, showMoreLabel, showLessLabel
 }: MemoRowProps) {
   const noteRef = useRef<HTMLParagraphElement>(null)
   const [expanded, setExpanded] = useState(false)
@@ -43,8 +45,9 @@ export function MemoRow({
     <li className={`ws-memo${current ? ' ws-memo--current' : ''}`} aria-current={current ? 'true' : undefined}>
       <span className={`ws-memo__time${fresh ? ' ws-memo__time--fresh' : ''}`}>{fresh ? <strong>{time}</strong> : time}</span>
       <div className="ws-memo__body">
+        {media}
         {quote ? <blockquote className={`ws-memo__quote${fresh ? ' ws-memo__quote--fresh' : ''}`}>{quote}</blockquote> : null}
-        <p ref={noteRef} className={`ws-memo__note${expanded ? '' : ' ws-memo__note--clamped'}`}>{note}</p>
+        {note ? <p ref={noteRef} className={`ws-memo__note${expanded ? '' : ' ws-memo__note--clamped'}`}>{note}</p> : null}
         {overflowing || expanded ? (
           <button type="button" className="ws-button ws-button--text ws-memo__expand" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
             {expanded ? showLessLabel : showMoreLabel}

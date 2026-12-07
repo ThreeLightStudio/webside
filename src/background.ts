@@ -1,10 +1,13 @@
 import { badgeTextForUrl } from './pageNotes'
+import { PENDING_PICKER_KEY, START_PICKER_MESSAGE } from './picker/messages'
 import { TOGGLE_SIDE_PANEL_MESSAGE } from './sidePanelToggle'
+import { deleteImages, listImageIds, orphanImageIds } from './store/imageStore'
 import { chromeKv } from './store/kv'
 import { listMemos, subscribeMemos } from './store/memoStore'
 import { ensureMigrated } from './store/migrate'
 
 const TOGGLE_PANEL_COMMAND = 'toggle-side-panel'
+const START_PICKER_COMMAND = 'start-area-picker'
 const BADGE_BACKGROUND = '#1B1B1A'
 const BADGE_TEXT = '#FFFFFF'
 
@@ -35,8 +38,22 @@ function togglePanel(tab: chrome.tabs.Tab | undefined) {
   chrome.runtime.sendMessage({ type: TOGGLE_SIDE_PANEL_MESSAGE, windowId }).catch(() => {})
 }
 
+/**
+ * The shortcut grants activeTab on the tab in view, so the picker can open
+ * there even if the panel was opened on another tab. An open panel starts it
+ * from the message; a panel this press had to open reads the session note.
+ */
+function startPicker(tab: chrome.tabs.Tab | undefined) {
+  if (!chrome.sidePanel || tab?.windowId == null) return
+  const windowId = tab.windowId
+  chrome.sidePanel.open({ windowId }).catch(() => {})
+  chrome.storage.session.set({ [PENDING_PICKER_KEY]: { windowId, at: Date.now() } }).catch(() => {})
+  chrome.runtime.sendMessage({ type: START_PICKER_MESSAGE, windowId }).catch(() => {})
+}
+
 chrome.commands.onCommand.addListener((command, tab) => {
   if (command === TOGGLE_PANEL_COMMAND) togglePanel(tab)
+  else if (command === START_PICKER_COMMAND) startPicker(tab)
 })
 chrome.action.onClicked.addListener((tab) => togglePanel(tab))
 
@@ -47,11 +64,29 @@ function migrated() {
   return ensureMigrated(kv).catch(() => undefined)
 }
 
+/**
+ * Drops images no memo points to. Only when the browser starts or the
+ * extension is installed: a deleted memo keeps its image until then, so its
+ * undo (a few seconds, in an open panel) never finds the image gone.
+ */
+async function collectOrphanImages() {
+  try {
+    const [memos, imageIds] = await Promise.all([listMemos(kv), listImageIds()])
+    await deleteImages(orphanImageIds(imageIds, memos.flatMap((memo) => (memo.capture ? [memo.capture.imageId] : []))))
+  } catch {
+    // Left for the next start.
+  }
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   configurePanelBehavior()
   void migrated().then(refreshVisibleTabBadges)
+  void collectOrphanImages()
 })
-chrome.runtime.onStartup.addListener(() => { void migrated().then(refreshVisibleTabBadges) })
+chrome.runtime.onStartup.addListener(() => {
+  void migrated().then(refreshVisibleTabBadges)
+  void collectOrphanImages()
+})
 
 // ── Toolbar badge: how many memos are attached to the page in view ──────────
 

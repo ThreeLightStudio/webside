@@ -1,6 +1,9 @@
+import type { MemoCapture } from '../picker/types'
 import type { PageMemo } from '../types'
 import { isPageMemo, pickMemo } from './memoStore'
 import type { LastExport } from './settingsStore'
+import { createZip, readZip } from './zip'
+import type { Bytes, ZipEntry } from './zip'
 
 export const EXPORT_FORMAT = 'webside-notes'
 export const EXPORT_VERSION = 1
@@ -15,6 +18,17 @@ export type WebsideExport = {
 
 export type ImportFailure = 'not-json' | 'wrong-format' | 'unsupported-version' | 'invalid-memo'
 export type ParsedImport = { ok: true; memos: PageMemo[] } | { ok: false; reason: ImportFailure }
+/** An archive also carries the images of picked areas, by image id. */
+export type ParsedArchive = { ok: true; memos: PageMemo[]; images: Map<string, Blob> } | { ok: false; reason: ImportFailure }
+
+/** Inside an export archive: the same JSON a plain export holds, and the images beside it. */
+export const ARCHIVE_MEMOS_FILE = 'memos.json'
+
+/** Where a capture's image sits in an export archive, and in any folder made from one. */
+export function archiveImagePath(capture: Pick<MemoCapture, 'imageId' | 'image'>): string {
+  const extension = capture.image.type === 'image/png' ? 'png' : capture.image.type === 'image/jpeg' ? 'jpg' : 'webp'
+  return `images/${capture.imageId}.${extension}`
+}
 
 function time(memo: PageMemo): number {
   return new Date(memo.createdAt).getTime()
@@ -27,9 +41,44 @@ export function buildExport(memos: PageMemo[], now: Date): WebsideExport {
 }
 
 /** Uses the local calendar date: the file is named for the day the user saw. */
-export function exportFileName(now: Date): string {
+export function exportFileName(now: Date, extension: 'json' | 'zip' = 'json'): string {
   const pad = (value: number) => String(value).padStart(2, '0')
-  return `webside-notes-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`
+  return `webside-notes-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.${extension}`
+}
+
+/**
+ * An export with images: `memos.json` (a plain export) and `images/<id>.webp`
+ * for each picked area. An image that can no longer be read is left out; its
+ * memo imports with "No image".
+ */
+export async function buildArchive(memos: PageMemo[], now: Date, readImage: (imageId: string) => Promise<Blob | undefined>): Promise<Blob> {
+  const entries: ZipEntry[] = [{ name: ARCHIVE_MEMOS_FILE, data: new TextEncoder().encode(JSON.stringify(buildExport(memos, now), null, 2)) }]
+  for (const memo of memos) {
+    if (!memo.capture) continue
+    const image = await readImage(memo.capture.imageId)
+    if (image) entries.push({ name: archiveImagePath(memo.capture), data: new Uint8Array(await image.arrayBuffer()) })
+  }
+  return createZip(entries, now)
+}
+
+/** Reads an export archive: the memos as parseImport sees them, and the images they point to. */
+export async function parseArchive(buffer: ArrayBuffer): Promise<ParsedArchive> {
+  let files: Map<string, Bytes>
+  try {
+    files = await readZip(buffer)
+  } catch {
+    return { ok: false, reason: 'wrong-format' }
+  }
+  const memosFile = files.get(ARCHIVE_MEMOS_FILE)
+  if (!memosFile) return { ok: false, reason: 'wrong-format' }
+  const parsed = parseImport(new TextDecoder().decode(memosFile))
+  if (!parsed.ok) return parsed
+  const images = new Map<string, Blob>()
+  for (const memo of parsed.memos) {
+    const data = memo.capture ? files.get(archiveImagePath(memo.capture)) : undefined
+    if (memo.capture && data) images.set(memo.capture.imageId, new Blob([data], { type: memo.capture.image.type }))
+  }
+  return { ok: true, memos: parsed.memos, images }
 }
 
 export function parseImport(text: string): ParsedImport {

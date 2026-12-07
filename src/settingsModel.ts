@@ -3,12 +3,14 @@ import type { LastExport } from './store/settingsStore'
 import type { PageMemo } from './types'
 
 export const MAX_IMPORT_BYTES = 50 * 1024 * 1024
+/** An export with images is larger: its pictures, not its text, set this limit. */
+export const MAX_ARCHIVE_IMPORT_BYTES = 500 * 1024 * 1024
 const DAY_MS = 24 * 60 * 60 * 1000
 const MONTH_DAYS = 30
 
-/** Import refuses files larger than 50 MB before reading them. */
-export function isImportSizeAllowed(bytes: number): boolean {
-  return Number.isFinite(bytes) && bytes >= 0 && bytes <= MAX_IMPORT_BYTES
+/** Import refuses a file over its limit (50 MB for JSON) before reading it. */
+export function isImportSizeAllowed(bytes: number, limit = MAX_IMPORT_BYTES): boolean {
+  return Number.isFinite(bytes) && bytes >= 0 && bytes <= limit
 }
 
 export type LastExportLabel =

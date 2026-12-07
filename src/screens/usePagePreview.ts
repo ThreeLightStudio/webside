@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { readPageContext, subscribeAccessChanges } from '../chromeApi'
 import { normalizeUrl } from '../normalizeUrl'
-import { quoteAfterDismiss, quoteAfterRead, selectedTextForSave, UNREAD_QUOTE } from '../quotePreview'
+import { quoteAfterDismiss, quoteAfterRead, quoteAfterSave, selectedTextForSave, UNREAD_QUOTE } from '../quotePreview'
 import type { QuotePreviewState } from '../quotePreview'
 import type { ActiveTab } from '../types'
 
@@ -56,6 +56,12 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
     apply(quoteAfterDismiss(stateRef.current))
   }, [apply])
 
+  /** After a save: the quote it took stays hidden until the page's selection changes. */
+  const markSaved = useCallback((savedText: string | undefined) => {
+    seqRef.current += 1
+    apply(quoteAfterSave(stateRef.current, savedText))
+  }, [apply])
+
   // A different page or tab has a different selection: drop the preview.
   const pageKey = tab ? normalizeUrl(tab.url) : undefined
   const tabId = tab?.tabId
@@ -94,5 +100,5 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
     return selectedText ? { selectedText } : {}
   }, [])
 
-  return { quoteText, quoteBlocked, refresh, reset, dismissQuote, forSave }
+  return { quoteText, quoteBlocked, refresh, dismissQuote, markSaved, forSave }
 }

@@ -11,6 +11,7 @@ export default defineConfig({
       input: {
         sidepanel: resolve(__dirname, 'sidepanel.html'),
         options: resolve(__dirname, 'options.html'),
+        viewer: resolve(__dirname, 'viewer.html'),
         background: resolve(__dirname, 'src/background.ts')
       },
       output: {

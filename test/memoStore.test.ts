@@ -72,6 +72,14 @@ describe('memo store', () => {
     expect((await getMemo(kv, '1'))?.note).toBe('note 1')
   })
 
+  it('lets a memo that holds a quote be left with nothing written', async () => {
+    const kv = memoryKv()
+    await putMemo(kv, { ...memo('1'), selectedText: 'quoted' })
+    const updated = await updateMemoNote(kv, '1', '  ', new Date('2026-12-01T09:00:00.000Z'))
+    expect(updated?.note).toBe('')
+    expect(isPageMemo(await getMemo(kv, '1'))).toBe(true)
+  })
+
   it('notifies only for memo keys', async () => {
     const kv = memoryKv()
     const cb = vi.fn()

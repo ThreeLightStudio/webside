@@ -1,11 +1,15 @@
-import { Check, ChevronDown, Copy, Lock, RotateCcw, Search, Settings, Undo2 } from 'lucide-react'
+import { Check, ChevronDown, Copy, Crosshair, Lock, RotateCcw, Search, Settings, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { requestSiteAccess } from '../chromeApi'
 import { normalizeUrl } from '../normalizeUrl'
 import { daysBefore, groupMemosByDay } from '../pageNotes'
 import { canCaptureOnUrl, pageHostLabel } from '../pageRules'
+import { CaptureQuote } from '../picker/CaptureImage'
+import { PickPreview } from '../picker/PickPreview'
+import { openViewer } from '../picker/picker'
+import { usePicker } from '../picker/usePicker'
 import { currentSaveShortcutLabel } from '../shortcut'
-import { memosForUrl, putMemo, removeMemo, updateMemoNote } from '../store/memoStore'
+import { hasQuote, memosForUrl, putMemo, removeMemo, updateMemoNote } from '../store/memoStore'
 import { copyTextToClipboard, formatPageNotesForClipboard } from '../thoughtExport'
 import type { PageMemo } from '../types'
 import { isUndoOpen, startUndo } from '../undoWindow'
@@ -65,10 +69,15 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
 
   const { note, changeNote, clearNote } = useNoteDraft(kv, canWrite ? pageUrl : undefined)
   const preview = usePagePreview(activeTab, canWrite)
+  const picker = usePicker(activeTab, canWrite, t)
 
   const [expanded, setExpanded] = useState(false)
   const [editing, setEditing] = useState<{ id: string; time: string } | undefined>(undefined)
   const [editText, setEditText] = useState('')
+  // A memo that holds a quote may be saved with nothing written.
+  const editingMemo = editing ? pageMemos.find((memo) => memo.id === editing.id) : undefined
+  const editingQuoted = editingMemo !== undefined && hasQuote(editingMemo)
+  const pickReady = picker.state.status === 'done' && picker.state.pageKey === pageKey && picker.state.image !== undefined
   const [saving, setSaving] = useState(false)
   const savingRef = useRef(false)
   const [saveFailed, setSaveFailed] = useState<'save' | 'edit' | undefined>(undefined)
@@ -120,39 +129,51 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   const submitNew = useCallback(async () => {
     if (!activeTab || !canWrite || savingRef.current) return
     const text = note.trim()
-    if (!text) return
     savingRef.current = true
     setSaving(true)
     try {
       // Pages that cannot be read give no quote; the memo is saved all the same.
       const attached = await preview.forSave()
+      let capture
+      try {
+        // The picked image is written first; if that fails, nothing is saved.
+        capture = pageKey ? await picker.captureForSave(pageKey) : undefined
+      } catch {
+        setSaveFailed('save')
+        return
+      }
+      // Nothing written, nothing quoted, nothing picked: nothing to keep.
+      if (!text && !attached.selectedText && !capture) return
       const memo: PageMemo = {
         id: crypto.randomUUID(),
         url: activeTab.url,
         ...(activeTab.title ? { title: activeTab.title } : {}),
         note: text,
         ...attached,
+        ...(capture ? { capture } : {}),
         createdAt: new Date().toISOString()
       }
       try {
         await putMemo(kv, memo)
       } catch {
-        // Nothing was saved: the text stays in the input.
+        // Nothing was saved: the text stays in the input. An image written above is collected later.
         setSaveFailed('save')
         return
       }
       setSaveFailed(undefined)
       clearNote(memo.url)
       setFreshId(memo.id)
-      // The quote was used; the next memo starts from a fresh read.
-      preview.reset()
+      // The quote was used: the same selection is not offered again, so a
+      // second ⌘↵ with nothing written cannot save it twice.
+      preview.markSaved(memo.selectedText)
+      if (capture) picker.clear()
       if (document.activeElement === inputRef.current) void preview.refresh()
       await refreshMemos()
     } finally {
       savingRef.current = false
       setSaving(false)
     }
-  }, [activeTab, canWrite, clearNote, kv, note, preview, refreshMemos])
+  }, [activeTab, canWrite, clearNote, kv, note, pageKey, picker, preview, refreshMemos])
 
   const startEdit = useCallback((memo: PageMemo) => {
     setSaveFailed(undefined)
@@ -174,7 +195,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   }, [])
 
   const submitEdit = useCallback(async () => {
-    if (!editing || savingRef.current || editText.trim() === '') return
+    if (!editing || savingRef.current || (editText.trim() === '' && !editingQuoted)) return
     savingRef.current = true
     setSaving(true)
     try {
@@ -188,7 +209,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
       savingRef.current = false
       setSaving(false)
     }
-  }, [editText, editing, kv, refreshMemos])
+  }, [editText, editing, editingQuoted, kv, refreshMemos])
 
   const deleteMemo = useCallback(async (memo: PageMemo) => {
     try {
@@ -292,7 +313,21 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
       {isEditing ? (
         <EditingBar text={t('capture.editing', { time: editing.time })} cancelLabel={t('capture.cancel')} onCancel={cancelEdit} />
       ) : (
-        preview.quoteText ? <QuoteAttachment text={preview.quoteText} removeLabel={t('capture.quoteRemove')} onRemove={preview.dismissQuote} /> : null
+        <>
+          <PickPreview
+            state={picker.state}
+            page={{ title: activeTab.title, url: activeTab.url }}
+            pageKey={pageKey}
+            t={t}
+            locale={locale}
+            shortcut={picker.shortcut}
+            onCancel={picker.cancel}
+            onClear={picker.clear}
+            onAllowAllSites={picker.allowAllSitesAndStart}
+            onOpenLarge={() => { void picker.openPreview() }}
+          />
+          {preview.quoteText ? <QuoteAttachment text={preview.quoteText} removeLabel={t('capture.quoteRemove')} onRemove={preview.dismissQuote} /> : null}
+        </>
       )}
     </>
   )
@@ -307,6 +342,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
         subtitle={subtitle}
         actions={
           <>
+            <IconButton label={t('picker.start')} title={t('picker.start')} icon={<Crosshair size={18} aria-hidden="true" />} disabled={!canWrite || picker.state.status === 'picking'} onClick={() => { void picker.start() }} />
             <IconButton label={t('nav.allNotes')} icon={<Search size={18} aria-hidden="true" />} onClick={() => navigate('allNotes')} />
             <IconButton label={t('nav.settings')} icon={<Settings size={18} aria-hidden="true" />} onClick={() => navigate('settings')} />
           </>
@@ -334,6 +370,9 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
                     time={fresh ? t('time.justNow') : timeOf(memo)}
                     note={memo.note}
                     {...(memo.selectedText ? { quote: memo.selectedText } : {})}
+                    {...(memo.capture ? {
+                      media: <CaptureQuote capture={memo.capture} openLabel={t('picker.openLarge')} missingLabel={t('picker.imageMissing')} onOpen={() => { void openViewer({ memo: memo.id }) }} />
+                    } : {})}
                     fresh={fresh}
                     current={editing?.id === memo.id}
                     status={fresh ? (
@@ -371,7 +410,9 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
         label={t('capture.noteLabel')}
         placeholder={canWrite ? t('capture.placeholder') : t('capture.placeholderUnsupported')}
         disabled={!canWrite}
-        canSubmit={!saving && (isEditing ? editText : note).trim() !== ''}
+        canSubmit={!saving && (isEditing
+          ? editText.trim() !== '' || editingQuoted
+          : note.trim() !== '' || Boolean(preview.quoteText) || pickReady)}
         expanded={expanded && canWrite}
         onExpandedChange={setExpanded}
         submitIcon={!canWrite ? 'lock' : isEditing ? 'check' : 'send'}

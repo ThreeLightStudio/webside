@@ -162,6 +162,8 @@ export function AllNotesScreen({ kv, memos, refreshMemos, i18n, navigate }: Scre
     menuCopy: t('allNotes.menuCopy'),
     menuEdit: t('allNotes.menuEdit'),
     menuDelete: t('allNotes.menuDelete'),
+    menuViewImage: t('picker.openLarge'),
+    imageMissing: t('picker.imageMissing'),
     editLabel: t('allNotes.editLabel'),
     editHint: t('allNotes.editHint', { shortcut }),
     editKeepTime: t('allNotes.editKeepTime'),

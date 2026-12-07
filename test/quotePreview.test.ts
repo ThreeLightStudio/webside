@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { quoteAfterDismiss, quoteAfterRead, selectedTextForSave, UNREAD_QUOTE } from '../src/quotePreview'
+import { quoteAfterDismiss, quoteAfterRead, quoteAfterSave, selectedTextForSave, UNREAD_QUOTE } from '../src/quotePreview'
 
 describe('quote preview', () => {
   it('shows the selection that was read and saves exactly that', () => {
@@ -29,5 +29,13 @@ describe('quote preview', () => {
     // Clearing the selection and selecting the sentence again shows it again.
     const cleared = quoteAfterRead(removed, undefined)
     expect(quoteAfterRead(cleared, 'first sentence').text).toBe('first sentence')
+  })
+
+  it('does not offer a saved quote again until the selection changes', () => {
+    const saved = quoteAfterSave(quoteAfterRead(UNREAD_QUOTE, 'kept sentence'), 'kept sentence')
+    expect(saved.text).toBeUndefined()
+    expect(quoteAfterRead(saved, 'kept sentence').text).toBeUndefined()
+    expect(selectedTextForSave(quoteAfterRead(saved, 'kept sentence'), 'kept sentence')).toBeUndefined()
+    expect(quoteAfterRead(saved, 'another sentence').text).toBe('another sentence')
   })
 })

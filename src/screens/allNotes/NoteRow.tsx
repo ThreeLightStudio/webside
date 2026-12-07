@@ -1,6 +1,9 @@
 import { Ellipsis } from 'lucide-react'
 import { memo, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import { CaptureThumb } from '../../picker/CaptureImage'
+import { openViewer } from '../../picker/picker'
+import { hasQuote } from '../../store/memoStore'
 import type { MenuItem } from '../../ui'
 import { IconButton, Menu, Notice } from '../../ui'
 import type { PageMemo } from '../../types'
@@ -13,6 +16,8 @@ export type NoteRowText = {
   menuCopy: string
   menuEdit: string
   menuDelete: string
+  menuViewImage: string
+  imageMissing: string
   editLabel: string
   editHint: string
   editKeepTime: string
@@ -49,6 +54,7 @@ export const NoteRow = memo(function NoteRow(props: NoteRowProps) {
 function ReadingRow({ memo, query, time, text, onOpen, onCopy, onStartEdit, onDelete }: NoteRowProps) {
   const items: MenuItem[] = [
     { id: 'open', label: text.menuOpen, onSelect: () => onOpen(memo) },
+    ...(memo.capture ? [{ id: 'image', label: text.menuViewImage, onSelect: () => { void openViewer({ memo: memo.id }) } }] : []),
     { id: 'copy', label: text.menuCopy, onSelect: () => onCopy(memo) },
     { id: 'edit', label: text.menuEdit, onSelect: () => onStartEdit(memo) },
     { id: 'delete', label: text.menuDelete, danger: true, onSelect: () => onDelete(memo) }
@@ -58,8 +64,9 @@ function ReadingRow({ memo, query, time, text, onOpen, onCopy, onStartEdit, onDe
       <button type="button" id={openButtonId(memo.id)} className="ws-an-memo__open" title={text.openPage} onClick={() => onOpen(memo)}>
         <span className="ws-an-memo__time">{time}</span>
         <span className="ws-an-memo__body">
+          {memo.capture ? <CaptureThumb capture={memo.capture} missingLabel={text.imageMissing} /> : null}
           {memo.selectedText ? <span className="ws-an-memo__quote"><Highlight text={memo.selectedText} query={query} /></span> : null}
-          <span className="ws-an-memo__note"><Highlight text={memo.note} query={query} /></span>
+          {memo.note ? <span className="ws-an-memo__note"><Highlight text={memo.note} query={query} /></span> : null}
         </span>
       </button>
       <Menu
@@ -77,7 +84,8 @@ function EditingRow({ memo, time, text, onCancelEdit, onSaveEdit, onEditDirtyCha
   const [failed, setFailed] = useState(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const savingRef = useRef(false)
-  const canSave = !saving && value.trim() !== ''
+  // A memo that holds a quote may be left with nothing written.
+  const canSave = !saving && (value.trim() !== '' || hasQuote(memo))
   const dirty = value !== memo.note
 
   useEffect(() => {
@@ -93,7 +101,7 @@ function EditingRow({ memo, time, text, onCancelEdit, onSaveEdit, onEditDirtyCha
   }, [])
 
   const save = async () => {
-    if (savingRef.current || value.trim() === '') return
+    if (savingRef.current || (value.trim() === '' && !hasQuote(memo))) return
     savingRef.current = true
     setSaving(true)
     try {
