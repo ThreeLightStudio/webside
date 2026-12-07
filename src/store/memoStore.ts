@@ -14,6 +14,18 @@ function optional(value: unknown, check: (value: unknown) => boolean): boolean {
   return value === undefined || check(value)
 }
 
+/** Shallow: enough that the screens can rely on the fields they read. */
+function isMemoCapture(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false
+  const capture = value as Record<string, unknown>
+  return (capture.kind === 'element' || capture.kind === 'region')
+    && typeof capture.imageId === 'string' && capture.imageId !== ''
+    && typeof capture.title === 'string'
+    && Array.isArray(capture.headings)
+    && typeof capture.rect === 'object' && capture.rect !== null
+    && typeof capture.image === 'object' && capture.image !== null
+}
+
 export function isPageMemo(value: unknown): value is PageMemo {
   if (!value || typeof value !== 'object') return false
   const memo = value as Record<string, unknown>
@@ -23,6 +35,7 @@ export function isPageMemo(value: unknown): value is PageMemo {
     && typeof memo.createdAt === 'string' && !Number.isNaN(new Date(memo.createdAt).getTime())
     && optional(memo.title, (title) => typeof title === 'string')
     && optional(memo.selectedText, (text) => typeof text === 'string')
+    && optional(memo.capture, isMemoCapture)
     && optional(memo.mediaTimeSeconds, (time) => typeof time === 'number' && Number.isFinite(time))
     && optional(memo.updatedAt, (at) => typeof at === 'string')
 }
@@ -35,6 +48,7 @@ export function pickMemo(memo: PageMemo): PageMemo {
     ...(memo.title !== undefined ? { title: memo.title } : {}),
     note: memo.note,
     ...(memo.selectedText !== undefined ? { selectedText: memo.selectedText } : {}),
+    ...(memo.capture !== undefined ? { capture: memo.capture } : {}),
     ...(memo.mediaTimeSeconds !== undefined ? { mediaTimeSeconds: memo.mediaTimeSeconds } : {}),
     createdAt: memo.createdAt,
     ...(memo.updatedAt !== undefined ? { updatedAt: memo.updatedAt } : {})
@@ -76,13 +90,21 @@ export async function removeMemo(kv: Kv, id: string): Promise<PageMemo | undefin
   })
 }
 
-/** Throws RangeError for a blank note: clearing a note is a removal, which the caller must ask for. */
+/** A memo may be only a quote: selected text or a picked area, with nothing written. */
+export function hasQuote(memo: Pick<PageMemo, 'selectedText' | 'capture'>): boolean {
+  return Boolean(memo.selectedText?.trim() || memo.capture)
+}
+
+/**
+ * Throws RangeError for a blank note on a memo without a quote: clearing the
+ * only content is a removal, which the caller must ask for.
+ */
 export async function updateMemoNote(kv: Kv, id: string, note: string, now: Date): Promise<PageMemo | undefined> {
   const trimmed = note.trim()
-  if (trimmed === '') throw new RangeError('A memo note cannot be empty.')
   return await withLock(DATA_LOCK_NAME, async () => {
     const current = await getMemo(kv, id)
     if (!current) return undefined
+    if (trimmed === '' && !hasQuote(current)) throw new RangeError('A memo without a quote cannot have an empty note.')
     const next: PageMemo = { ...current, note: trimmed, updatedAt: now.toISOString() }
     await putMemo(kv, next)
     return next

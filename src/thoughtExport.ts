@@ -1,5 +1,5 @@
 import { createI18n } from './i18n'
-import type { Locale } from './i18n'
+import type { Locale, Translate } from './i18n'
 import type { PageMemo } from './types'
 
 export type ThoughtCopyRange = 'today' | 'week' | 'month' | 'custom' | 'all'
@@ -102,10 +102,13 @@ function localTime(memo: PageMemo, formatDate: (value: Date, options: Intl.DateT
   return formatDate(new Date(memo.createdAt), { dateStyle: 'medium', timeStyle: 'short', ...(options.timeZone ? { timeZone: options.timeZone } : {}) })
 }
 
-function quoteLines(memo: PageMemo) {
-  return memo.selectedText?.trim()
+/** An image cannot go into plain text: it stands as one line naming what was picked. */
+function quoteLines(memo: PageMemo, t: Translate) {
+  const image = memo.capture ? [`> ${t('picker.clipboardImage', { title: memo.capture.title })}`] : []
+  const text = memo.selectedText?.trim()
     ? memo.selectedText.trim().split(/\r?\n/).map((line) => line.trim() ? `> ${line}` : '>')
     : []
+  return [...image, ...text]
 }
 
 export function formatThoughtsForClipboard(memos: PageMemo[], label: string, locale: Locale = 'ko', options: ClipboardFormatOptions = {}) {
@@ -115,7 +118,7 @@ export function formatThoughtsForClipboard(memos: PageMemo[], label: string, loc
 
   const entries = memos.map((memo) => {
     const source = [memo.title ? t('clipboard.source', { title: memo.title }) : '', t('clipboard.url', { url: memo.url })]
-    return ['---', localTime(memo, formatDate, options), memo.note, ...source].join('\n')
+    return ['---', localTime(memo, formatDate, options), ...quoteLines(memo, t), ...(memo.note ? [memo.note] : []), ...source].join('\n')
   })
   return [heading, ...entries].join('\n\n')
 }
@@ -151,7 +154,7 @@ export function formatPageNotesForClipboard(
     .sort((a, b) => recordedTime(a) - recordedTime(b) || a.id.localeCompare(b.id))
     .map((memo) => {
       const time = localTime(memo, formatDate, options)
-      return ['---', time, ...quoteLines(memo), memo.note].join('\n')
+      return ['---', time, ...quoteLines(memo, t), ...(memo.note ? [memo.note] : [])].join('\n')
     })
   return [heading, ...entries].join('\n\n')
 }

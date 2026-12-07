@@ -8,7 +8,10 @@ export type QuotePreviewState = {
   read: boolean
   /** The quote that will be attached; undefined when none is shown. */
   text?: string
-  /** A quote the user removed; it stays hidden until the selection changes. */
+  /**
+   * A quote the user removed, or one already saved with a memo; it stays
+   * hidden until the selection changes, so the same sentence is not attached twice.
+   */
   dismissedText?: string
 }
 
@@ -23,6 +26,12 @@ export function quoteAfterRead(state: QuotePreviewState, selectedText: string | 
 
 export function quoteAfterDismiss(state: QuotePreviewState): QuotePreviewState {
   return { read: true, ...(state.text ? { dismissedText: state.text } : state.dismissedText ? { dismissedText: state.dismissedText } : {}) }
+}
+
+/** After a save: the quote it took is used up, and reads of the same selection show nothing. */
+export function quoteAfterSave(state: QuotePreviewState, savedText: string | undefined): QuotePreviewState {
+  const used = savedText ?? state.dismissedText
+  return { read: true, ...(used ? { dismissedText: used } : {}) }
 }
 
 /** What a save attaches: the preview as shown, or a fresh read when no preview was ever read. */

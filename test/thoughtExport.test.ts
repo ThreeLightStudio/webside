@@ -37,6 +37,13 @@ describe('thought clipboard format', () => {
     expect(copied).toContain('출처: Example')
     expect(copied).toContain('URL: https://example.com')
   })
+
+  it('carries quotes, and leaves no empty line for a memo with nothing written', () => {
+    const quoteOnly: PageMemo = { ...captures[1]!, note: '', selectedText: 'kept sentence' }
+    const copied = formatThoughtsForClipboard([quoteOnly], 'today', 'en', { timeZone: 'UTC', now: new Date('2026-07-25T00:00:00.000Z') })
+    expect(copied).toMatch(/2:00 AM\n> kept sentence\nSource: Example\nURL: https:\/\/example\.com$/)
+    expect(formatPageNotesForClipboard([quoteOnly], { url: quoteOnly.url }, 'en', { timeZone: 'UTC' })).toMatch(/2:00 AM\n> kept sentence$/)
+  })
 })
 
 describe('time zone line', () => {

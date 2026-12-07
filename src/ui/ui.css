@@ -246,6 +246,11 @@
   padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600;
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
+/* A bubble that opens by itself above the button at the right end of the hint row. */
+.ws-hint-tip { left: auto; right: 4px; width: min(280px, calc(100% - 8px)); }
+.ws-hint-tip::before { content: ''; position: absolute; right: 22px; bottom: -5px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); }
+.ws-hint-tip__more { opacity: 0.75; }
+.ws-composer__hint-action--ring { box-shadow: 0 0 0 2px var(--ws-surface), 0 0 0 4px var(--ws-text); }
 .ws-composer__editing { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 6px; font-size: var(--ws-fs-help); color: var(--ws-text); }
 .ws-composer__editing-text { flex: 1; }
 

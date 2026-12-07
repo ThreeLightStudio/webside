@@ -86,7 +86,7 @@ export function BackupCard({ kv, memos, refreshMemos, i18n }: Pick<ScreenProps, 
           </Button>
         </div>
       )}
-      <input ref={backup.fileInputRef} type="file" accept="application/json,.json" hidden tabIndex={-1} onChange={(event) => { void backup.onFileChosen(event) }} />
+      <input ref={backup.fileInputRef} type="file" accept="application/json,.json,application/zip,.zip" hidden tabIndex={-1} onChange={(event) => { void backup.onFileChosen(event) }} />
     </section>
   )
 }

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { importSummary, isImportSizeAllowed } from '../../settingsModel'
+import { importSummary, isImportSizeAllowed, MAX_ARCHIVE_IMPORT_BYTES, MAX_IMPORT_BYTES } from '../../settingsModel'
 import type { ImportSummary } from '../../settingsModel'
 import type { MessageKey, MessageValues } from '../../i18n'
-import { buildExport, exportFileName, parseImport } from '../../store/exportImport'
+import { buildArchive, exportFileName, parseArchive, parseImport } from '../../store/exportImport'
+import type { ParsedArchive } from '../../store/exportImport'
+import { getImage, putImage } from '../../store/imageStore'
 import { putMemos } from '../../store/memoStore'
 import { loadLastExport, saveLastExport } from '../../store/settingsStore'
 import type { LastExport } from '../../store/settingsStore'
@@ -11,11 +13,12 @@ import type { PageMemo } from '../../types'
 import type { ScreenProps } from '../types'
 
 export type BackupNotice = { tone: 'info' | 'error'; key: MessageKey; values?: MessageValues }
-export type PendingImport = ImportSummary & { incoming: PageMemo[] }
+/** `images`: the pictures an archive carried, by image id; none for a plain JSON file from before 0.3. */
+export type PendingImport = ImportSummary & { incoming: PageMemo[]; images: Map<string, Blob> }
 
-/** Downloads text as a file without extra permissions: a Blob and a temporary link. */
-function downloadJson(text: string, fileName: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+/** Downloads a file without extra permissions: a Blob and a temporary link. */
+function download(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
   link.download = fileName
@@ -62,7 +65,8 @@ export function useBackup({ kv, memos, refreshMemos }: Pick<ScreenProps, 'kv' | 
     const now = new Date()
     const fileName = exportFileName(now)
     try {
-      downloadJson(JSON.stringify(buildExport(current, now), null, 2), fileName)
+      // Always a ZIP (memos.json, and images/ when there are picks), so there is one export format.
+      download(await buildArchive(current, now, async (imageId) => (await getImage(imageId))?.blob), fileName)
     } catch {
       setNotice({ tone: 'error', key: 'settings.exportFailed' })
       setBusy(false)
@@ -90,22 +94,27 @@ export function useBackup({ kv, memos, refreshMemos }: Pick<ScreenProps, 'kv' | 
     if (!file) return
     setNotice(undefined)
     const fail = () => setNotice({ tone: 'error', key: 'settings.importError' })
-    if (!isImportSizeAllowed(file.size)) { fail(); return }
-    let text: string
+    const isArchive = file.name.toLowerCase().endsWith('.zip') || file.type === 'application/zip'
+    if (!isImportSizeAllowed(file.size, isArchive ? MAX_ARCHIVE_IMPORT_BYTES : MAX_IMPORT_BYTES)) { fail(); return }
+    let parsed: ParsedArchive
     try {
-      text = await file.text()
+      if (isArchive) {
+        parsed = await parseArchive(await file.arrayBuffer())
+      } else {
+        const plain = parseImport(await file.text())
+        parsed = plain.ok ? { ...plain, images: new Map() } : plain
+      }
     } catch {
       fail()
       return
     }
-    const parsed = parseImport(text)
     if (!parsed.ok) { fail(); return }
     const summary = importSummary(file.name, memosRef.current, parsed.memos)
     if (summary.toAdd.length === 0) {
       setNotice({ tone: 'info', key: 'settings.importAllHere' })
       return
     }
-    setPending({ ...summary, incoming: parsed.memos })
+    setPending({ ...summary, incoming: parsed.memos, images: parsed.images })
   }, [])
 
   const cancelImport = useCallback(() => {
@@ -120,6 +129,11 @@ export function useBackup({ kv, memos, refreshMemos }: Pick<ScreenProps, 'kv' | 
     const { toAdd } = importSummary(pending.fileName, memosRef.current, pending.incoming)
     restoreFocus.current = true
     try {
+      // Images first: a memo never lands before the picture it points to.
+      for (const memo of toAdd) {
+        const image = memo.capture ? pending.images.get(memo.capture.imageId) : undefined
+        if (memo.capture && image) await putImage({ id: memo.capture.imageId, blob: image, createdAt: new Date().toISOString() })
+      }
       if (toAdd.length > 0) await putMemos(kv, toAdd)
       await refreshMemos()
       setNotice({ tone: 'info', key: 'settings.imported', values: { count: toAdd.length } })

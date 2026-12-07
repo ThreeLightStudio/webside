@@ -20,6 +20,13 @@
         "mac": "Alt+L"
       },
       "description": "Open or close the Webside side panel"
+    },
+    "start-area-picker": {
+      "suggested_key": {
+        "default": "Alt+Shift+L",
+        "mac": "Alt+Shift+L"
+      },
+      "description": "Pick an element or region on the page to quote"
     }
   },
   "background": {

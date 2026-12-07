@@ -1,3 +1,5 @@
+import type { MemoCapture } from './picker/types'
+
 /** The browser tab a memo is being attached to. */
 export type ActiveTab = {
   /** Chrome's tab id, when the tab came from the browser. */
@@ -17,6 +19,8 @@ export type PageMemo = {
   note: string
   /** Text that was selected on the page when the memo was written. */
   selectedText?: string
+  /** An element or region picked on the page; its image is in the image store. */
+  capture?: MemoCapture
   /** Legacy value from an earlier version (video playback position, in seconds); no longer captured or shown, kept so exports stay lossless. */
   mediaTimeSeconds?: number
   createdAt: string

@@ -3,12 +3,14 @@ import type { LastExport } from './store/settingsStore'
 import type { PageMemo } from './types'
 
 export const MAX_IMPORT_BYTES = 50 * 1024 * 1024
+/** An export with images is larger: its pictures, not its text, set this limit. */
+export const MAX_ARCHIVE_IMPORT_BYTES = 500 * 1024 * 1024
 const DAY_MS = 24 * 60 * 60 * 1000
 const MONTH_DAYS = 30
 
-/** Import refuses files larger than 50 MB before reading them. */
-export function isImportSizeAllowed(bytes: number): boolean {
-  return Number.isFinite(bytes) && bytes >= 0 && bytes <= MAX_IMPORT_BYTES
+/** Import refuses a file over its limit (50 MB for JSON) before reading it. */
+export function isImportSizeAllowed(bytes: number, limit = MAX_IMPORT_BYTES): boolean {
+  return Number.isFinite(bytes) && bytes >= 0 && bytes <= limit
 }
 
 export type LastExportLabel =
@@ -51,12 +53,12 @@ export function isApplePlatform(platform: string | undefined): boolean {
   return /mac|iphone|ipad/i.test(platform ?? '')
 }
 
-export type ShortcutLabels = { toggle: string[]; save: string[]; apple: boolean }
+export type ShortcutLabels = { toggle: string[]; pick: string[]; save: string[]; apple: boolean }
 
-/** Toggle is `Alt+L` in the manifest: the Option key on macOS. */
+/** Toggle is `Alt+L` and the area picker `Alt+Shift+L` in the manifest: Alt is the Option key on macOS. */
 export function shortcutLabels(platform: string | undefined): ShortcutLabels {
-  if (isApplePlatform(platform)) return { toggle: ['⌥', 'L'], save: ['⌘', '↵'], apple: true }
-  return { toggle: ['Alt', 'L'], save: ['Ctrl', 'Enter'], apple: false }
+  if (isApplePlatform(platform)) return { toggle: ['⌥', 'L'], pick: ['⌥', '⇧', 'L'], save: ['⌘', '↵'], apple: true }
+  return { toggle: ['Alt', 'L'], pick: ['Alt', 'Shift', 'L'], save: ['Ctrl', 'Enter'], apple: false }
 }
 
 export function currentPlatform(): string | undefined {

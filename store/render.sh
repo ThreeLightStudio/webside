@@ -14,4 +14,5 @@ shot() { # name width height
 shot shot-1 1280 800
 shot shot-2 1280 800
 shot shot-3 1280 800
+shot shot-4 1280 800
 shot promo-small 440 280

@@ -19,8 +19,8 @@ describe('export and import', () => {
   })
 
   it('names the file with the local date', () => {
-    expect(exportFileName(new Date(2026, 0, 5, 23, 59))).toBe('webside-notes-2026-01-05.json')
-    expect(exportFileName(new Date(2026, 11, 31, 0, 0))).toBe('webside-notes-2026-12-31.json')
+    expect(exportFileName(new Date(2026, 0, 5, 23, 59))).toBe('webside-notes-2026-01-05.zip')
+    expect(exportFileName(new Date(2026, 11, 31, 0, 0))).toBe('webside-notes-2026-12-31.zip')
   })
 
   const valid = { format: 'webside-notes', version: 1, exportedAt: NOW.toISOString(), memos: [memo('a')] }

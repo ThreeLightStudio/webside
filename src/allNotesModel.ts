@@ -80,6 +80,8 @@ export function memoMatches(memo: PageMemo, query: string): boolean {
   const folded = normalizeQuery(query).toLowerCase()
   if (folded === '') return true
   return includesFolded(memo.note, folded) || includesFolded(memo.selectedText, folded) || includesFolded(memo.title, folded) || includesFolded(memo.url, folded)
+    // A picked image is found by its title and the text it held, which the list does not show.
+    || includesFolded(memo.capture?.title, folded) || includesFolded(memo.capture?.element?.text, folded)
 }
 
 /** `keepId` stays in the result whatever the query says (the memo being edited must not vanish). */

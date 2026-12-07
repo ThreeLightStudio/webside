@@ -1,0 +1,31 @@
+/* The picked image at full size, in a tab of its own. */
+.ws-viewer { display: flex; flex-direction: column; min-height: 100%; }
+.ws-viewer__missing { margin: 48px auto; max-width: 480px; color: var(--ws-text-muted); text-align: center; }
+
+.ws-viewer__head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ws-gap-card) 24px;
+  padding: var(--ws-pad-card) 24px; border-bottom: var(--ws-border) solid var(--ws-line);
+}
+.ws-viewer__heading { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ws-viewer__kicker { margin: 0; font-size: var(--ws-fs-aux); color: var(--ws-text-muted); }
+.ws-viewer__title { margin: 0; font-size: var(--ws-fs-screen-title); line-height: var(--ws-lh-screen-title); font-weight: var(--ws-fw-strong); }
+.ws-viewer__page { display: inline-flex; align-items: center; gap: 4px; font-size: var(--ws-fs-help); color: var(--ws-text-muted); }
+.ws-viewer__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ws-viewer__copied { display: inline-flex; align-items: center; gap: 4px; font-size: var(--ws-fs-help); color: var(--ws-text-muted); }
+
+.ws-viewer__body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 0; }
+@media (max-width: 860px) {
+  .ws-viewer__body { grid-template-columns: minmax(0, 1fr); }
+  .ws-viewer__side { border-left: 0; border-top: var(--ws-border) solid var(--ws-line); }
+}
+
+.ws-viewer__stage { display: flex; align-items: flex-start; justify-content: center; padding: 24px; overflow: auto; background: var(--ws-expanded-bg); }
+.ws-viewer__image { display: block; max-width: 100%; max-height: calc(100vh - 160px); object-fit: contain; border: var(--ws-border) solid var(--ws-line); border-radius: var(--ws-radius-xs); background: var(--ws-surface); cursor: zoom-in; }
+.ws-viewer__stage--actual { justify-content: flex-start; }
+.ws-viewer__stage--actual .ws-viewer__image { max-width: none; max-height: none; cursor: zoom-out; }
+
+.ws-viewer__side { display: flex; flex-direction: column; gap: 20px; padding: 24px; border-left: var(--ws-border) solid var(--ws-line); }
+.ws-viewer__side section { display: flex; flex-direction: column; gap: 6px; }
+.ws-viewer__label { margin: 0; font-size: var(--ws-fs-aux); font-weight: var(--ws-fw-regular); color: var(--ws-text-muted); }
+.ws-viewer__text, .ws-viewer__note { margin: 0; white-space: pre-wrap; }
+.ws-viewer__quote { margin: 0; padding-left: 10px; border-left: 2px solid var(--ws-line-input); font-size: var(--ws-fs-quote); line-height: var(--ws-lh-quote); color: var(--ws-text-muted); white-space: pre-wrap; }
