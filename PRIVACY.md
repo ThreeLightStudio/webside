@@ -28,7 +28,7 @@ This is kept in the extension's own storage in your browser profile: notes and s
 
 ## Access to pages
 
-By default Webside can read the selected text only on the tab where you opened it with the toolbar icon or the keyboard shortcut. You can allow one site, or all sites, so quotes are attached, and areas can be picked, on other tabs too. Chrome asks you before that access is given, and you can remove it in Webside's settings or in Chrome's extension settings.
+By default Webside can read the selected text, and take the picture of an area you pick, only on the tab where you opened it with the toolbar icon or a keyboard shortcut. You can allow one site, or all sites, so quotes are attached on other tabs too. Taking the picture of a picked area on other tabs needs all sites. Chrome asks you before that access is given, and you can remove it in Webside's settings or in Chrome's extension settings.
 
 ## Keeping and removing your data
 
