@@ -1,10 +1,9 @@
 /** Messages of the area picker and the image viewer. Key prefix: `picker.`. */
 const ko = {
   'picker.start': '페이지에서 영역 고르기',
-  'picker.picking': '페이지에서 고르는 중 · ↑↓ 범위 · Enter 선택 · Esc 취소',
-  'picker.pageHint': '클릭: 요소 · 드래그: 영역 · ↑↓: 범위 넓히기/좁히기 · Enter: 선택 · Esc: 취소',
+  'picker.picking': '페이지에서 고를 곳을 누르세요',
+  'picker.pageHint': '누르거나 끌어서 고르기 · ↑↓ 범위 · Esc 취소',
   'picker.cancel': '취소',
-  'picker.blocked': '이 탭에서는 고를 수 없습니다. 툴바 아이콘이나 단축키로 패널을 다시 열고 시도해 주세요.',
   'picker.kindElement': '요소',
   'picker.kindRegion': '영역',
   'picker.within': '위치',
@@ -54,18 +53,17 @@ const ko = {
   'picker.copied': '복사했습니다',
   'picker.copyError': '복사하지 못했습니다',
   'picker.remove': '고른 것 빼기',
-  'picker.needsCapture': '이 탭은 문장 읽기만 허용돼 있어 화면을 찍을 수 없습니다. 이 탭에서 {shortcut}를 누르면 바로 고를 수 있고, 모든 사이트에서 허용하면 버튼으로도 됩니다.',
-  'picker.needsCaptureNoShortcut': '이 탭은 문장 읽기만 허용돼 있어 화면을 찍을 수 없습니다. 모든 사이트에서 허용하거나, chrome://extensions/shortcuts 에서 고르기 단축키를 정해 이 탭에서 누르세요.',
-  'picker.allowAllSites': '모든 사이트에서 허용',
-  'picker.dismiss': '닫기'
+  'picker.allowTip': '⌖ 버튼으로 영역을 고르려면 모든 사이트를 허용해야 합니다.',
+  'picker.allowTipShortcut': '지금 보고 있는 탭에서만 쓰려면 {shortcut}을 누르세요.',
+  'picker.allowAllSites': '모든 사이트 허용',
+  'picker.allowAllSitesLabel': '모든 사이트에서 영역 고르기와 선택한 문장 읽기 허용'
 } as const
 
 const en: Record<keyof typeof ko, string> = {
   'picker.start': 'Pick an area on the page',
-  'picker.picking': 'Picking on the page · ↑↓ range · Enter select · Esc cancel',
-  'picker.pageHint': 'Click: element · Drag: region · ↑↓: wider/narrower · Enter: select · Esc: cancel',
+  'picker.picking': 'Click what to pick on the page',
+  'picker.pageHint': 'Click or drag to pick · ↑↓ range · Esc to cancel',
   'picker.cancel': 'Cancel',
-  'picker.blocked': 'This tab cannot be picked from. Open the panel again with the toolbar icon or the shortcut and retry.',
   'picker.kindElement': 'Element',
   'picker.kindRegion': 'Region',
   'picker.within': 'Within',
@@ -115,10 +113,10 @@ const en: Record<keyof typeof ko, string> = {
   'picker.copied': 'Copied',
   'picker.copyError': 'Could not copy',
   'picker.remove': 'Remove the pick',
-  'picker.needsCapture': 'This tab only allows reading selected text, so the screen cannot be captured. Press {shortcut} on this tab to pick right away, or allow all sites to use the button.',
-  'picker.needsCaptureNoShortcut': 'This tab only allows reading selected text, so the screen cannot be captured. Allow all sites, or set a picker shortcut at chrome://extensions/shortcuts and press it on this tab.',
-  'picker.allowAllSites': 'Allow on all sites',
-  'picker.dismiss': 'Close'
+  'picker.allowTip': 'To pick an area with the ⌖ button, you need to allow all sites.',
+  'picker.allowTipShortcut': 'To use it only on the tab you are viewing, press {shortcut}.',
+  'picker.allowAllSites': 'Allow all sites',
+  'picker.allowAllSitesLabel': 'Allow picking areas and reading selected text on all sites'
 }
 
 export const messages = { ko, en }

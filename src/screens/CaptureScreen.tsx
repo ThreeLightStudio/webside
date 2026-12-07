@@ -14,7 +14,7 @@ import { copyTextToClipboard, formatPageNotesForClipboard } from '../thoughtExpo
 import type { PageMemo } from '../types'
 import { isUndoOpen, startUndo } from '../undoWindow'
 import type { PendingUndo } from '../undoWindow'
-import { Button, Composer, EditingBar, EmptyState, HeaderSkeleton, HeaderStatus, IconButton, MemoRow, Notice, PageHeader, QuoteAttachment, TermHelp } from '../ui'
+import { Button, Composer, EditingBar, EmptyState, HeaderSkeleton, HeaderStatus, HintTip, IconButton, MemoRow, Notice, PageHeader, QuoteAttachment, TermHelp } from '../ui'
 import type { TermHelpProps } from '../ui'
 import type { MenuItem } from '../ui'
 import type { ScreenProps } from './types'
@@ -70,6 +70,9 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   const { note, changeNote, clearNote } = useNoteDraft(kv, canWrite ? pageUrl : undefined)
   const preview = usePagePreview(activeTab, canWrite)
   const picker = usePicker(activeTab, canWrite, t)
+  /** The site whose "press Allow to quote" bubble is open, and the sites that have had it. */
+  const [quoteTipHost, setQuoteTipHost] = useState<string | undefined>(undefined)
+  const quoteTipShown = useRef(new Set<string>())
 
   const [expanded, setExpanded] = useState(false)
   const [editing, setEditing] = useState<{ id: string; time: string } | undefined>(undefined)
@@ -276,18 +279,31 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
     // Straight from the click: the permission prompt needs the user gesture.
     void requestSiteAccess(activeTab.url).then((granted) => { if (granted) void preview.refresh() })
   }
+  const allSitesHelp = {
+    more: t('capture.quoteHelpAllSites', { setting: t('settings.quotesAllSites') }),
+    action: { label: t('capture.openSettings'), onSelect: () => navigate('settings', 'quotes') }
+  }
+  const quoteTipOpen = quoteBlocked && quoteTipHost === host
   const blockedHint = (
     <>
-      <span className="ws-composer__hint-text">{hintWithHelp(t('capture.hintBlocked', { shortcut }), t('capture.quoteHelpBlocked'), {
-        more: t('capture.quoteHelpAllSites', { setting: t('settings.quotesAllSites') }),
-        action: { label: t('capture.openSettings'), onSelect: () => navigate('settings', 'quotes') }
-      })}</span>
-      <button type="button" className="ws-composer__hint-action" aria-label={t('capture.allowSiteLabel')} onClick={allowSite}>{t('capture.allowSite')}</button>
+      <span className="ws-composer__hint-text">{hintWithHelp(t('capture.hintBlocked', { shortcut }), t('capture.quoteHelpBlocked'), allSitesHelp)}</span>
+      <button type="button" className={`ws-composer__hint-action${quoteTipOpen ? ' ws-composer__hint-action--ring' : ''}`} aria-label={t('capture.allowSiteLabel')} onClick={allowSite}>{t('capture.allowSite')}</button>
+      {quoteTipOpen ? <HintTip {...allSitesHelp} onDismiss={() => { quoteTipShown.current.add(host); setQuoteTipHost(undefined) }}>{t('capture.quoteTip')}</HintTip> : null}
+    </>
+  )
+  // The ⌖ button was pressed on a tab Webside may not capture: the way in is all-sites access.
+  const pickBlocked = canWrite && !isEditing && (picker.state.status === 'blocked' || picker.state.status === 'needsCapture')
+  const pickBlockedHint = (
+    <>
+      <span className="ws-composer__hint-text">{t('capture.hintPickBlocked', { shortcut })}</span>
+      <button type="button" className="ws-composer__hint-action ws-composer__hint-action--ring" aria-label={t('picker.allowAllSitesLabel')} onClick={picker.allowAllSitesAndStart}>{t('picker.allowAllSites')}</button>
+      <HintTip more={picker.shortcut ? t('picker.allowTipShortcut', { shortcut: picker.shortcut }) : undefined} onDismiss={picker.clear}>{t('picker.allowTip')}</HintTip>
     </>
   )
   const hint = !canWrite
     ? t('capture.hintUnsupported')
     : isEditing ? t('capture.hintEdit', { shortcut })
+    : pickBlocked ? pickBlockedHint
     : quoteBlocked ? blockedHint
     : <span className="ws-composer__hint-text">{hintWithHelp(t('capture.hint', { shortcut }), t('capture.quoteHelp'))}</span>
 
@@ -320,10 +336,8 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
             pageKey={pageKey}
             t={t}
             locale={locale}
-            shortcut={picker.shortcut}
             onCancel={picker.cancel}
             onClear={picker.clear}
-            onAllowAllSites={picker.allowAllSitesAndStart}
             onOpenLarge={() => { void picker.openPreview() }}
           />
           {preview.quoteText ? <QuoteAttachment text={preview.quoteText} removeLabel={t('capture.quoteRemove')} onRemove={preview.dismissQuote} /> : null}
@@ -421,9 +435,14 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
         expandLabel={t('capture.expand')}
         collapseLabel={t('capture.collapse')}
         hint={hint}
-        hintLong={isEditing || quoteBlocked ? hint : t('capture.hintLong', { shortcut })}
+        hintLong={isEditing || quoteBlocked || pickBlocked ? hint : t('capture.hintLong', { shortcut })}
         top={top}
-        onFocus={() => { void preview.refresh() }}
+        onFocus={() => {
+          // Once for each site: say why a selection does not show as a quote here.
+          void preview.refresh().then(() => {
+            if (!quoteTipShown.current.has(host)) setQuoteTipHost(host)
+          })
+        }}
       />
     </div>
   )

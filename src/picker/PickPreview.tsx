@@ -2,7 +2,7 @@ import { Check, Copy, Crosshair, Image as ImageIcon, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Locale, Translate } from '../i18n'
 import { copyTextToClipboard } from '../thoughtExport'
-import { Button, IconButton, Notice } from '../ui'
+import { Button, IconButton } from '../ui'
 import { copyImageToClipboard, formatCaptureForClipboard } from './picker'
 import type { PickerState } from './usePicker'
 import './picker.css'
@@ -16,16 +16,13 @@ export type PickPreviewProps = {
   pageKey: string | undefined
   t: Translate
   locale: Locale
-  /** The picker shortcut as assigned in Chrome; empty when none is set. */
-  shortcut: string
   onCancel: () => void
   onClear: () => void
-  onAllowAllSites: () => void
   onOpenLarge: () => void
 }
 
 /** Above the input: the picker in progress, or what was picked with its image. */
-export function PickPreview({ state, page, pageKey, t, locale, shortcut, onCancel, onClear, onAllowAllSites, onOpenLarge }: PickPreviewProps) {
+export function PickPreview({ state, page, pageKey, t, locale, onCancel, onClear, onOpenLarge }: PickPreviewProps) {
   const [copied, setCopied] = useState<'info' | 'image' | 'error' | undefined>(undefined)
 
   useEffect(() => {
@@ -46,21 +43,8 @@ export function PickPreview({ state, page, pageKey, t, locale, shortcut, onCance
     )
   }
 
-  if (state.status === 'blocked') {
-    return <Notice tone="error" action={{ label: t('picker.cancel'), onClick: onClear }}>{t('picker.blocked')}</Notice>
-  }
-
-  if (state.status === 'needsCapture') {
-    return (
-      <div className="ws-pick" role="alert">
-        <p className="ws-pick__message">{shortcut ? t('picker.needsCapture', { shortcut }) : t('picker.needsCaptureNoShortcut')}</p>
-        <div className="ws-pick__actions">
-          <Button variant="text" onClick={onAllowAllSites}>{t('picker.allowAllSites')}</Button>
-          <Button variant="text" onClick={onClear}>{t('picker.dismiss')}</Button>
-        </div>
-      </div>
-    )
-  }
+  // Without access to this tab the composer's hint row says so and offers the way in.
+  if (state.status === 'blocked' || state.status === 'needsCapture') return null
 
   if (state.pageKey !== pageKey) return null
 
