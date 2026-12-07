@@ -16,8 +16,10 @@ A Chrome extension for writing notes next to the page or video you are viewing.
    - the page URL and title
    - the **text you had selected** on the page (up to 8,000 characters)
    Quotes are read on the tab where you opened Webside. To get them on other tabs too, allow one site with **Allow** on the note screen, or all sites in Settings.
-4. The panel follows the tab you switch to. On pages that have notes, the toolbar icon shows how many.
-5. **All notes** (the magnifier icon) groups notes by day and page. You can search note text, quotes, page titles and addresses, copy a date range, edit a note in place, or delete one (with a five-second undo). Activating a note opens its page.
+4. To quote a part of the page instead of text, press `⌖` in the panel header, or `⌥⇧L` (`Alt+Shift+L`) on the page. Hover outlines an element, `↑`/`↓` widen or narrow it, and a click picks it; dragging picks a region; `Esc` cancels. The pick is saved with the note as an image with a title. Pressing the image opens it large in a new tab. A picture can be taken on the tab where you opened Webside, or anywhere once all sites are allowed; access to a single site is not enough.
+5. A note may be only a quote, text or a picked area, with nothing written.
+6. The panel follows the tab you switch to. On pages that have notes, the toolbar icon shows how many.
+7. **All notes** (the magnifier icon) groups notes by day and page. You can search note text, quotes, page titles and addresses, copy a date range, edit a note in place, or delete one (with a five-second undo). Activating a note opens its page.
 
 ### What counts as the same page
 
@@ -32,8 +34,8 @@ Addresses that differ slightly are grouped when they show the same thing ([`src/
 
 Notes live in this browser profile. **Removing the extension removes its notes**, and nothing is backed up automatically.
 
-- **Settings → Export to a file** writes every note to `webside-notes-YYYY-MM-DD.json`.
-- **Settings → Import from a file** adds the notes that are not here yet. It never overwrites or deletes a note.
+- **Settings → Export to a file** writes every note to `webside-notes-YYYY-MM-DD.zip`: `memos.json`, and the images of picked areas under `images/`.
+- **Settings → Import from a file** adds the notes that are not here yet. It never overwrites or deletes a note. It reads the ZIP (up to 500 MB) and the `.json` file that versions before 0.3 exported (up to 50 MB).
 - Settings reminds you when notes have been added and more than 30 days have passed since the last export.
 
 Clearing browsing data does not remove extension storage.
@@ -62,8 +64,8 @@ The extension ID is fixed by the public `key` in `public/manifest.json`, so Chro
 | `storage`, `unlimitedStorage` | Notes, drafts and settings. `unlimitedStorage` lifts the 10 MB limit of extension storage. |
 | `tabs` | The URL and title of the tab you are viewing |
 | `sidePanel` | The side panel |
-| `activeTab` + `scripting` | Reading the selected text on the tab where you opened Webside (with the icon or the shortcut) |
-| Optional: all sites, or one site | Reading the selected text on other tabs. Asked only when you turn it on in Settings or press Allow on a note screen |
+| `activeTab` + `scripting` | Reading the selected text, and picking an area and taking its picture, on the tab where you opened Webside (with the icon or a shortcut) |
+| Optional: all sites, or one site | Reading the selected text on other tabs. Asked only when you turn it on in Settings or press Allow on a note screen. Taking the picture of a picked area on other tabs needs all sites |
 | `clipboardWrite` | Copying notes |
 
 No page content, URL or note leaves the browser. On pages where script injection is blocked (`chrome://` pages, the Chrome Web Store, the PDF viewer), a note is saved with the URL and title only.
@@ -77,8 +79,9 @@ type PageMemo = {
   id: string
   url: string
   title?: string
-  note: string
+  note: string             // may be '' when the note holds a quote (selectedText or capture)
   selectedText?: string
+  capture?: MemoCapture    // an element or region picked on the page; see src/picker/types.ts
   mediaTimeSeconds?: number  // legacy (video playback position); no longer captured or shown, kept so exports stay lossless
   createdAt: string   // ISO 8601
   updatedAt?: string  // set when the note is edited; createdAt never changes
@@ -87,7 +90,9 @@ type PageMemo = {
 
 Other keys: `webside:drafts` (unsaved text per page), `webside:locale`, `webside:last-export`, `webside:schema`.
 
-The export file is `{ "format": "webside-notes", "version": 1, "exportedAt": "…", "memos": PageMemo[] }`.
+`capture` holds what was picked (`kind`, `title`, `headings`, `element?`, `rect`, `viewport`) and points to its image with `imageId`. The image itself is in IndexedDB (`webside-images`), not in `chrome.storage.local`, so listing notes never reads images. An image whose note is gone is removed when the browser starts or the extension is installed or updated.
+
+The export file is a ZIP. Its `memos.json` is `{ "format": "webside-notes", "version": 1, "exportedAt": "…", "memos": PageMemo[] }`, the same JSON that versions before 0.3 exported as a bare `.json` file, and each image is `images/<imageId>.webp`.
 
 An installation that used the earlier version of this extension is migrated on first run: its notes are copied to the new keys, and the old record is left untouched.
 
