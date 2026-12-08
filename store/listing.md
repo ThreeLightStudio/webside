@@ -1,6 +1,6 @@
 # Chrome Web Store listing (English)
 
-Status: the listing is live with 0.2.0. The text and images here are for the next submission (0.3.0, which adds picking an area of the page); nothing here has been entered in the dashboard yet. The images are rendered from `store/src/*.html` with `sh store/render.sh` (headless Chrome). The side panel in them is the designed UI in the dark theme, not a capture of the running extension.
+Status: the listing is live with 0.2.0. The text and images here are those of 0.3.0, which adds picking an area of the page; they were entered in the dashboard with the 0.3.0 package and submitted for review on 2026-12-08. The images are rendered from `store/src/*.html` with `sh store/render.sh` (headless Chrome). The side panel in them is the designed UI in the dark theme, not a capture of the running extension.
 
 ## Store listing tab
 
