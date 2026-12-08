@@ -2,6 +2,16 @@
 
 What changed for people who use Webside, by version. Each version listed here was published on the [Chrome Web Store](https://chromewebstore.google.com/detail/webside/jfjoeadafnajolphnlmapehjdimpklok). How versions are numbered is in [AGENTS.md](AGENTS.md#versions-and-releases).
 
+## 0.3.0 (2026-12-08)
+
+- Pick an area on the page and it is saved with the note as a picture. Press the pick button at the top of the panel, then click an element or drag over a region. The up and down arrow keys widen or narrow what is picked, and Esc cancels.
+- A shortcut starts picking on the tab you are viewing: ⌥⇧L on a Mac, Alt+Shift+L elsewhere. It is listed in Settings.
+- Open a saved picture to see it larger, copy the image or copy its details.
+- A note can now be saved with only a quote or a picture, without writing anything.
+- Export is now always a ZIP file that holds the notes and the pictures. Files exported from 0.1 and 0.2 can still be imported.
+- When an area or a quote cannot be read on a tab, a bubble points at the button that allows it and says what allowing does. Picking with the button on other tabs needs "all sites"; the shortcut works on the tab you are viewing without it.
+- Guidance while picking is shorter, in English and Korean.
+
 ## 0.2.0 (2026-12-05)
 
 - On a tab where quotes cannot be read, the explanation behind the word "quote" now tells you that turning on "Read selected text on all sites" in Settings saves you from allowing each site, and has an "Open Settings" button that takes you to that switch.
