@@ -1,3 +1,4 @@
+import { isMemoPosition, pickPosition } from '../memoPosition'
 import { normalizeUrl } from '../normalizeUrl'
 import type { PageMemo } from '../types'
 import { withLock } from './kv'
@@ -36,6 +37,7 @@ export function isPageMemo(value: unknown): value is PageMemo {
     && optional(memo.title, (title) => typeof title === 'string')
     && optional(memo.selectedText, (text) => typeof text === 'string')
     && optional(memo.capture, isMemoCapture)
+    && optional(memo.position, isMemoPosition)
     && optional(memo.mediaTimeSeconds, (time) => typeof time === 'number' && Number.isFinite(time))
     && optional(memo.updatedAt, (at) => typeof at === 'string')
 }
@@ -49,6 +51,7 @@ export function pickMemo(memo: PageMemo): PageMemo {
     note: memo.note,
     ...(memo.selectedText !== undefined ? { selectedText: memo.selectedText } : {}),
     ...(memo.capture !== undefined ? { capture: memo.capture } : {}),
+    ...(memo.position !== undefined ? { position: pickPosition(memo.position) } : {}),
     ...(memo.mediaTimeSeconds !== undefined ? { mediaTimeSeconds: memo.mediaTimeSeconds } : {}),
     createdAt: memo.createdAt,
     ...(memo.updatedAt !== undefined ? { updatedAt: memo.updatedAt } : {})

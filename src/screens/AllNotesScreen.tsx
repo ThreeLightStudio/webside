@@ -2,7 +2,10 @@ import { ArrowLeft, Check, Search, Undo2, X } from 'lucide-react'
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { countByRange, countMemos, filterMemos, groupByDayAndPage, normalizeQuery } from '../allNotesModel'
 import type { PresetRange } from '../allNotesModel'
-import { openPage } from '../chromeApi'
+import { getActiveTab, jumpToSpot, openPage } from '../chromeApi'
+import { normalizeUrl } from '../normalizeUrl'
+import { jumpNotice, spotOf } from '../memoSpot'
+import { urlAtQuote } from '../textFragment'
 import { Highlight } from './allNotes/Highlight'
 import { CopyMenu } from './allNotes/CopyMenu'
 import { NoteRow, openButtonId } from './allNotes/NoteRow'
@@ -66,7 +69,22 @@ export function AllNotesScreen({ kv, memos, refreshMemos, i18n, navigate }: Scre
     if (!(await openPage(url))) setError(t('allNotes.openFailed'))
   }, [t])
 
-  const openMemo = useCallback((memo: PageMemo) => { void open(memo.url) }, [open])
+  // A memo of the page in view goes to its spot there; any other opens its page, at the quote when it has one.
+  const openMemo = useCallback((memo: PageMemo) => {
+    void (async () => {
+      const spot = spotOf(memo)
+      const tab = spot ? await getActiveTab().catch(() => undefined) : undefined
+      if (spot && tab && normalizeUrl(tab.url) === normalizeUrl(memo.url)) {
+        const outcome = await jumpToSpot(tab.tabId, spot)
+        if (outcome) {
+          const notice = jumpNotice(outcome)
+          if (notice) setError(t(`jump.${notice}`))
+          return
+        }
+      }
+      await open(urlAtQuote(memo.url, memo.selectedText, memo.position))
+    })()
+  }, [open, t])
 
   const copyMemo = useCallback(async (memo: PageMemo) => {
     try {

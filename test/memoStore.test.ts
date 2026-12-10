@@ -11,6 +11,7 @@ describe('isPageMemo', () => {
   it('accepts a minimal and a full memo', () => {
     expect(isPageMemo(memo('1'))).toBe(true)
     expect(isPageMemo(memo('1', { title: 't', selectedText: 's', mediaTimeSeconds: 0, updatedAt: '2026-11-02T00:00:00.000Z' }))).toBe(true)
+    expect(isPageMemo(memo('1', { position: { scrollY: 0, pageHeight: 3000, viewportHeight: 800, anchorText: 'top' } }))).toBe(true)
   })
 
   it.each([
@@ -21,7 +22,8 @@ describe('isPageMemo', () => {
     ['unparsable createdAt', { id: '1', url: 'u', note: 'n', createdAt: 'yesterday' }],
     ['numeric title', { id: '1', url: 'u', note: 'n', createdAt: '2026-11-01T00:00:00.000Z', title: 3 }],
     ['infinite media time', { id: '1', url: 'u', note: 'n', createdAt: '2026-11-01T00:00:00.000Z', mediaTimeSeconds: Infinity }],
-    ['numeric updatedAt', { id: '1', url: 'u', note: 'n', createdAt: '2026-11-01T00:00:00.000Z', updatedAt: 5 }]
+    ['numeric updatedAt', { id: '1', url: 'u', note: 'n', createdAt: '2026-11-01T00:00:00.000Z', updatedAt: 5 }],
+    ['position without heights', { id: '1', url: 'u', note: 'n', createdAt: '2026-11-01T00:00:00.000Z', position: { scrollY: 10 } }]
   ])('rejects %s', (_name, value) => {
     expect(isPageMemo(value)).toBe(false)
   })

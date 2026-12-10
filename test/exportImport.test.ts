@@ -18,6 +18,13 @@ describe('export and import', () => {
     expect(parseImport(JSON.stringify(file))).toEqual({ ok: true, memos: file.memos })
   })
 
+  it('carries a memo position through export and import', () => {
+    const position = { scrollY: 1200, pageHeight: 9000, viewportHeight: 800, anchorText: 'A heading', quotePrefix: 'before', quoteSuffix: 'after' }
+    const file = buildExport([memo('a', '2026-10-01T00:00:00.000Z', { selectedText: 'quoted', position })], NOW)
+    const parsed = parseImport(JSON.stringify(file))
+    expect(parsed.ok && parsed.memos[0]?.position).toEqual(position)
+  })
+
   it('names the file with the local date', () => {
     expect(exportFileName(new Date(2026, 0, 5, 23, 59))).toBe('webside-notes-2026-01-05.zip')
     expect(exportFileName(new Date(2026, 11, 31, 0, 0))).toBe('webside-notes-2026-12-31.zip')

@@ -24,11 +24,14 @@ export type MemoRowProps = {
   menuLabel: string
   showMoreLabel: string
   showLessLabel: string
+  /** Pressing the row goes to where the memo was written; without it the row is plain text. */
+  onJump?: () => void
+  jumpLabel?: string
 }
 
 /** One memo in the three-column layout: time, text, "more" menu. */
 export function MemoRow({
-  time, note, quote, media, fresh, current, status, menuItems, moreLabel, menuLabel, showMoreLabel, showLessLabel
+  time, note, quote, media, fresh, current, status, menuItems, moreLabel, menuLabel, showMoreLabel, showLessLabel, onJump, jumpLabel
 }: MemoRowProps) {
   const noteRef = useRef<HTMLParagraphElement>(null)
   const [expanded, setExpanded] = useState(false)
@@ -43,6 +46,8 @@ export function MemoRow({
 
   return (
     <li className={`ws-memo${current ? ' ws-memo--current' : ''}`} aria-current={current ? 'true' : undefined}>
+      {/* Laid over the time and the text, so the row keeps its layout and the buttons inside it stay their own. */}
+      {onJump && !current ? <button type="button" className="ws-memo__jump" title={jumpLabel} aria-label={`${time} · ${jumpLabel ?? ''}`} onClick={onJump} /> : null}
       <span className={`ws-memo__time${fresh ? ' ws-memo__time--fresh' : ''}`}>{fresh ? <strong>{time}</strong> : time}</span>
       <div className="ws-memo__body">
         {media}

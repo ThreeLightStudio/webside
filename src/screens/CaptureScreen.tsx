@@ -1,6 +1,7 @@
 import { Check, ChevronDown, Copy, Crosshair, Lock, RotateCcw, Search, Settings, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { requestSiteAccess } from '../chromeApi'
+import { jumpToSpot, openPage, requestSiteAccess } from '../chromeApi'
+import { jumpNotice, spotOf } from '../memoSpot'
 import { normalizeUrl } from '../normalizeUrl'
 import { daysBefore, groupMemosByDay } from '../pageNotes'
 import { canCaptureOnUrl, pageHostLabel } from '../pageRules'
@@ -10,6 +11,7 @@ import { openViewer } from '../picker/picker'
 import { usePicker } from '../picker/usePicker'
 import { currentSaveShortcutLabel } from '../shortcut'
 import { hasQuote, memosForUrl, putMemo, removeMemo, updateMemoNote } from '../store/memoStore'
+import { urlAtQuote } from '../textFragment'
 import { copyTextToClipboard, formatPageNotesForClipboard } from '../thoughtExport'
 import type { PageMemo } from '../types'
 import { isUndoOpen, startUndo } from '../undoWindow'
@@ -20,6 +22,9 @@ import type { MenuItem } from '../ui'
 import type { ScreenProps } from './types'
 import { useNoteDraft } from './useNoteDraft'
 import { usePagePreview } from './usePagePreview'
+
+/** As long as the undo bar stays. */
+const JUMP_NOTE_VISIBLE_MS = 5000
 
 const TERM_MARK = /\[\[(.+?)\]\]/
 
@@ -88,6 +93,8 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   const [pendingUndo, setPendingUndo] = useState<PendingUndo | undefined>(undefined)
   const [copiedCount, setCopiedCount] = useState<number | undefined>(undefined)
   const [transientError, setTransientError] = useState<string | undefined>(undefined)
+  /** Shown for a while after a jump whose quote is no longer on the page. */
+  const [jumpNote, setJumpNote] = useState<string | undefined>(undefined)
 
   // Another page: nothing of the previous one (edit, error, fresh mark) carries over.
   useEffect(() => {
@@ -127,7 +134,29 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   useEffect(() => {
     const element = timelineRef.current
     if (element) element.scrollTop = element.scrollHeight
-  }, [lastMemoId, pageKey, pendingUndo, expanded])
+  }, [lastMemoId, pageKey, pendingUndo, expanded, jumpNote])
+
+  useEffect(() => {
+    if (!jumpNote) return
+    const timer = setTimeout(() => setJumpNote(undefined), JUMP_NOTE_VISIBLE_MS)
+    return () => clearTimeout(timer)
+  }, [jumpNote])
+
+  // The note is about the page it was shown on.
+  useEffect(() => { setJumpNote(undefined) }, [pageKey])
+
+  const jumpTo = useCallback(async (memo: PageMemo) => {
+    const spot = spotOf(memo)
+    if (!spot || !activeTab) return
+    const outcome = await jumpToSpot(activeTab.tabId, spot)
+    if (!outcome) {
+      // The tab cannot be reached: a quote can still be opened in a new tab.
+      if (memo.selectedText) void openPage(urlAtQuote(memo.url, memo.selectedText, memo.position))
+      return
+    }
+    const notice = jumpNotice(outcome)
+    setJumpNote(notice ? t(`jump.${notice}`) : undefined)
+  }, [activeTab, t])
 
   const submitNew = useCallback(async () => {
     if (!activeTab || !canWrite || savingRef.current) return
@@ -397,6 +426,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
                     menuLabel={t('note.moreActions')}
                     showMoreLabel={t('note.showMore')}
                     showLessLabel={t('note.showLess')}
+                    {...(spotOf(memo) && !preview.quoteBlocked ? { onJump: () => { void jumpTo(memo) }, jumpLabel: t('jump.go') } : {})}
                   />
                 )
               })
@@ -406,6 +436,11 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
                 <Notice tone="undo" action={{ label: t('capture.undo'), icon: <Undo2 size={14} aria-hidden="true" />, onClick: () => { void undoDelete() } }}>
                   {t('capture.deleted')}
                 </Notice>
+              </li>
+            ) : null}
+            {jumpNote ? (
+              <li key="jump" className="ws-timeline__undo">
+                <Notice tone="undo">{jumpNote}</Notice>
               </li>
             ) : null}
           </ol>

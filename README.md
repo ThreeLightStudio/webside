@@ -15,11 +15,12 @@ A Chrome extension for writing notes next to the page or video you are viewing.
 3. Saved with each note:
    - the page URL and title
    - the **text you had selected** on the page (up to 8,000 characters)
+   - **where you were** on the page: the scroll position, the first words near the top of the view, and the few words around a selection. Pressing a note in the panel scrolls the page to that spot and marks the quote for a moment; a note with a quote also reopens its page at the quote
    Quotes are read on the tab where you opened Webside. To get them on other tabs too, allow one site with **Allow** on the note screen, or all sites in Settings.
 4. To quote a part of the page instead of text, press `⌖` in the panel header, or `⌥⇧L` (`Alt+Shift+L`) on the page. Hover outlines an element, `↑`/`↓` widen or narrow it, and a click picks it; dragging picks a region; `Esc` cancels. The pick is saved with the note as an image with a title. Pressing the image opens it large in a new tab. A picture can be taken on the tab where you opened Webside, or anywhere once all sites are allowed; access to a single site is not enough.
 5. A note may be only a quote, text or a picked area, with nothing written.
 6. The panel follows the tab you switch to. On pages that have notes, the toolbar icon shows how many.
-7. **All notes** (the magnifier icon) groups notes by day and page. You can search note text, quotes, page titles and addresses, copy a date range, edit a note in place, or delete one (with a five-second undo). Activating a note opens its page.
+7. **All notes** (the magnifier icon) groups notes by day and page. You can search note text, quotes, page titles and addresses, copy a date range, edit a note in place, or delete one (with a five-second undo). Activating a note opens its page, at the quote when the note has one and the sentence is still on the page. When that page is the one in view, the tab scrolls to the spot and no new tab opens.
 
 ### What counts as the same page
 
@@ -82,6 +83,7 @@ type PageMemo = {
   note: string             // may be '' when the note holds a quote (selectedText or capture)
   selectedText?: string
   capture?: MemoCapture    // an element or region picked on the page; see src/picker/types.ts
+  position?: MemoPosition  // where on the page the note was written; see src/memoPosition.ts
   mediaTimeSeconds?: number  // legacy (video playback position); no longer captured or shown, kept so exports stay lossless
   createdAt: string   // ISO 8601
   updatedAt?: string  // set when the note is edited; createdAt never changes
