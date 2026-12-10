@@ -2,7 +2,14 @@
 
 What changed for people who use Webside, by version. Each version listed here was published on the [Chrome Web Store](https://chromewebstore.google.com/detail/webside/jfjoeadafnajolphnlmapehjdimpklok). How versions are numbered is in [AGENTS.md](AGENTS.md#versions-and-releases).
 
+## 0.5.0 (2026-12-10)
+
+- The extension is now named "Webside - Notes Beside the Page", so its name says what it does. The toolbar button still reads "Webside".
+- A picked area is no longer saved with the picker's blue box on it. This could happen on a heavy page or with a large area.
+
 ## 0.4.0 (2026-12-10)
+
+Not published on its own: it went to the Chrome Web Store together with 0.5.0.
 
 - A note now remembers where on the page it was written. Press a note in the panel and the page scrolls back to that spot. If the note has a quote, the quoted sentence is marked for a moment.
 - In All notes, a note with a quote opens its page at the quoted sentence. Notes saved before this version do too. If the page is the one you are viewing, it scrolls there and no new tab opens.
