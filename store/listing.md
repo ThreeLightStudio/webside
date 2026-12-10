@@ -1,6 +1,6 @@
 # Chrome Web Store listing (English)
 
-Status: the listing is live with 0.2.0. The text and images here are those of 0.3.0, which adds picking an area of the page; they were entered in the dashboard with the 0.3.0 package and submitted for review on 2026-12-08. The images are rendered from `store/src/*.html` with `sh store/render.sh` (headless Chrome). The side panel in them is the designed UI in the dark theme, not a capture of the running extension.
+Status: the 0.5.0 package was uploaded on 2026-12-10, with the new name. It also carries the changes of 0.4.0 (a note returns to where it was written), which was never uploaded on its own. The text and images here are those of 0.3.0, which adds picking an area of the page; they were entered in the dashboard with the 0.3.0 package and submitted for review on 2026-12-08. The detailed description does not yet mention returning to where a note was written. The images are rendered from `store/src/*.html` with `sh store/render.sh` (headless Chrome). The side panel in them is the designed UI in the dark theme, not a capture of the running extension.
 
 ## Store listing tab
 
@@ -88,7 +88,7 @@ The dashboard shows a justification field for each permission above except the o
 
 **Data usage** (check the exact wording in the dashboard; the list below is from memory, not confirmed from Google's page):
 - Tick **Web history**: the address and title of pages the user saves a note on.
-- Tick **Website content**: text the user selected on a page, saved as a quote; and, for an area the user picked, an image of it with its text, headings, link address and selector.
+- Tick **Website content**: text the user selected on a page, saved as a quote; for an area the user picked, an image of it with its text, headings, link address and selector; and, since 0.4.0, where on the page a note was written (how far the page was scrolled, the first words at the top of the view, and for a quote the few words around it).
 - The notes themselves are content the user creates.
 - All of it is stored on the device only and is never transmitted, sold or shared.
 - Certify all three statements (no sale to third parties, no use unrelated to the single purpose, no use for creditworthiness or lending).
