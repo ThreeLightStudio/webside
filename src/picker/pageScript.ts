@@ -16,6 +16,7 @@ export function runPicker(labels: PickerLabels): Promise<PickResult> {
   const DRAG_THRESHOLD_PX = 6
   const MIN_REGION_PX = 4
   const TRAILING_CLICK_MS = 500
+  const SETTLE_MS = 120
   const LANDMARK_ROLES = ['banner', 'navigation', 'main', 'complementary', 'contentinfo', 'form', 'search', 'dialog', 'region']
 
   const scope = window as unknown as Record<string, (() => void) | undefined>
@@ -345,8 +346,14 @@ export function runPicker(labels: PickerLabels): Promise<PickResult> {
       if (done) return
       done = true
       cleanup()
-      // Two frames so the overlay is gone from the screen before the panel captures it.
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve(result)))
+      // The panel captures the tab as soon as this resolves, so the overlay has
+      // to be gone from the screen by then. Two frames mean the page has painted
+      // without it; the browser shows that frame a little later, longer when
+      // the page is heavy or the area is large, hence the short wait after.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (result.kind === 'cancel') resolve(result)
+        else setTimeout(() => resolve(result), SETTLE_MS)
+      }))
     }
 
     function cancel() {
