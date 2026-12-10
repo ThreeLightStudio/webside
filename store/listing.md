@@ -4,7 +4,7 @@ Status: the listing is live with 0.2.0. The text and images here are those of 0.
 
 ## Store listing tab
 
-**Name** (max 75): `Webside`
+**Name** (the manifest `name`, max 75; now 31): `Webside - Notes Beside the Page`. The name says what the extension does, since `Webside` alone does not; `short_name` stays `Webside` for places with little room, and the toolbar tooltip stays `Webside`. Decided 2026-12-10.
 
 **Summary** (the manifest `description`, max 132; now 85; unchanged for 0.3.0):
 
