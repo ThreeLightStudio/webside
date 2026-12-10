@@ -11,6 +11,7 @@ When you save a note, Webside stores on your device:
 - the note you wrote
 - the address and title of the page you were viewing
 - the text you had selected on that page, if any
+- where you were on that page: how far it was scrolled, the first words of the text near the top of your view (up to 120 characters), and for a selection the few words just before and after it
 - the part of the page you picked, if any: a picture of that area as it looked on your screen, and what it was (its title, the headings above it, its text, its link address, and where it sat in the page's structure)
 - the time you wrote or edited the note
 
@@ -23,7 +24,7 @@ This is kept in the extension's own storage in your browser profile: notes and s
 - It does not send your notes, page addresses, selected text or anything else to any server. Webside makes no network requests.
 - It does not collect analytics, usage statistics or crash reports.
 - It does not sell or share data with anyone. There is nothing to share: the developer has no access to what you store.
-- It does not read pages in the background. The selected text is read from the tab in view when the panel is in use.
+- It does not read pages in the background. The selected text and where you are on the page are read from the tab in view when the panel is in use.
 - It does not take pictures of your screen on its own. A picture is taken only when you pick an area, and only of the tab in view.
 
 ## Access to pages

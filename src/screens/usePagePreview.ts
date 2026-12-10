@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { readPageContext, subscribeAccessChanges } from '../chromeApi'
+import { positionForSave } from '../memoPosition'
+import type { MemoPosition } from '../memoPosition'
 import { normalizeUrl } from '../normalizeUrl'
 import { quoteAfterDismiss, quoteAfterRead, quoteAfterSave, selectedTextForSave, UNREAD_QUOTE } from '../quotePreview'
 import type { QuotePreviewState } from '../quotePreview'
 import type { ActiveTab } from '../types'
 
 /**
- * What would be attached to a memo written now: the selected text of the page.
+ * What would be attached to a memo written now: the selected text of the page,
+ * and where the page was scrolled to when that was read.
  * Read when the page in view changes, when the input gains focus and when the
  * panel becomes visible; the memo is saved with exactly what is shown. A page that cannot be
  * read simply shows nothing: writing never depends on this.
@@ -15,6 +18,8 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
   const tabRef = useRef(tab)
   const enabledRef = useRef(enabled)
   const stateRef = useRef<QuotePreviewState>(UNREAD_QUOTE)
+  /** Where the page was at the last read; it goes with the quote that read showed. */
+  const positionRef = useRef<MemoPosition | undefined>(undefined)
   const seqRef = useRef(0)
   /** The read in flight, so a save started right after it waits for what will be shown. */
   const pendingRef = useRef<Promise<void> | undefined>(undefined)
@@ -39,6 +44,8 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
     const pending = readPageContext(current.tabId, current.url).then((context) => {
       if (seq !== seqRef.current) return
       setQuoteBlocked(context.blocked === true)
+      // A read that failed says nothing new: the last known place stands.
+      if (context.position) positionRef.current = context.position
       apply(quoteAfterRead(stateRef.current, context.selectedText))
     }).catch(() => {})
     pendingRef.current = pending
@@ -48,6 +55,7 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
   /** Forget what was read; the next read starts fresh (after a save, or on another page). */
   const reset = useCallback(() => {
     seqRef.current += 1
+    positionRef.current = undefined
     setQuoteBlocked(false)
     apply(UNREAD_QUOTE)
   }, [apply])
@@ -89,15 +97,17 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
   }, [refresh])
 
   /**
-   * The quote a save attaches: the preview as shown, or a
-   * fresh read when no preview was ever read for this page.
+   * The quote and position a save attaches: the preview as shown and where
+   * the page was when it was read, or a fresh read when no preview was ever
+   * read for this page.
    */
-  const forSave = useCallback(async (): Promise<{ selectedText?: string }> => {
+  const forSave = useCallback(async (): Promise<{ selectedText?: string; position?: MemoPosition }> => {
     await pendingRef.current
     const state = stateRef.current
     const fresh = state.read ? {} : await readPageContext(tabRef.current?.tabId, tabRef.current?.url)
     const selectedText = selectedTextForSave(state, fresh.selectedText)
-    return selectedText ? { selectedText } : {}
+    const position = positionForSave(state.read ? positionRef.current : fresh.position, selectedText)
+    return { ...(selectedText ? { selectedText } : {}), ...(position ? { position } : {}) }
   }, [])
 
   return { quoteText, quoteBlocked, refresh, dismissQuote, markSaved, forSave }

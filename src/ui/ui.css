@@ -97,6 +97,8 @@
 .ws-notice--info { padding: 10px 8px 10px 12px; background: var(--ws-line); color: var(--ws-text); }
 .ws-notice--error { padding: 8px 8px 8px 12px; border: var(--ws-border) solid var(--ws-error-line); background: var(--ws-error-bg); color: var(--ws-error); }
 .ws-notice--undo { padding: 6px 6px 6px 14px; border: var(--ws-border) dashed var(--ws-line-input); color: var(--ws-text-muted); }
+/* Without a button the bar has only its text to pad. */
+.ws-notice--undo:not(:has(.ws-notice__button)) { padding: 10px 14px; }
 .ws-notice__button {
   display: inline-flex;
   align-items: center;
@@ -183,7 +185,12 @@
 .ws-memo__quote--fresh { border-left-color: var(--ws-accent); }
 .ws-memo__note { margin: 0; white-space: pre-wrap; }
 .ws-memo__note--clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-.ws-memo__expand { align-self: flex-start; margin-left: -8px; }
+.ws-memo__expand { position: relative; z-index: 1; align-self: flex-start; margin-left: -8px; }
+/* Covers the time and the text, up to the "more" button; the same wash as a row of All notes. */
+.ws-memo__jump { position: absolute; inset: -4px calc(var(--ws-hit-xs) + 8px) -4px -8px; padding: 0; border: 0; border-radius: var(--ws-radius-sm); background: transparent; }
+.ws-memo__jump:hover { background: var(--ws-hover); }
+/* A picked image keeps its own button above the row's. */
+.ws-memo .ws-capture-quote { position: relative; z-index: 1; }
 .ws-memo__status { display: flex; align-items: center; gap: 5px; font-size: var(--ws-fs-aux); color: var(--ws-text-muted); }
 
 /* Composer */
