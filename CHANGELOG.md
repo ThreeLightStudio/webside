@@ -2,6 +2,13 @@
 
 What changed for people who use Webside, by version. Each version listed here was published on the [Chrome Web Store](https://chromewebstore.google.com/detail/webside/jfjoeadafnajolphnlmapehjdimpklok). How versions are numbered is in [AGENTS.md](AGENTS.md#versions-and-releases).
 
+## 0.4.0 (2026-12-10)
+
+- A note now remembers where on the page it was written. Press a note in the panel and the page scrolls back to that spot. If the note has a quote, the quoted sentence is marked for a moment.
+- In All notes, a note with a quote opens its page at the quoted sentence. Notes saved before this version do too. If the page is the one you are viewing, it scrolls there and no new tab opens.
+- When a quoted sentence is no longer on the page, a short message says so, and the page moves near where the note was written if that is known.
+- To do this, a new note also saves how far the page was scrolled, the first words of the text at the top of your view, and for a quote the few words around it. Like everything else, it stays on your device and is included in exports.
+
 ## 0.3.0 (2026-12-08)
 
 - Pick an area on the page and it is saved with the note as a picture. Press the pick button at the top of the panel, then click an element or drag over a region. The up and down arrow keys widen or narrow what is picked, and Esc cancels.
