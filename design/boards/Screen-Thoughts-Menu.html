@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>전체 메모 · 메모 더보기 메뉴</title>
+<style>
+body{margin:0}
+</style>
+</head>
+<body>
+<div style="width: 400px; height: 860px; box-sizing: border-box; display: flex; flex-direction: column; background: #F6F6F4; color: #1B1B1A; font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif; font-size: 15px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere">
+<header style="position: relative; display: flex; flex-direction: column; padding: 8px 8px 6px 8px; background: #FFFFFF; border-bottom: 1px solid #E3E3DF">
+<div style="display: flex; align-items: center; gap: 4px">
+<button type="button" aria-label="메모 화면으로 돌아가기" style="display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #5F5F5B"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></button>
+<h1 style="flex: 1; margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45">전체 메모</h1>
+
+</div>
+<div style="display: flex; align-items: center; gap: 8px; min-height: 28px; padding-left: 8px">
+<span style="flex: 1; font-size: 12.5px; line-height: 1.45; color: #5F5F5B">메모 5개 · 페이지 3곳</span>
+<button type="button" style="display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: #5F5F5B; font: inherit; font-size: 12.5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>복사<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+</div>
+</header>
+<div style="padding: 10px 12px; background: #FFFFFF; border-bottom: 1px solid #E3E3DF"><label style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 4px 0 12px; border: 1px solid #C6C6C0; border-radius: 10px; color: #5F5F5B"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">메모, 페이지 제목, 주소에서 찾기</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><input type="search" value="" placeholder="메모, 페이지 제목, 주소에서 찾기" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: transparent; color: #1B1B1A; font: inherit; font-size: 15px"></label></div>
+<ol style="position: relative; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 22px; margin: 0; padding: 18px 8px 18px 16px; list-style: none">
+<li style="align-self: center; font-size: 12.5px; color: #5F5F5B">오늘</li>
+<li style="display: flex; flex-direction: column; gap: 12px"><button type="button" title="이 페이지 열기" style="display: flex; align-items: center; gap: 6px; margin-right: 8px; padding: 0; border: 0; background: transparent; color: #1B1B1A; font: inherit; text-align: left"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><strong style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 600; line-height: 1.5">브라우저 확장에서 기기에 먼저 저장하기 · 예시 블로그</strong><span style="font-size: 12.5px; line-height: 1.45; color: #5F5F5B">example.com</span></span><span style="display: grid; place-items: center; width: 28px; height: 28px; color: #5F5F5B"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></span></button><ol style="display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none"><li style="display: grid; grid-template-columns: 58px minmax(0, 1fr) 28px; gap: 8px">
+<span style="padding-top: 2px; font-size: 12.5px; font-variant-numeric: tabular-nums; color: #5F5F5B">오후 2:14</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<blockquote style="margin: 0; padding-left: 10px; border-left: 2px solid #C6C6C0; font-size: 13.5px; line-height: 1.6; color: #3F3F3C">기기에 먼저 쓰고, 연결되면 뒤에서 보낸다.</blockquote>
+<p style="margin: 0">우리 구조와 같은 얘기. 전송이 실패했을 때 사용자에게 어떻게 알리는지 뒤에서 더 찾아보기.</p>
+</div>
+<button type="button" aria-label="이 메모 더보기" style="display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #5F5F5B"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+</li>
+<li style="position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr) 28px; gap: 8px">
+<span style="padding-top: 2px; font-size: 12.5px; font-variant-numeric: tabular-nums; color: #5F5F5B">오후 2:21</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0">보낼 것을 따로 쌓아 두는 이유가 여기 나옴. 다시 보내는 간격은 언급이 없음.</p>
+</div>
+<button type="button" aria-label="이 메모 더보기" style="display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #5F5F5B"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+<div role="menu" style="position: absolute; top: 32px; right: 0; z-index: 2; display: flex; flex-direction: column; min-width: 190px; padding: 6px; border: 1px solid #E3E3DF; border-radius: 12px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(27, 27, 26, 0.14)"><button type="button" role="menuitem" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: #1B1B1A; font: inherit; font-size: 14px; text-align: left">페이지 열기<span style="font-size: 12.5px; color: #5F5F5B"></span></button><button type="button" role="menuitem" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: #1B1B1A; font: inherit; font-size: 14px; text-align: left">이 메모 복사<span style="font-size: 12.5px; color: #5F5F5B"></span></button><button type="button" role="menuitem" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: #1B1B1A; font: inherit; font-size: 14px; text-align: left">고치기<span style="font-size: 12.5px; color: #5F5F5B"></span></button><button type="button" role="menuitem" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: #B3261E; font: inherit; font-size: 14px; text-align: left">삭제<span style="font-size: 12.5px; color: #5F5F5B"></span></button></div></li>
+<li style="display: grid; grid-template-columns: 58px minmax(0, 1fr) 28px; gap: 8px">
+<span style="padding-top: 2px; font-size: 12.5px; font-variant-numeric: tabular-nums; color: #5F5F5B">오후 2:30</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0">겹쳤을 때는 나중에 쓴 쪽을 남기는 걸로 충분해 보임</p>
+<span style="display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: #5F5F5B"></span>
+</div>
+<button type="button" aria-label="이 메모 더보기" style="display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #5F5F5B"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+</li></ol></li>
+<li style="display: flex; flex-direction: column; gap: 12px"><button type="button" title="이 페이지 열기" style="display: flex; align-items: center; gap: 6px; margin-right: 8px; padding: 0; border: 0; background: transparent; color: #1B1B1A; font: inherit; text-align: left"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><strong style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 600; line-height: 1.5">초안: 12월 소식지 · 미리 보기</strong><span style="font-size: 12.5px; line-height: 1.45; color: #5F5F5B">draft.example.com</span></span><span style="display: grid; place-items: center; width: 28px; height: 28px; color: #5F5F5B"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></span></button><ol style="display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none"><li style="display: grid; grid-template-columns: 58px minmax(0, 1fr) 28px; gap: 8px">
+<span style="padding-top: 2px; font-size: 12.5px; font-variant-numeric: tabular-nums; color: #5F5F5B">오전 10:05</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<blockquote style="margin: 0; padding-left: 10px; border-left: 2px solid #C6C6C0; font-size: 13.5px; line-height: 1.6; color: #3F3F3C">올해 우리는 세 가지를 바꿨습니다.</blockquote>
+<p style="margin: 0">둘째 문단이 길어서 앞 문장만 남기고 나누면 좋겠음.</p>
+</div>
+<button type="button" aria-label="이 메모 더보기" style="display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #5F5F5B"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+</li></ol></li>
+<li style="align-self: center; font-size: 12.5px; color: #5F5F5B">어제</li>
+<li style="display: flex; flex-direction: column; gap: 12px"><button type="button" title="이 페이지 열기" style="display: flex; align-items: center; gap: 6px; margin-right: 8px; padding: 0; border: 0; background: transparent; color: #1B1B1A; font: inherit; text-align: left"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><strong style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 600; line-height: 1.5">오프라인 우선 앱 설계 · 발표 영상</strong><span style="font-size: 12.5px; line-height: 1.45; color: #5F5F5B">video.example.com</span></span><span style="display: grid; place-items: center; width: 28px; height: 28px; color: #5F5F5B"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></span></button><ol style="display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none"><li style="display: grid; grid-template-columns: 58px minmax(0, 1fr) 28px; gap: 8px">
+<span style="padding-top: 2px; font-size: 12.5px; font-variant-numeric: tabular-nums; color: #5F5F5B">오후 9:42</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0">두 기기에서 같이 고쳤을 때를 설명하는 그림이 좋음</p>
+
+</div>
+<button type="button" aria-label="이 메모 더보기" style="display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #5F5F5B"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+</li></ol></li>
+</ol>
+</div>
+</body>
+</html>
