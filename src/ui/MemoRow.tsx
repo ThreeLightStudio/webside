@@ -1,8 +1,9 @@
 import { Ellipsis } from 'lucide-react'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { IconButton } from './IconButton'
 import { Menu } from './Menu'
+import { useClampOverflow } from './useClampOverflow'
 import type { MenuItem } from './Menu'
 
 export type MemoRowProps = {
@@ -34,15 +35,10 @@ export function MemoRow({
   time, note, quote, media, fresh, current, status, menuItems, moreLabel, menuLabel, showMoreLabel, showLessLabel, onJump, jumpLabel
 }: MemoRowProps) {
   const noteRef = useRef<HTMLParagraphElement>(null)
+  const quoteRef = useRef<HTMLQuoteElement>(null)
   const [expanded, setExpanded] = useState(false)
-  const [overflowing, setOverflowing] = useState(false)
-
-  useLayoutEffect(() => {
-    const element = noteRef.current
-    if (!element || expanded) return
-    // Four lines are shown; anything longer gets the "show more" button.
-    setOverflowing(element.scrollHeight > element.clientHeight + 1)
-  }, [note, expanded])
+  // The quote shows three lines and the note four; one button opens both.
+  const overflowing = useClampOverflow([quoteRef, noteRef], !expanded, `${quote ?? ''}\u0000${note}`)
 
   return (
     <li className={`ws-memo${current ? ' ws-memo--current' : ''}`} aria-current={current ? 'true' : undefined}>
@@ -51,7 +47,7 @@ export function MemoRow({
       <span className={`ws-memo__time${fresh ? ' ws-memo__time--fresh' : ''}`}>{fresh ? <strong>{time}</strong> : time}</span>
       <div className="ws-memo__body">
         {media}
-        {quote ? <blockquote className={`ws-memo__quote${fresh ? ' ws-memo__quote--fresh' : ''}`}>{quote}</blockquote> : null}
+        {quote ? <blockquote ref={quoteRef} className={`ws-memo__quote${fresh ? ' ws-memo__quote--fresh' : ''}${expanded ? '' : ' ws-memo__quote--clamped'}`}>{quote}</blockquote> : null}
         {note ? <p ref={noteRef} className={`ws-memo__note${expanded ? '' : ' ws-memo__note--clamped'}`}>{note}</p> : null}
         {overflowing || expanded ? (
           <button type="button" className="ws-button ws-button--text ws-memo__expand" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>

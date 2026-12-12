@@ -128,6 +128,9 @@
 .ws-an-memo__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ws-an-memo__quote { display: block; padding-left: 10px; border-left: 2px solid var(--ws-line-input); font-size: var(--ws-fs-quote); line-height: var(--ws-lh-quote); color: var(--ws-text-muted); white-space: pre-wrap; }
 .ws-an-memo__note { display: block; white-space: pre-wrap; }
+.ws-an-memo__quote--clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+/* Under the text column, below the row's button. */
+.ws-an-memo__expand { grid-column: 1; justify-self: start; margin: -6px 0 0 var(--ws-time-col); }
 .ws-an__mark { padding: 0 2px; border-radius: 3px; background: var(--ws-highlighter); color: var(--ws-text); }
 @media (prefers-color-scheme: dark) {
   .ws-an__mark { color: var(--ws-on-accent); }

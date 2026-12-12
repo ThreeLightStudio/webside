@@ -185,6 +185,8 @@ export function AllNotesScreen({ kv, memos, refreshMemos, i18n, navigate }: Scre
     editLabel: t('allNotes.editLabel'),
     editHint: t('allNotes.editHint', { shortcut }),
     editKeepTime: t('allNotes.editKeepTime'),
+    showMore: t('note.showMore'),
+    showLess: t('note.showLess'),
     editCancel: t('allNotes.editCancel'),
     editSave: t('allNotes.editSave'),
     editError: t('allNotes.editError')

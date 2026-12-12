@@ -6,6 +6,7 @@ import { openViewer } from '../../picker/picker'
 import { hasQuote } from '../../store/memoStore'
 import type { MenuItem } from '../../ui'
 import { IconButton, Menu, Notice } from '../../ui'
+import { useClampOverflow } from '../../ui/useClampOverflow'
 import type { PageMemo } from '../../types'
 import { Highlight } from './Highlight'
 
@@ -24,6 +25,8 @@ export type NoteRowText = {
   editCancel: string
   editSave: string
   editError: string
+  showMore: string
+  showLess: string
 }
 
 export type NoteRowProps = {
@@ -59,13 +62,20 @@ function ReadingRow({ memo, query, time, text, onOpen, onCopy, onStartEdit, onDe
     { id: 'edit', label: text.menuEdit, onSelect: () => onStartEdit(memo) },
     { id: 'delete', label: text.menuDelete, danger: true, onSelect: () => onDelete(memo) }
   ]
+  const quoteRef = useRef<HTMLSpanElement>(null)
+  const [expanded, setExpanded] = useState(false)
+  // The quote shows three lines, as beside the page. While searching it is shown
+  // whole, so a match is never hidden.
+  const searching = query.trim() !== ''
+  const clamped = !expanded && !searching
+  const overflowing = useClampOverflow([quoteRef], clamped, memo.selectedText ?? '')
   return (
     <li className="ws-an-memo">
       <button type="button" id={openButtonId(memo.id)} className="ws-an-memo__open" title={text.openPage} onClick={() => onOpen(memo)}>
         <span className="ws-an-memo__time">{time}</span>
         <span className="ws-an-memo__body">
           {memo.capture ? <CaptureThumb capture={memo.capture} missingLabel={text.imageMissing} /> : null}
-          {memo.selectedText ? <span className="ws-an-memo__quote"><Highlight text={memo.selectedText} query={query} /></span> : null}
+          {memo.selectedText ? <span ref={quoteRef} className={`ws-an-memo__quote${clamped ? ' ws-an-memo__quote--clamped' : ''}`}><Highlight text={memo.selectedText} query={query} /></span> : null}
           {memo.note ? <span className="ws-an-memo__note"><Highlight text={memo.note} query={query} /></span> : null}
         </span>
       </button>
@@ -74,6 +84,12 @@ function ReadingRow({ memo, query, time, text, onOpen, onCopy, onStartEdit, onDe
         label={text.more}
         trigger={(props) => <IconButton {...props} size="sm" label={text.more} icon={<Ellipsis size={16} aria-hidden="true" />} />}
       />
+      {/* Outside the row's button, so it does not open the page. */}
+      {!searching && (overflowing || expanded) ? (
+        <button type="button" className="ws-button ws-button--text ws-an-memo__expand" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          {expanded ? text.showLess : text.showMore}
+        </button>
+      ) : null}
     </li>
   )
 }
