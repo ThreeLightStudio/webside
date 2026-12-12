@@ -2,6 +2,10 @@
 
 What changed for people who use Webside, by version. Each version listed here was published on the [Chrome Web Store](https://chromewebstore.google.com/detail/webside/jfjoeadafnajolphnlmapehjdimpklok). How versions are numbered is in [AGENTS.md](AGENTS.md#versions-and-releases).
 
+## 0.6.0 (2026-12-12)
+
+- A long quote no longer fills the panel. It shows three lines, the same as when you write the note, and "Show more" under the note shows the whole quote and note. All notes shows a long quote the same way, and shows it whole while you search. Copying and exporting still take the whole quote.
+
 ## 0.5.0 (2026-12-10)
 
 - The extension is now named "Webside - Notes Beside the Page", so its name says what it does. The toolbar button still reads "Webside".
