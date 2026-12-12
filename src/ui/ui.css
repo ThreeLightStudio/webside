@@ -183,6 +183,8 @@
 .ws-memo__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ws-memo__quote { margin: 0; padding-left: 10px; border-left: 2px solid var(--ws-line-input); font-size: var(--ws-fs-quote); line-height: var(--ws-lh-quote); color: var(--ws-text-muted); }
 .ws-memo__quote--fresh { border-left-color: var(--ws-accent); }
+/* Three lines, the same as the quote above the input; "show more" opens it with the note. */
+.ws-memo__quote--clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .ws-memo__note { margin: 0; white-space: pre-wrap; }
 .ws-memo__note--clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .ws-memo__expand { position: relative; z-index: 1; align-self: flex-start; margin-left: -8px; }
