@@ -2,6 +2,13 @@
 
 What changed for people who use Webside, by version. Each version listed here was published on the [Chrome Web Store](https://chromewebstore.google.com/detail/webside/jfjoeadafnajolphnlmapehjdimpklok). How versions are numbered is in [AGENTS.md](AGENTS.md#versions-and-releases).
 
+## 0.7.0 (2026-12-15)
+
+- Paste an image from the clipboard into the note input to attach it to a note, just like a picked area. You can save an image on its own, view it larger in a new tab, copy it back, and include it in ZIP backups. Works on any page where you can write notes, including the Chrome Web Store and PDFs.
+- When a note's "more" menu (`⋯`) is open, press `C` to copy, `E` to edit or `D` to delete (with the five-second undo). Works in both the side panel and All notes, including with a Korean keyboard layout.
+- On pages Chrome keeps closed to extensions (the Chrome Web Store, the PDF viewer, the new tab), the panel now says plainly that quotes are unavailable here and disables the pick button, without offering an Allow button that cannot help. Writing plain notes stays possible.
+- Returning to where a note was written now also works for notes with no quote opened in a new tab (where site access is allowed), and notes with only a picked area scroll back to the picked element.
+
 ## 0.6.0 (2026-12-12)
 
 - A long quote no longer fills the panel. It shows three lines, the same as when you write the note, and "Show more" under the note shows the whole quote and note. All notes shows a long quote the same way, and shows it whole while you search. Copying and exporting still take the whole quote.
