@@ -99,6 +99,54 @@ export function jumpInPage(spot: MemoSpot, style: JumpStyle): JumpOutcome {
     }, style.visibleMs)
   }
 
+  const ratioScrollTop = (): number | undefined => {
+    if (spot.scrollY === undefined || spot.pageHeight === undefined || spot.viewportHeight === undefined) return undefined
+    const scroller = document.scrollingElement ?? document.documentElement
+    const before = spot.pageHeight - spot.viewportHeight
+    const now = scroller.scrollHeight - window.innerHeight
+    return before > 0 ? (spot.scrollY / before) * now : 0
+  }
+
+  /** Finds a visible element matching a picked selector, disambiguating repeats by text or scroll position. */
+  const findElement = (selector: string, expectedText?: string): Element | undefined => {
+    let matched: Element[]
+    try {
+      matched = Array.from(document.querySelectorAll(selector))
+    } catch {
+      return undefined
+    }
+    const visible = matched.filter((element) => {
+      const rect = element.getBoundingClientRect()
+      return (rect.width > 0 || rect.height > 0) && element.getClientRects().length > 0
+    })
+    if (visible.length === 0) return undefined
+    if (visible.length === 1) return visible[0]
+    if (expectedText) {
+      const needle = strip(expectedText)
+      if (needle) {
+        const exact = visible.find((element) => strip(element.textContent ?? '') === needle)
+        if (exact) return exact
+        const partial = visible.find((element) => strip(element.textContent ?? '').includes(needle))
+        if (partial) return partial
+      }
+    }
+    const targetTop = ratioScrollTop()
+    if (targetTop !== undefined) {
+      let closest = visible[0]
+      let bestDistance = Infinity
+      for (const element of visible) {
+        const elementTop = window.scrollY + element.getBoundingClientRect().top - window.innerHeight / 3
+        const distance = Math.abs(elementTop - targetTop)
+        if (distance < bestDistance) {
+          bestDistance = distance
+          closest = element
+        }
+      }
+      return closest
+    }
+    return visible[0]
+  }
+
   try {
     const quoteRange = spot.quote ? find(spot.quote, spot.quotePrefix) : undefined
     if (quoteRange) {
@@ -108,18 +156,21 @@ export function jumpInPage(spot: MemoSpot, style: JumpStyle): JumpOutcome {
       return { reached: 'quote', quoteMissing: false }
     }
     const quoteMissing = Boolean(spot.quote)
+    const pickedElement = spot.selector ? findElement(spot.selector, spot.elementText) : undefined
+    if (pickedElement) {
+      scrollTo(window.scrollY + pickedElement.getBoundingClientRect().top - window.innerHeight / 3)
+      return { reached: 'near', quoteMissing }
+    }
     const anchorRange = spot.anchorText ? find(spot.anchorText) : undefined
     if (anchorRange) {
       // The anchor was the text at the top of the view.
       scrollTo(window.scrollY + anchorRange.getBoundingClientRect().top - 12)
       return { reached: 'near', quoteMissing }
     }
-    if (spot.scrollY !== undefined && spot.pageHeight !== undefined && spot.viewportHeight !== undefined) {
+    const targetTop = ratioScrollTop()
+    if (targetTop !== undefined) {
       // The same share of the way down, since the page or the window may have changed size.
-      const scroller = document.scrollingElement ?? document.documentElement
-      const before = spot.pageHeight - spot.viewportHeight
-      const now = scroller.scrollHeight - window.innerHeight
-      scrollTo(before > 0 ? (spot.scrollY / before) * now : 0)
+      scrollTo(targetTop)
       return { reached: 'near', quoteMissing }
     }
     return { reached: 'none', quoteMissing }

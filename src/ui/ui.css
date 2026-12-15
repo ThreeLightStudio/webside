@@ -83,6 +83,15 @@
 .ws-menu__item:hover, .ws-menu__item:focus-visible { background: var(--ws-line); }
 .ws-menu__item:focus-visible { outline-offset: -2px; }
 .ws-menu__item--danger { color: var(--ws-error); }
+.ws-menu__label { flex: 1; }
+.ws-menu__key {
+  margin-left: auto;
+  padding-left: 16px;
+  font-family: inherit;
+  font-size: var(--ws-fs-aux);
+  color: var(--ws-text-muted);
+}
+.ws-menu__item--danger .ws-menu__key { color: inherit; opacity: 0.75; }
 
 /* Notice, undo bar, empty state */
 .ws-notice {

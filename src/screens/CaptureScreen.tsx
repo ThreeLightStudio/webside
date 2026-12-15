@@ -1,5 +1,6 @@
 import { Check, ChevronDown, Copy, Crosshair, Lock, RotateCcw, Search, Settings, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ClipboardEvent } from 'react'
 import { jumpToSpot, openPage, requestSiteAccess } from '../chromeApi'
 import { jumpNotice, spotOf } from '../memoSpot'
 import { normalizeUrl } from '../normalizeUrl'
@@ -7,7 +8,7 @@ import { daysBefore, groupMemosByDay } from '../pageNotes'
 import { canCaptureOnUrl, pageHostLabel } from '../pageRules'
 import { CaptureQuote } from '../picker/CaptureImage'
 import { PickPreview } from '../picker/PickPreview'
-import { openViewer } from '../picker/picker'
+import { openViewer, pastedImageFromClipboard } from '../picker/picker'
 import { usePicker } from '../picker/usePicker'
 import { currentSaveShortcutLabel } from '../shortcut'
 import { hasQuote, memosForUrl, putMemo, removeMemo, updateMemoNote } from '../store/memoStore'
@@ -74,7 +75,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
 
   const { note, changeNote, clearNote } = useNoteDraft(kv, canWrite ? pageUrl : undefined)
   const preview = usePagePreview(activeTab, canWrite)
-  const picker = usePicker(activeTab, canWrite, t)
+  const picker = usePicker(activeTab, canWrite, canWrite && !preview.quoteUnavailable, t)
   /** The site whose "press Allow to quote" bubble is open, and the sites that have had it. */
   const [quoteTipHost, setQuoteTipHost] = useState<string | undefined>(undefined)
   const quoteTipShown = useRef(new Set<string>())
@@ -280,9 +281,9 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   }, [activeTab, locale, t])
 
   const menuFor = (memo: PageMemo): MenuItem[] => [
-    { id: 'copy', label: t('capture.menuCopy'), onSelect: () => { void copyMemos([memo]) } },
-    { id: 'edit', label: t('capture.menuEdit'), onSelect: () => startEdit(memo) },
-    { id: 'delete', label: t('capture.menuDelete'), danger: true, onSelect: () => { void deleteMemo(memo) } }
+    { id: 'copy', label: t('capture.menuCopy'), shortcut: 'C', onSelect: () => { void copyMemos([memo]) } },
+    { id: 'edit', label: t('capture.menuEdit'), shortcut: 'E', onSelect: () => startEdit(memo) },
+    { id: 'delete', label: t('capture.menuDelete'), shortcut: 'D', danger: true, onSelect: () => { void deleteMemo(memo) } }
   ]
 
   if (!activeTab) return <CaptureLoading i18n={i18n} />
@@ -303,7 +304,8 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   const isEditing = editing !== undefined
   const undoVisible = pendingUndo !== undefined && normalizeUrl(pendingUndo.memo.url) === pageKey
   const showTimeline = canWrite && (count > 0 || undoVisible)
-  const quoteBlocked = canWrite && !isEditing && preview.quoteBlocked
+  const quoteUnavailable = canWrite && !isEditing && preview.quoteUnavailable
+  const quoteBlocked = canWrite && !isEditing && !quoteUnavailable && preview.quoteBlocked
   const allowSite = () => {
     // Straight from the click: the permission prompt needs the user gesture.
     void requestSiteAccess(activeTab.url).then((granted) => { if (granted) void preview.refresh() })
@@ -313,6 +315,9 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
     action: { label: t('capture.openSettings'), onSelect: () => navigate('settings', 'quotes') }
   }
   const quoteTipOpen = quoteBlocked && quoteTipHost === host
+  const unavailableHint = (
+    <span className="ws-composer__hint-text">{hintWithHelp(t('capture.hintUnavailable', { shortcut }), t('capture.quoteHelpUnavailable'))}</span>
+  )
   const blockedHint = (
     <>
       <span className="ws-composer__hint-text">{hintWithHelp(t('capture.hintBlocked', { shortcut }), t('capture.quoteHelpBlocked'), allSitesHelp)}</span>
@@ -321,7 +326,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
     </>
   )
   // The ⌖ button was pressed on a tab Webside may not capture: the way in is all-sites access.
-  const pickBlocked = canWrite && !isEditing && (picker.state.status === 'blocked' || picker.state.status === 'needsCapture')
+  const pickBlocked = canWrite && !isEditing && !quoteUnavailable && (picker.state.status === 'blocked' || picker.state.status === 'needsCapture')
   const pickBlockedHint = (
     <>
       <span className="ws-composer__hint-text">{t('capture.hintPickBlocked', { shortcut })}</span>
@@ -332,9 +337,18 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   const hint = !canWrite
     ? t('capture.hintUnsupported')
     : isEditing ? t('capture.hintEdit', { shortcut })
+    : quoteUnavailable ? unavailableHint
     : pickBlocked ? pickBlockedHint
     : quoteBlocked ? blockedHint
     : <span className="ws-composer__hint-text">{hintWithHelp(t('capture.hint', { shortcut }), t('capture.quoteHelp'))}</span>
+
+  const handlePaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    if (!canWrite || isEditing) return
+    const image = pastedImageFromClipboard(event.clipboardData)
+    if (!image) return
+    if (!event.clipboardData.getData('text/plain')) event.preventDefault()
+    void picker.attachPastedImage(image)
+  }
 
   const copyControl = !canWrite || count === 0 ? undefined : copiedCount !== undefined ? (
     <HeaderStatus icon={<Check size={13} strokeWidth={2.5} aria-hidden="true" />}>
@@ -385,7 +399,13 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
         subtitle={subtitle}
         actions={
           <>
-            <IconButton label={t('picker.start')} title={t('picker.start')} icon={<Crosshair size={18} aria-hidden="true" />} disabled={!canWrite || picker.state.status === 'picking'} onClick={() => { void picker.start() }} />
+            <IconButton
+              label={preview.quoteUnavailable ? t('picker.unavailable') : t('picker.start')}
+              title={preview.quoteUnavailable ? t('picker.unavailable') : t('picker.start')}
+              icon={<Crosshair size={18} aria-hidden="true" />}
+              disabled={!canWrite || preview.quoteUnavailable || picker.state.status === 'picking'}
+              onClick={() => { void picker.start() }}
+            />
             <IconButton label={t('nav.allNotes')} icon={<Search size={18} aria-hidden="true" />} onClick={() => navigate('allNotes')} />
             <IconButton label={t('nav.settings')} icon={<Settings size={18} aria-hidden="true" />} onClick={() => navigate('settings')} />
           </>
@@ -426,7 +446,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
                     menuLabel={t('note.moreActions')}
                     showMoreLabel={t('note.showMore')}
                     showLessLabel={t('note.showLess')}
-                    {...(spotOf(memo) && !preview.quoteBlocked ? { onJump: () => { void jumpTo(memo) }, jumpLabel: t('jump.go') } : {})}
+                    {...(spotOf(memo) && !preview.quoteBlocked && !preview.quoteUnavailable ? { onJump: () => { void jumpTo(memo) }, jumpLabel: t('jump.go') } : {})}
                   />
                 )
               })
@@ -470,8 +490,9 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
         expandLabel={t('capture.expand')}
         collapseLabel={t('capture.collapse')}
         hint={hint}
-        hintLong={isEditing || quoteBlocked || pickBlocked ? hint : t('capture.hintLong', { shortcut })}
+        hintLong={isEditing || quoteUnavailable || quoteBlocked || pickBlocked ? hint : t('capture.hintLong', { shortcut })}
         top={top}
+        onPaste={handlePaste}
         onFocus={() => {
           // Once for each site: say why a selection does not show as a quote here.
           void preview.refresh().then(() => {

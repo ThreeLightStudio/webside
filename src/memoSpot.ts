@@ -2,13 +2,17 @@ import type { PageMemo } from './types'
 
 /**
  * What is known about where a memo was written, in the form the page script
- * takes: the quote to look for first, then the text that was near the top of
- * the view, then how far the page was scrolled.
+ * takes: the quote to look for first, then a picked element, then the text
+ * that was near the top of the view, then how far the page was scrolled.
  */
 export type MemoSpot = {
   quote?: string
   quotePrefix?: string
   quoteSuffix?: string
+  /** CSS selector of a picked element or region container (outside Shadow DOM). */
+  selector?: string
+  /** Visible text of the picked element, to tell repeated selector matches apart. */
+  elementText?: string
   anchorText?: string
   scrollY?: number
   pageHeight?: number
@@ -22,16 +26,21 @@ export type JumpOutcome = {
   quoteMissing: boolean
 }
 
-/** The spot of a memo, or nothing when it has neither a quote nor a saved position. */
-export function spotOf(memo: Pick<PageMemo, 'selectedText' | 'position'>): MemoSpot | undefined {
+/** The spot of a memo, or nothing when it has no quote, picked element or saved position. */
+export function spotOf(memo: Pick<PageMemo, 'selectedText' | 'position' | 'capture'>): MemoSpot | undefined {
   const quote = memo.selectedText?.trim() ? memo.selectedText : undefined
+  const element = memo.capture?.element
+  const selector = element && !element.inShadow && element.selector.trim() ? element.selector.trim() : undefined
+  const elementText = selector && element?.text?.trim() ? element.text.trim() : undefined
   const position = memo.position
-  if (!quote && !position) return undefined
+  if (!quote && !selector && !position) return undefined
   return {
     ...(quote ? { quote } : {}),
     // The text around a quote means something only with the quote.
     ...(quote && position?.quotePrefix ? { quotePrefix: position.quotePrefix } : {}),
     ...(quote && position?.quoteSuffix ? { quoteSuffix: position.quoteSuffix } : {}),
+    ...(selector ? { selector } : {}),
+    ...(elementText ? { elementText } : {}),
     ...(position?.anchorText ? { anchorText: position.anchorText } : {}),
     ...(position ? { scrollY: position.scrollY, pageHeight: position.pageHeight, viewportHeight: position.viewportHeight } : {})
   }

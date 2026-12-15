@@ -1,7 +1,10 @@
 import { Check, Copy, ExternalLink, Image as ImageIcon, Maximize2, Minimize2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import type { MouseEvent } from 'react'
+import { openPage } from '../chromeApi'
 import { createI18n, resolveLocale } from '../i18n'
 import type { Locale } from '../i18n'
+import { spotOf } from '../memoSpot'
 import { useStoredImage } from '../picker/CaptureImage'
 import { PREVIEW_PICK_KEY } from '../picker/messages'
 import { copyImageToClipboard, formatCaptureForClipboard } from '../picker/picker'
@@ -11,6 +14,7 @@ import { PREVIEW_IMAGE_ID } from '../store/imageStore'
 import { chromeKv } from '../store/kv'
 import { getMemo } from '../store/memoStore'
 import { loadLocale } from '../store/settingsStore'
+import { urlAtQuote } from '../textFragment'
 import { copyTextToClipboard } from '../thoughtExport'
 import type { PageMemo } from '../types'
 import { Button } from '../ui'
@@ -80,6 +84,14 @@ export function ViewerPage({ search }: { search: string }) {
   }
 
   const { info, page, memo } = loaded
+  const spot = memo ? spotOf(memo) : undefined
+  const pageTargetUrl = memo ? urlAtQuote(page.url, memo.selectedText, memo.position) : page.url
+  const openOriginal = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!spot || pageTargetUrl !== page.url) return
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    void openPage(pageTargetUrl, spot)
+  }
   const copyInfo = () => {
     copyTextToClipboard(formatCaptureForClipboard(info, page, t), locale).then(() => setCopied('info'), () => setCopied('error'))
   }
@@ -98,7 +110,7 @@ export function ViewerPage({ search }: { search: string }) {
             {memo ? t('picker.viewerSaved', { time: formatDate(new Date(memo.createdAt), { dateStyle: 'medium', timeStyle: 'short' }) }) : t('picker.viewerPreview')}
           </p>
           <h1 className="ws-viewer__title">{info.title}</h1>
-          <a className="ws-viewer__page" href={page.url} target="_blank" rel="noopener noreferrer" title={t('picker.viewerOpenPage')}>
+          <a className="ws-viewer__page" href={pageTargetUrl} target="_blank" rel="noopener noreferrer" title={t('picker.viewerOpenPage')} onClick={openOriginal}>
             {page.title || page.url}
             <ExternalLink size={13} aria-hidden="true" />
           </a>
@@ -107,7 +119,7 @@ export function ViewerPage({ search }: { search: string }) {
           <Button variant="secondary" size="sm" icon={actualSize ? <Minimize2 size={14} aria-hidden="true" /> : <Maximize2 size={14} aria-hidden="true" />} onClick={() => setActualSize(!actualSize)}>
             {t(actualSize ? 'picker.viewerFit' : 'picker.viewerActual')}
           </Button>
-          <Button variant="secondary" size="sm" icon={<Copy size={14} aria-hidden="true" />} onClick={copyInfo}>{t('picker.copyInfo')}</Button>
+          {info.kind !== 'pasted' ? <Button variant="secondary" size="sm" icon={<Copy size={14} aria-hidden="true" />} onClick={copyInfo}>{t('picker.copyInfo')}</Button> : null}
           <Button variant="secondary" size="sm" icon={<ImageIcon size={14} aria-hidden="true" />} onClick={copyImage} disabled={!image.blob}>{t('picker.copyImage')}</Button>
           {copied ? (
             <span className="ws-viewer__copied" role="status">

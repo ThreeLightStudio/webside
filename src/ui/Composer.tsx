@@ -1,6 +1,6 @@
 import { ArrowUp, Check, Lock, Maximize2, Minimize2, Pencil, X } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
-import type { KeyboardEvent, ReactNode, Ref } from 'react'
+import type { ClipboardEvent, KeyboardEvent, ReactNode, Ref } from 'react'
 import { Button } from './Button'
 import { IconButton } from './IconButton'
 
@@ -32,6 +32,8 @@ export type ComposerProps = {
   top?: ReactNode
   /** Called when the textarea gains focus. */
   onFocus?: () => void
+  /** Called on paste inside the textarea (e.g. to attach a clipboard image). */
+  onPaste?: (event: ClipboardEvent<HTMLTextAreaElement>) => void
   inputRef?: Ref<HTMLTextAreaElement>
 }
 
@@ -45,7 +47,7 @@ function isSubmitShortcut(event: KeyboardEvent<HTMLTextAreaElement>) {
  */
 export function Composer({
   value, onChange, onSubmit, onCancel, label, placeholder, disabled, canSubmit, expanded, onExpandedChange, submitIcon = 'send',
-  submitLabel, submitLongLabel, expandLabel, collapseLabel, hint, hintLong, top, onFocus, inputRef
+  submitLabel, submitLongLabel, expandLabel, collapseLabel, hint, hintLong, top, onFocus, onPaste, inputRef
 }: ComposerProps) {
   const localRef = useRef<HTMLTextAreaElement | null>(null)
   const setRef = (element: HTMLTextAreaElement | null) => {
@@ -106,6 +108,7 @@ export function Composer({
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={onKeyDown}
             onFocus={onFocus}
+            onPaste={onPaste}
           />
         </label>
         {expanded ? null : toggle}

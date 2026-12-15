@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>메모 더보기 단축키 · 상태와 변형</title>
+<style>
+body{margin:0}
+</style>
+</head>
+<body>
+<div style="width: 1280px; height: 960px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; padding: 40px; background: #F6F6F4; color: #1B1B1A; font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif; font-size: 15px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere">
+<div>
+<h1 style="margin: 0; font-size: 20px; font-weight: 600; line-height: 1.4">메모 더보기 단축키 · 상태와 변형</h1>
+<p style="margin: 4px 0 0; font-size: 13.5px; color: #5F5F5B">메모의 ⋯ 메뉴가 열려 있을 때 C(복사)·E(고치기)·D(삭제)를 누르면 바로 실행돼요. 한글 입력 상태(ㅊ·ㄷ·ㅇ)에서도 물리 키 코드로 똑같이 동작해요.</p>
+</div>
+
+<div data-canvas-rail style="display: flex; flex-wrap: wrap; gap: 12px">
+<div data-canvas-memo style="width: 380px; padding: 10px 12px; border-radius: 8px; background: #FCE3CE; font-size: 13px; line-height: 1.55; color: #3D2A14"><strong>1</strong> 2026-12-13 · 키 힌트는 각 줄 오른쪽 끝에 기존 보조 글자 크기(12.5px)·흐린 색(--ws-text-muted)으로 둬요. 삭제 줄만 빨강(--ws-error, opacity 0.75)으로 맞춰요.</div>
+<div data-canvas-memo style="width: 380px; padding: 10px 12px; border-radius: 8px; background: #FCE3CE; font-size: 13px; line-height: 1.55; color: #3D2A14"><strong>2</strong> 2026-12-13 · D를 누르면 바로 삭제되지만, 옆 칸·전체 메모 모두 5초 ‘되돌리기’ 막대가 떠서 실수를 되돌릴 수 있어요. 조합 키(⌘/Ctrl/Alt)가 눌려 있으면 무시해요.</div>
+</div>
+
+<h2 style="margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45">밝은 화면 · 옆 칸과 전체 메모</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 30px">
+
+<!-- 1. 지금 (비교용) -->
+<div style="display: flex; flex-direction: column; gap: 8px; width: 380px">
+<div style="font-size: 13px; line-height: 1.5; color: #1B1B1A"><strong style="font-weight: 600">지금 (비교용)</strong><br><span style="color: #5F5F5B">화살표와 Enter로만 고를 수 있어요.</span></div>
+<div style="padding: 20px; border: 1px solid #E3E3DF; border-radius: 10px; background: #F6F6F4; display: flex; justify-content: center">
+<div role="menu" style="display: flex; flex-direction: column; width: 196px; padding: 6px; border: 1px solid #E3E3DF; border-radius: 12px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(27, 27, 26, 0.14)">
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; background: #E3E3DF; color: #1B1B1A; font-size: 14px">이 메모 복사</span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #1B1B1A; font-size: 14px">고치기</span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #B3261E; font-size: 14px">삭제</span>
+</div>
+</div>
+</div>
+
+<!-- 2. 옆 칸 · 바뀐 뒤 -->
+<div style="display: flex; flex-direction: column; gap: 8px; width: 380px">
+<div style="font-size: 13px; line-height: 1.5; color: #1B1B1A"><strong style="font-weight: 600">옆 칸 · 바뀐 뒤</strong><br><span style="color: #5F5F5B">복사 C · 고치기 E · 삭제 D를 오른쪽 끝에 보여 줘요.</span></div>
+<div style="position: relative; padding: 20px; border: 1px solid #E3E3DF; border-radius: 10px; background: #F6F6F4; display: flex; justify-content: center">
+<span data-canvas-pin style="position: absolute; right: 74px; top: 32px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: #E8833A; color: #fff; font-size: 11px; font-weight: 700; line-height: 1">1</span>
+<div role="menu" style="display: flex; flex-direction: column; width: 196px; padding: 6px; border: 1px solid #E3E3DF; border-radius: 12px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(27, 27, 26, 0.14)">
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; background: #E3E3DF; color: #1B1B1A; font-size: 14px"><span style="flex: 1">이 메모 복사</span><kbd style="font-family: inherit; font-size: 12.5px; color: #5F5F5B">C</kbd></span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #1B1B1A; font-size: 14px"><span style="flex: 1">고치기</span><kbd style="font-family: inherit; font-size: 12.5px; color: #5F5F5B">E</kbd></span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #B3261E; font-size: 14px"><span style="flex: 1">삭제</span><kbd style="font-family: inherit; font-size: 12.5px; color: #B3261E; opacity: 0.75">D</kbd></span>
+</div>
+</div>
+</div>
+
+<!-- 3. 전체 메모 · 바뀐 뒤 -->
+<div style="display: flex; flex-direction: column; gap: 8px; width: 380px">
+<div style="font-size: 13px; line-height: 1.5; color: #1B1B1A"><strong style="font-weight: 600">전체 메모 · 바뀐 뒤</strong><br><span style="color: #5F5F5B">열기 항목은 그대로 두고, 복사·고치기·삭제에만 C·E·D를 붙여요.</span></div>
+<div style="padding: 16px 20px; border: 1px solid #E3E3DF; border-radius: 10px; background: #F6F6F4; display: flex; justify-content: center">
+<div role="menu" style="display: flex; flex-direction: column; width: 212px; padding: 6px; border: 1px solid #E3E3DF; border-radius: 12px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(27, 27, 26, 0.14)">
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; background: #E3E3DF; color: #1B1B1A; font-size: 14px"><span style="flex: 1">이 페이지 열기</span></span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #1B1B1A; font-size: 14px"><span style="flex: 1">새 탭에서 크게 보기</span></span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #1B1B1A; font-size: 14px"><span style="flex: 1">이 메모 복사</span><kbd style="font-family: inherit; font-size: 12.5px; color: #5F5F5B">C</kbd></span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #1B1B1A; font-size: 14px"><span style="flex: 1">고치기</span><kbd style="font-family: inherit; font-size: 12.5px; color: #5F5F5B">E</kbd></span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #B3261E; font-size: 14px"><span style="flex: 1">삭제</span><kbd style="font-family: inherit; font-size: 12.5px; color: #B3261E; opacity: 0.75">D</kbd></span>
+</div>
+</div>
+</div>
+
+</div>
+
+<h2 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; line-height: 1.45">어두운 화면 · 영어</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 30px">
+
+<!-- 4. 옆 칸 · 어두운 화면 -->
+<div style="display: flex; flex-direction: column; gap: 8px; width: 380px">
+<div style="font-size: 13px; line-height: 1.5; color: #1B1B1A"><strong style="font-weight: 600">옆 칸 · 어두운 화면 (Dark)</strong><br><span style="color: #5F5F5B">기존 다크 토큰만 써요.</span></div>
+<div style="padding: 20px; border: 1px solid #323230; border-radius: 10px; background: #1A1A19; display: flex; justify-content: center">
+<div role="menu" style="display: flex; flex-direction: column; width: 196px; padding: 6px; border: 1px solid #323230; border-radius: 12px; background: #232322; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5)">
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; background: #323230; color: #ECEBE7; font-size: 14px"><span style="flex: 1">이 메모 복사</span><kbd style="font-family: inherit; font-size: 12.5px; color: #A6A5A0">C</kbd></span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #ECEBE7; font-size: 14px"><span style="flex: 1">고치기</span><kbd style="font-family: inherit; font-size: 12.5px; color: #A6A5A0">E</kbd></span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #F2A59F; font-size: 14px"><span style="flex: 1">삭제</span><kbd style="font-family: inherit; font-size: 12.5px; color: #F2A59F; opacity: 0.75">D</kbd></span>
+</div>
+</div>
+</div>
+
+<!-- 5. 전체 메모 · 어두운 화면 -->
+<div style="display: flex; flex-direction: column; gap: 8px; width: 380px">
+<div style="font-size: 13px; line-height: 1.5; color: #1B1B1A"><strong style="font-weight: 600">전체 메모 · 어두운 화면 (Dark)</strong><br><span style="color: #5F5F5B">전체 메모 5항목 구성이에요.</span></div>
+<div style="padding: 16px 20px; border: 1px solid #323230; border-radius: 10px; background: #1A1A19; display: flex; justify-content: center">
+<div role="menu" style="display: flex; flex-direction: column; width: 212px; padding: 6px; border: 1px solid #323230; border-radius: 12px; background: #232322; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5)">
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; background: #323230; color: #ECEBE7; font-size: 14px"><span style="flex: 1">이 페이지 열기</span></span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #ECEBE7; font-size: 14px"><span style="flex: 1">새 탭에서 크게 보기</span></span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #ECEBE7; font-size: 14px"><span style="flex: 1">이 메모 복사</span><kbd style="font-family: inherit; font-size: 12.5px; color: #A6A5A0">C</kbd></span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #ECEBE7; font-size: 14px"><span style="flex: 1">고치기</span><kbd style="font-family: inherit; font-size: 12.5px; color: #A6A5A0">E</kbd></span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #F2A59F; font-size: 14px"><span style="flex: 1">삭제</span><kbd style="font-family: inherit; font-size: 12.5px; color: #F2A59F; opacity: 0.75">D</kbd></span>
+</div>
+</div>
+</div>
+
+<!-- 6. 영어 화면 -->
+<div style="display: flex; flex-direction: column; gap: 8px; width: 380px">
+<div style="font-size: 13px; line-height: 1.5; color: #1B1B1A"><strong style="font-weight: 600">영어 화면 (English)</strong><br><span style="color: #5F5F5B">Copy this note C · Edit E · Delete D.</span></div>
+<div style="padding: 20px; border: 1px solid #E3E3DF; border-radius: 10px; background: #F6F6F4; display: flex; justify-content: center">
+<div role="menu" style="display: flex; flex-direction: column; width: 196px; padding: 6px; border: 1px solid #E3E3DF; border-radius: 12px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(27, 27, 26, 0.14)">
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; background: #E3E3DF; color: #1B1B1A; font-size: 14px"><span style="flex: 1">Copy this note</span><kbd style="font-family: inherit; font-size: 12.5px; color: #5F5F5B">C</kbd></span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #1B1B1A; font-size: 14px"><span style="flex: 1">Edit</span><kbd style="font-family: inherit; font-size: 12.5px; color: #5F5F5B">E</kbd></span>
+<span style="display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 8px; color: #B3261E; font-size: 14px"><span style="flex: 1">Delete</span><kbd style="font-family: inherit; font-size: 12.5px; color: #B3261E; opacity: 0.75">D</kbd></span>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</body>
+</html>

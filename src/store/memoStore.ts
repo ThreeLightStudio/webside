@@ -19,11 +19,12 @@ function optional(value: unknown, check: (value: unknown) => boolean): boolean {
 function isMemoCapture(value: unknown): boolean {
   if (!value || typeof value !== 'object') return false
   const capture = value as Record<string, unknown>
-  return (capture.kind === 'element' || capture.kind === 'region')
+  const isPick = capture.kind === 'element' || capture.kind === 'region'
+  return (isPick || capture.kind === 'pasted')
     && typeof capture.imageId === 'string' && capture.imageId !== ''
     && typeof capture.title === 'string'
     && Array.isArray(capture.headings)
-    && typeof capture.rect === 'object' && capture.rect !== null
+    && (isPick ? (typeof capture.rect === 'object' && capture.rect !== null) : optional(capture.rect, (rect) => typeof rect === 'object' && rect !== null))
     && typeof capture.image === 'object' && capture.image !== null
 }
 

@@ -1,11 +1,15 @@
 /** Messages of the area picker and the image viewer. Key prefix: `picker.`. */
 const ko = {
   'picker.start': '페이지에서 영역 고르기',
+  'picker.unavailable': '이 페이지에서는 영역을 고를 수 없습니다',
   'picker.picking': '페이지에서 고를 곳을 누르세요',
   'picker.pageHint': '누르거나 끌어서 고르기 · ↑↓ 범위 · Esc 취소',
   'picker.cancel': '취소',
   'picker.kindElement': '요소',
   'picker.kindRegion': '영역',
+  'picker.kindPasted': '이미지',
+  'picker.pastedTitle': '붙여넣은 이미지',
+  'picker.pastedRemove': '이미지 빼기',
   'picker.within': '위치',
   'picker.landmarks': '랜드마크',
   'picker.titleNamed': '‘{name}’ {role}',
@@ -61,11 +65,15 @@ const ko = {
 
 const en: Record<keyof typeof ko, string> = {
   'picker.start': 'Pick an area on the page',
+  'picker.unavailable': 'Picking isn\'t available on this page',
   'picker.picking': 'Click what to pick on the page',
   'picker.pageHint': 'Click or drag to pick · ↑↓ range · Esc to cancel',
   'picker.cancel': 'Cancel',
   'picker.kindElement': 'Element',
   'picker.kindRegion': 'Region',
+  'picker.kindPasted': 'Image',
+  'picker.pastedTitle': 'Pasted image',
+  'picker.pastedRemove': 'Remove image',
   'picker.within': 'Within',
   'picker.landmarks': 'Landmarks',
   'picker.titleNamed': '‘{name}’ {role}',

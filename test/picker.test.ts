@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { memoMatches } from '../src/allNotesModel'
 import { createI18n } from '../src/i18n'
-import { captureInfo, cropBox, formatCaptureForClipboard, pickTitle } from '../src/picker/picker'
+import { captureInfo, cropBox, formatCaptureForClipboard, pastedImageFromClipboard, pickTitle } from '../src/picker/picker'
 import type { MemoCapture, Pick, PickedElement } from '../src/picker/types'
 import { orphanImageIds, PREVIEW_IMAGE_ID } from '../src/store/imageStore'
-import { isPageMemo, pickMemo } from '../src/store/memoStore'
+import { hasQuote, isPageMemo, pickMemo } from '../src/store/memoStore'
 import { formatPageNotesForClipboard } from '../src/thoughtExport'
 import type { PageMemo } from '../src/types'
 
@@ -94,6 +94,38 @@ describe('a memo with a capture', () => {
   it('copies as text with the image named on a quote line before the quoted text', () => {
     const text = formatPageNotesForClipboard([memo], { url: memo.url }, 'en', { timeZone: 'UTC', now: new Date('2026-12-07T00:00:00Z') })
     expect(text).toContain('> [Image] ‘Wireless earbuds’ link\n> $89\nPrice shown large')
+  })
+
+  it('accepts a pasted image capture without rect or viewport', () => {
+    const pasted: MemoCapture = {
+      kind: 'pasted',
+      title: 'Pasted image',
+      headings: [],
+      imageId: 'img-paste-1',
+      image: { type: 'image/webp', width: 960, height: 540, bytes: 12_000 }
+    }
+    const pastedMemo: PageMemo = { id: 'm2', url: 'https://example.com/shop', note: '', capture: pasted, createdAt: '2026-12-13T11:00:00.000Z' }
+    expect(isPageMemo(pastedMemo)).toBe(true)
+    expect(hasQuote(pastedMemo)).toBe(true)
+    expect(pickMemo(pastedMemo).capture).toEqual(pasted)
+    expect(formatCaptureForClipboard({ kind: 'pasted', title: 'Pasted image', headings: [] }, { title: 'Shop', url: 'https://example.com/shop' }, t)).toBe(
+      '[Image] Pasted image\nPage: Shop — https://example.com/shop'
+    )
+  })
+})
+
+describe('pastedImageFromClipboard', () => {
+  it('picks the first image file from clipboard items and ignores non-image items', () => {
+    const png = new File(['abc'], 'shot.png', { type: 'image/png' })
+    const data = {
+      items: [
+        { kind: 'string', type: 'text/plain', getAsFile: () => null },
+        { kind: 'file', type: 'image/png', getAsFile: () => png }
+      ] as unknown as DataTransferItemList,
+      files: [] as unknown as FileList
+    }
+    expect(pastedImageFromClipboard(data)).toBe(png)
+    expect(pastedImageFromClipboard({ items: [data.items[0]!] as unknown as DataTransferItemList, files: [] as unknown as FileList })).toBeUndefined()
   })
 })
 

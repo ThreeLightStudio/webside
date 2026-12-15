@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isAccessBlockable, originPatternForUrl } from '../src/siteAccess'
+import { isAccessBlockable, isQuoteUnavailableUrl, originPatternForUrl } from '../src/siteAccess'
 
 describe('originPatternForUrl', () => {
   it('covers the whole site of a web page', () => {
@@ -33,5 +33,25 @@ describe('isAccessBlockable', () => {
 
   it('keeps other chrome.google.com pages blockable', () => {
     expect(isAccessBlockable('https://chrome.google.com/other')).toBe(true)
+  })
+})
+
+describe('isQuoteUnavailableUrl', () => {
+  it('is true for pages Chrome keeps closed to extensions', () => {
+    expect(isQuoteUnavailableUrl('https://chromewebstore.google.com/detail/webside/abc')).toBe(true)
+    expect(isQuoteUnavailableUrl('https://chrome.google.com/webstore/detail/abc')).toBe(true)
+    expect(isQuoteUnavailableUrl('https://example.com/report.pdf')).toBe(true)
+    expect(isQuoteUnavailableUrl('https://example.com/report.PDF')).toBe(true)
+    expect(isQuoteUnavailableUrl('chrome://newtab/')).toBe(true)
+    expect(isQuoteUnavailableUrl('chrome-extension://abc/viewer.html')).toBe(true)
+    expect(isQuoteUnavailableUrl('about:blank')).toBe(true)
+  })
+
+  it('is false for normal web pages and file URLs (which can be allowed per extension)', () => {
+    expect(isQuoteUnavailableUrl('https://example.com/')).toBe(false)
+    expect(isQuoteUnavailableUrl('http://localhost:5173/')).toBe(false)
+    expect(isQuoteUnavailableUrl('https://chrome.google.com/other')).toBe(false)
+    expect(isQuoteUnavailableUrl('file:///tmp/notes.html')).toBe(false)
+    expect(isQuoteUnavailableUrl(undefined)).toBe(false)
   })
 })

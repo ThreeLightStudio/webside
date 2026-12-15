@@ -1,3 +1,4 @@
+import { applyDevActionMark } from './devIcon'
 import { badgeTextForUrl } from './pageNotes'
 import { PENDING_PICKER_KEY, START_PICKER_MESSAGE } from './picker/messages'
 import { TOGGLE_SIDE_PANEL_MESSAGE } from './sidePanelToggle'
@@ -25,6 +26,7 @@ function configurePanelBehavior() {
 
 // Set this on every worker start so an updated or reloaded extension keeps it.
 configurePanelBehavior()
+applyDevActionMark()
 
 function togglePanel(tab: chrome.tabs.Tab | undefined) {
   if (!chrome.sidePanel || tab?.windowId == null) return
@@ -80,10 +82,12 @@ async function collectOrphanImages() {
 
 chrome.runtime.onInstalled.addListener(() => {
   configurePanelBehavior()
+  applyDevActionMark()
   void migrated().then(refreshVisibleTabBadges)
   void collectOrphanImages()
 })
 chrome.runtime.onStartup.addListener(() => {
+  applyDevActionMark()
   void migrated().then(refreshVisibleTabBadges)
   void collectOrphanImages()
 })

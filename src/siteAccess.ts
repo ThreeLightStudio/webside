@@ -23,6 +23,29 @@ export function originPatternForUrl(url: string | undefined): string | undefined
 }
 
 /**
+ * Whether Chrome keeps extension scripts out of this page altogether
+ * (the Chrome Web Store, the PDF viewer, `chrome://` pages such as the new tab, …),
+ * so granting site access cannot make quotes or picking work here.
+ */
+export function isQuoteUnavailableUrl(url: string | undefined): boolean {
+  if (!url) return false
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    return false
+  }
+  if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+    if (!parsed.host) return true
+    if (WEB_STORE_HOSTS.has(parsed.hostname) && (parsed.hostname !== 'chrome.google.com' || parsed.pathname.startsWith('/webstore'))) return true
+    if (parsed.pathname.toLowerCase().endsWith('.pdf')) return true
+    return false
+  }
+  // `file:` can be allowed in chrome://extensions, so only runtime refusal marks it unavailable.
+  return parsed.protocol !== 'file:'
+}
+
+/**
  * Whether a page refusing script injection means "Webside has no access here"
  * (a normal web page the user could allow) rather than a page nobody can read:
  * the Chrome Web Store and the PDF viewer stay as they are.
@@ -30,7 +53,5 @@ export function originPatternForUrl(url: string | undefined): string | undefined
 export function isAccessBlockable(url: string | undefined): boolean {
   const parsed = parseWebUrl(url)
   if (!parsed) return false
-  if (WEB_STORE_HOSTS.has(parsed.hostname) && (parsed.hostname !== 'chrome.google.com' || parsed.pathname.startsWith('/webstore'))) return false
-  if (parsed.pathname.toLowerCase().endsWith('.pdf')) return false
-  return true
+  return !isQuoteUnavailableUrl(url)
 }
