@@ -39,3 +39,10 @@ These are the working rules for this repository. [CONTRIBUTING.md](CONTRIBUTING.
 - User-facing strings go in `src/i18n/` in Korean and English together.
 - Colours, sizes and spacing come from the tokens in `src/styles/tokens.css`.
 - `PRIVACY.md` is also published on the studio site. Change both together, or say that the site copy still needs the change.
+
+## Design canvas
+
+- The design canvas is `design/` (ThreeLight Kit `design` module: `canvas.json`, HTML boards in `design/boards/`, read-only viewer `design/index.html` copied from the kit and never edited here).
+- Open with `python3 -m http.server --bind 127.0.0.1 4182 --directory design`, then `http://localhost:4182/#page=screens`.
+- Shared tokens: `design/shared/tokens.css` links to `src/styles/tokens.css`. New or updated boards load `../shared/tokens.css` and use `var(--ws-...)` instead of hardcoding hex values.
+- Check with `kit design check design` from a ThreeLight Kit clone.
