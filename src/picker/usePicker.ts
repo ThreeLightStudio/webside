@@ -5,7 +5,7 @@ import { normalizeUrl } from '../normalizeUrl'
 import { PREVIEW_IMAGE_ID, putImage } from '../store/imageStore'
 import type { ActiveTab } from '../types'
 import { PENDING_PICKER_KEY, PENDING_PICKER_MAX_AGE_MS, PREVIEW_PICK_KEY, START_PICKER_MESSAGE } from './messages'
-import { canCaptureTab, captureArea, captureInfo, openViewer, pickOnTab, PICKER_KEYS, sendPickerKey } from './picker'
+import { canCaptureTab, captureArea, captureInfo, encodePastedImage, openViewer, pickOnTab, PICKER_KEYS, sendPickerKey } from './picker'
 import type { CaptureInfo, CapturedImage } from './picker'
 import type { MemoCapture } from './types'
 
@@ -25,16 +25,18 @@ const PICKER_COMMAND = 'start-area-picker'
 type PendingPicker = { windowId?: unknown; at?: unknown }
 
 /**
- * The picker as seen from the panel: start it on the tab in view, forward the
- * panel's keys to it while it is open, and keep the last pick for its page
+ * The picker and pasted-image attachment as seen from the panel: start the
+ * picker on the tab in view, forward the panel's keys to it while it is open,
+ * attach pasted clipboard images, and keep the last attachment for its page
  * until it is saved with a memo or removed.
  */
-export function usePicker(tab: ActiveTab | null, enabled: boolean, t: Translate) {
+export function usePicker(tab: ActiveTab | null, enabled: boolean, canPick: boolean, t: Translate) {
   const [state, setState] = useState<PickerState>({ status: 'idle' })
   /** The picker shortcut as Chrome has it assigned; empty when none is set. */
   const [shortcut, setShortcut] = useState('')
   const tabRef = useRef(tab)
   const enabledRef = useRef(enabled)
+  const canPickRef = useRef(canPick)
   const stateRef = useRef(state)
   const seqRef = useRef(0)
   /** The tab the picker is open on, while it is open. */
@@ -44,7 +46,8 @@ export function usePicker(tab: ActiveTab | null, enabled: boolean, t: Translate)
   useEffect(() => {
     tabRef.current = tab
     enabledRef.current = enabled
-  }, [tab, enabled])
+    canPickRef.current = canPick
+  }, [tab, enabled, canPick])
 
   const replace = useCallback((next: PickerState) => {
     if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current)
@@ -56,7 +59,7 @@ export function usePicker(tab: ActiveTab | null, enabled: boolean, t: Translate)
   const start = useCallback(async () => {
     const current = tabRef.current
     const tabId = current?.tabId
-    if (!current || tabId === undefined || !enabledRef.current || pickingTabRef.current !== undefined) return
+    if (!current || tabId === undefined || !enabledRef.current || !canPickRef.current || pickingTabRef.current !== undefined) return
     const pageKey = normalizeUrl(current.url)
     const seq = ++seqRef.current
     pickingTabRef.current = tabId
@@ -97,6 +100,30 @@ export function usePicker(tab: ActiveTab | null, enabled: boolean, t: Translate)
   const allowAllSitesAndStart = useCallback(() => {
     void requestAllSitesAccess().then((granted) => { if (granted) void start() })
   }, [start])
+
+  /** Attaches an image pasted from the clipboard, converting it to WebP. Works on any writable page. */
+  const attachPastedImage = useCallback(async (blob: Blob) => {
+    const current = tabRef.current
+    if (!current || !enabledRef.current) return
+    const open = pickingTabRef.current
+    if (open !== undefined) {
+      sendPickerKey(open, 'Escape')
+      pickingTabRef.current = undefined
+    }
+    const pageKey = normalizeUrl(current.url)
+    const seq = ++seqRef.current
+    const info: CaptureInfo = { kind: 'pasted', title: t('picker.pastedTitle'), headings: [] }
+    try {
+      const image = await encodePastedImage(blob)
+      if (seq !== seqRef.current) {
+        URL.revokeObjectURL(image.url)
+        return
+      }
+      replace({ status: 'done', pageKey, info, image })
+    } catch (error) {
+      if (seq === seqRef.current) replace({ status: 'done', pageKey, info, imageProblem: 'error', ...(error instanceof Error ? { detail: error.message } : {}) })
+    }
+  }, [replace, t])
 
   /** Ends an open picker; its result comes back as a cancel. */
   const cancel = useCallback(() => {
@@ -204,5 +231,5 @@ export function usePicker(tab: ActiveTab | null, enabled: boolean, t: Translate)
     if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current)
   }, [])
 
-  return { state, shortcut, start, cancel, clear, allowAllSitesAndStart, captureForSave, openPreview }
+  return { state, shortcut, start, cancel, clear, allowAllSitesAndStart, attachPastedImage, captureForSave, openPreview }
 }

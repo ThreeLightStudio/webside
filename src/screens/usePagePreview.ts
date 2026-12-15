@@ -5,6 +5,7 @@ import type { MemoPosition } from '../memoPosition'
 import { normalizeUrl } from '../normalizeUrl'
 import { quoteAfterDismiss, quoteAfterRead, quoteAfterSave, selectedTextForSave, UNREAD_QUOTE } from '../quotePreview'
 import type { QuotePreviewState } from '../quotePreview'
+import { isQuoteUnavailableUrl } from '../siteAccess'
 import type { ActiveTab } from '../types'
 
 /**
@@ -26,6 +27,8 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
   const [quoteText, setQuoteText] = useState<string | undefined>(undefined)
   /** The last read of this tab was refused on a normal web page. */
   const [quoteBlocked, setQuoteBlocked] = useState(false)
+  /** The last read of this tab showed Chrome blocks extension scripts here. */
+  const [readUnavailable, setReadUnavailable] = useState(false)
 
   useEffect(() => {
     tabRef.current = tab
@@ -40,10 +43,17 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
   const refresh = useCallback(() => {
     const current = tabRef.current
     if (!current || !enabledRef.current) return Promise.resolve()
+    if (isQuoteUnavailableUrl(current.url)) {
+      setQuoteBlocked(false)
+      setReadUnavailable(true)
+      apply(UNREAD_QUOTE)
+      return Promise.resolve()
+    }
     const seq = ++seqRef.current
     const pending = readPageContext(current.tabId, current.url).then((context) => {
       if (seq !== seqRef.current) return
       setQuoteBlocked(context.blocked === true)
+      setReadUnavailable(context.unavailable === true)
       // A read that failed says nothing new: the last known place stands.
       if (context.position) positionRef.current = context.position
       apply(quoteAfterRead(stateRef.current, context.selectedText))
@@ -57,6 +67,7 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
     seqRef.current += 1
     positionRef.current = undefined
     setQuoteBlocked(false)
+    setReadUnavailable(false)
     apply(UNREAD_QUOTE)
   }, [apply])
 
@@ -110,5 +121,6 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
     return { ...(selectedText ? { selectedText } : {}), ...(position ? { position } : {}) }
   }, [])
 
-  return { quoteText, quoteBlocked, refresh, dismissQuote, markSaved, forSave }
+  const quoteUnavailable = enabled && tab !== null && (isQuoteUnavailableUrl(tab.url) || readUnavailable)
+  return { quoteText, quoteBlocked, quoteUnavailable, refresh, dismissQuote, markSaved, forSave }
 }

@@ -58,9 +58,9 @@ function ReadingRow({ memo, query, time, text, onOpen, onCopy, onStartEdit, onDe
   const items: MenuItem[] = [
     { id: 'open', label: text.menuOpen, onSelect: () => onOpen(memo) },
     ...(memo.capture ? [{ id: 'image', label: text.menuViewImage, onSelect: () => { void openViewer({ memo: memo.id }) } }] : []),
-    { id: 'copy', label: text.menuCopy, onSelect: () => onCopy(memo) },
-    { id: 'edit', label: text.menuEdit, onSelect: () => onStartEdit(memo) },
-    { id: 'delete', label: text.menuDelete, danger: true, onSelect: () => onDelete(memo) }
+    { id: 'copy', label: text.menuCopy, shortcut: 'C', onSelect: () => onCopy(memo) },
+    { id: 'edit', label: text.menuEdit, shortcut: 'E', onSelect: () => onStartEdit(memo) },
+    { id: 'delete', label: text.menuDelete, shortcut: 'D', danger: true, onSelect: () => onDelete(memo) }
   ]
   const quoteRef = useRef<HTMLSpanElement>(null)
   const [expanded, setExpanded] = useState(false)
@@ -110,10 +110,13 @@ function EditingRow({ memo, time, text, onCancelEdit, onSaveEdit, onEditDirtyCha
   }, [dirty, onEditDirtyChange])
 
   useEffect(() => {
-    const input = inputRef.current
-    if (!input) return
-    input.focus()
-    input.setSelectionRange(input.value.length, input.value.length)
+    const frame = requestAnimationFrame(() => {
+      const input = inputRef.current
+      if (!input) return
+      input.focus()
+      input.setSelectionRange(input.value.length, input.value.length)
+    })
+    return () => cancelAnimationFrame(frame)
   }, [])
 
   const save = async () => {

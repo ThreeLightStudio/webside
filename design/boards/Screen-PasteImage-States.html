@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>이미지 붙여넣기 · 상태와 쓰임</title>
+<style>
+body{margin:0}
+</style>
+</head>
+<body>
+<div style="width: 1280px; height: 1260px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; padding: 40px; background: #F6F6F4; color: #1B1B1A; font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif; font-size: 15px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere">
+<div>
+<h1 style="margin: 0; font-size: 20px; font-weight: 600; line-height: 1.4">이미지 붙여넣기 · 상태와 쓰임</h1>
+<p style="margin: 4px 0 0; font-size: 13.5px; color: #5F5F5B">입력칸에 포커스를 둔 채 클립보드 이미지를 붙여넣으면(⌘V / Ctrl+V) 기존 영역 고르기 카드와 같은 모습으로 붙어요. 새 권한 없이 웹 스토어·PDF에서도 쓸 수 있어요.</p>
+</div>
+
+<div data-canvas-rail style="display: flex; flex-wrap: wrap; gap: 12px">
+<div data-canvas-memo style="width: 380px; padding: 10px 12px; border-radius: 8px; background: #FCE3CE; font-size: 13px; line-height: 1.55; color: #3D2A14"><strong>1</strong> 2026-12-13 · 기존 영역 고르기 카드(.ws-pick)와 썸네일(CaptureQuote/CaptureThumb), 새 탭 크게 보기(Viewer)를 그대로 써요. DOM 요소 정보가 없으므로 ‘정보 복사’만 빠져요.</div>
+<div data-canvas-memo style="width: 380px; padding: 10px 12px; border-radius: 8px; background: #FCE3CE; font-size: 13px; line-height: 1.55; color: #3D2A14"><strong>2</strong> 2026-12-13 · 저장 구조 확인 필요: MemoCapture.kind에 ‘pasted’를 추가하고 rect/viewport를 선택 필드로 두는 변경이 포함돼요. 기존 백업(.zip) 구조와 과거 메모는 그대로 호환돼요.</div>
+</div>
+
+<h2 style="margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45">입력칸 위 · 저장 뒤 목록</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 30px">
+
+<!-- 1. 이미지만 붙여서 저장 -->
+<div style="display: flex; flex-direction: column; gap: 8px; width: 380px">
+<div style="font-size: 13px; line-height: 1.5; color: #1B1B1A"><strong style="font-weight: 600">이미지만 붙여넣은 직후</strong><br><span style="color: #5F5F5B">글을 쓰지 않아도 저장(↑) 단추가 켜져요. 영역 고르기와 같은 규칙이에요.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #E3E3DF; border-radius: 10px; background: #FFFFFF">
+<div style="position: relative; display: flex; flex-direction: column; gap: 6px; padding: 8px 6px 8px 12px; border: 1px solid #C6C6C0; border-radius: 8px; background: #FFFFFF">
+<span data-canvas-pin style="position: absolute; right: 38px; top: 8px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: #E8833A; color: #fff; font-size: 11px; font-weight: 700; line-height: 1">1</span>
+<div style="width: 220px; height: 92px; border-radius: 6px; border: 1px solid #E3E3DF; background: #F6F6F4; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+<span style="font-size: 11.5px; font-weight: 600; color: #1B1B1A">화면 캡처 미리보기</span>
+<div style="display: flex; align-items: flex-end; gap: 6px; height: 42px">
+<span style="flex: 1; height: 45%; background: #C6C6C0; border-radius: 2px"></span>
+<span style="flex: 1; height: 70%; background: #5F5F5B; border-radius: 2px"></span>
+<span style="flex: 1; height: 95%; background: #1B1B1A; border-radius: 2px"></span>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="flex: 1; min-width: 0; font-size: 13.5px; color: #5F5F5B">붙여넣은 이미지 · 960×540</span>
+<button type="button" aria-label="이미지 빼기" style="display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #5F5F5B"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="display: inline-flex; align-items: center; gap: 5px; height: 28px; font-size: 12.5px; color: #5F5F5B"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>이미지 복사</span>
+</div>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 12px; border: 1.5px solid #1B1B1A; border-radius: 12px">
+<span style="flex: 1; padding: 5px 0; font-size: 15px; color: #5F5F5B">보면서 떠오른 것을 적으세요</span>
+<span style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: #1B1B1A; color: #FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></span>
+</div>
+</div>
+</div>
+
+<!-- 2. 저장 뒤 옆 칸 목록 -->
+<div style="display: flex; flex-direction: column; gap: 8px; width: 380px">
+<div style="font-size: 13px; line-height: 1.5; color: #1B1B1A"><strong style="font-weight: 600">저장된 뒤 · 옆 칸 목록</strong><br><span style="color: #5F5F5B">누르면 새 탭에서 크게 열려요. ‘정보 복사’ 없이 ‘이미지 복사’만 보여요.</span></div>
+<ol style="display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 20px 8px 20px 16px; list-style: none; border: 1px solid #E3E3DF; border-radius: 10px; background: #FFFFFF">
+<li style="display: grid; grid-template-columns: 66px minmax(0, 1fr) 28px; gap: 8px">
+<span style="padding-top: 2px; font-size: 12.5px; font-variant-numeric: tabular-nums; color: #5F5F5B">방금</span>
+<span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<span style="display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; flex-direction: column; justify-content: space-between; width: 200px; height: 96px; padding: 10px; box-sizing: border-box; border-radius: 6px; border: 1px solid #E3E3DF; background: #F6F6F4">
+<span style="font-size: 11px; font-weight: 600; color: #1B1B1A">주간 활성 사용자</span>
+<span style="display: flex; align-items: flex-end; gap: 6px; height: 44px"><span style="flex: 1; height: 42%; background: #C6C6C0; border-radius: 2px"></span><span style="flex: 1; height: 64%; background: #5F5F5B; border-radius: 2px"></span><span style="flex: 1; height: 95%; background: #1B1B1A; border-radius: 2px"></span></span>
+</span>
+<span style="font-size: 12.5px; color: #5F5F5B">붙여넣은 이미지</span>
+</span>
+<span style="font-size: 15px; line-height: 1.6">4주차 급등 시점이 리포트 공유 직후와 겹침</span>
+</span>
+<button type="button" aria-label="이 메모 더보기" style="display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #5F5F5B"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+</li>
+</ol>
+</div>
+
+<!-- 3. 전체 메모 목록 -->
+<div style="display: flex; flex-direction: column; gap: 8px; width: 380px">
+<div style="font-size: 13px; line-height: 1.5; color: #1B1B1A"><strong style="font-weight: 600">전체 메모 · 작은 그림</strong><br><span style="color: #5F5F5B">기존 영역 고르기 메모와 같은 작은 썸네일 줄로 나와요.</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid #E3E3DF; border-radius: 10px; background: #FFFFFF">
+<div style="display: flex; flex-direction: column">
+<strong style="font-size: 13.5px; font-weight: 600">3분기 지표 정리 · 예시 대시보드</strong>
+<span style="font-size: 12.5px; color: #5F5F5B">dash.example.com</span>
+</div>
+<div style="display: grid; grid-template-columns: 60px 1fr; gap: 8px; align-items: start">
+<span style="font-size: 12.5px; color: #5F5F5B; padding-top: 2px">오후 2:30</span>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<span style="display: inline-flex; align-items: center; gap: 8px">
+<span style="display: grid; place-items: center; width: 44px; height: 32px; border-radius: 4px; border: 1px solid #E3E3DF; background: #F6F6F4; flex: none">
+<span style="display: flex; align-items: flex-end; gap: 3px; height: 18px; width: 26px"><span style="flex: 1; height: 45%; background: #C6C6C0"></span><span style="flex: 1; height: 75%; background: #5F5F5B"></span><span style="flex: 1; height: 100%; background: #1B1B1A"></span></span>
+</span>
+<span style="font-size: 13px; color: #5F5F5B">붙여넣은 이미지</span>
+</span>
+<span style="font-size: 14.5px; line-height: 1.55">4주차 급등 시점이 리포트 공유 직후와 겹침</span>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+
+<h2 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; line-height: 1.45">인용과 함께 · 웹 스토어에서도 가능 · 영어</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 30px">
+
+<!-- 4. 문장 인용 + 이미지 함께 -->
+<div style="display: flex; flex-direction: column; gap: 8px; width: 380px">
+<div style="font-size: 13px; line-height: 1.5; color: #1B1B1A"><strong style="font-weight: 600">문장 인용 + 이미지 함께</strong><br><span style="color: #5F5F5B">이미지와 선택한 문장을 한 메모에 같이 붙일 수 있어요.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #E3E3DF; border-radius: 10px; background: #FFFFFF">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 8px 6px 8px 12px; border: 1px solid #C6C6C0; border-radius: 8px; background: #FFFFFF">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 56px; height: 40px; border-radius: 4px; border: 1px solid #E3E3DF; background: #F6F6F4; flex: none"></span>
+<span style="flex: 1; font-size: 13px; color: #5F5F5B">붙여넣은 이미지 · 960×540</span>
+<button type="button" aria-label="이미지 빼기" style="display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; background: transparent; color: #5F5F5B"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+</div>
+</div>
+<div style="display: flex; align-items: flex-start; gap: 6px; padding: 8px 6px 8px 12px; border-radius: 8px; background: #FFF1B5; color: #3D3200; font-size: 13px; line-height: 1.55">
+<span style="flex: 1">리포트 공유 직후 48시간 동안 신규 방문자가 두 배로 늘었다.</span>
+<button type="button" aria-label="이 인용 빼기" style="display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; color: #3D3200"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 12px; border: 1px solid #C6C6C0; border-radius: 12px">
+<span style="flex: 1; padding: 5px 0; font-size: 15px; color: #5F5F5B">보면서 떠오른 것을 적으세요</span>
+<span style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: #1B1B1A; color: #FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></span>
+</div>
+</div>
+</div>
+
+<!-- 5. 어두운 화면 · 웹 스토어에서도 가능 -->
+<div style="display: flex; flex-direction: column; gap: 8px; width: 380px">
+<div style="font-size: 13px; line-height: 1.5; color: #1B1B1A"><strong style="font-weight: 600">어두운 화면 · 인용 불가 페이지에서도 가능</strong><br><span style="color: #5F5F5B">⌖가 비활성인 웹 스토어·PDF에서도 캡처 붙여넣기는 동작해요.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #323230; border-radius: 10px; background: #232322; color: #ECEBE7">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 8px 6px 8px 12px; border: 1px solid #4A4A47; border-radius: 8px; background: #1A1A19">
+<div style="width: 220px; height: 82px; border-radius: 6px; border: 1px solid #323230; background: #2C2C2A; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+<span style="font-size: 11.5px; font-weight: 600; color: #ECEBE7">스토어 스크린샷 캡처</span>
+<span style="display: block; height: 32px; border-radius: 4px; background: #3A3A37"></span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="flex: 1; min-width: 0; font-size: 13.5px; color: #A6A5A0">붙여넣은 이미지 · 1280×800</span>
+<button type="button" aria-label="이미지 빼기" style="display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; background: transparent; color: #A6A5A0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+</div>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 12px; border: 1.5px solid #F2D55C; border-radius: 12px">
+<span style="flex: 1; padding: 5px 0; font-size: 15px; color: #A6A5A0">보면서 떠오른 것을 적으세요</span>
+<span style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: #F2D55C; color: #2A2200"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></span>
+</div>
+<span style="display: flex; align-items: center; min-height: 24px; padding: 0 4px; font-size: 12.5px; color: #A6A5A0"><span style="flex: 1; min-width: 0">⌘↵ 로 저장 · 이 페이지에서는 <span style="border-bottom: 1px dotted #A6A5A0">인용</span>을 쓸 수 없습니다</span></span>
+</div>
+</div>
+
+<!-- 6. 영어 화면 -->
+<div style="display: flex; flex-direction: column; gap: 8px; width: 380px">
+<div style="font-size: 13px; line-height: 1.5; color: #1B1B1A"><strong style="font-weight: 600">영어 화면 (English)</strong><br><span style="color: #5F5F5B">Pasted image / Copy image / Remove image.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #E3E3DF; border-radius: 10px; background: #FFFFFF">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 8px 6px 8px 12px; border: 1px solid #C6C6C0; border-radius: 8px; background: #FFFFFF">
+<div style="width: 220px; height: 82px; border-radius: 6px; border: 1px solid #E3E3DF; background: #F6F6F4; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+<span style="font-size: 11.5px; font-weight: 600; color: #1B1B1A">Weekly active users</span>
+<span style="display: block; height: 32px; border-radius: 4px; background: #E3E3DF"></span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="flex: 1; min-width: 0; font-size: 13.5px; color: #5F5F5B">Pasted image · 960×540</span>
+<button type="button" aria-label="Remove image" style="display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; background: transparent; color: #5F5F5B"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="display: inline-flex; align-items: center; gap: 5px; height: 28px; font-size: 12.5px; color: #5F5F5B"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>Copy image</span>
+</div>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 12px; border: 1.5px solid #1B1B1A; border-radius: 12px">
+<span style="flex: 1; padding: 5px 0; font-size: 15px; color: #5F5F5B">Write what comes to mind</span>
+<span style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: #1B1B1A; color: #FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></span>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</body>
+</html>

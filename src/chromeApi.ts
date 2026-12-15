@@ -53,6 +53,8 @@ export type PageContext = {
   position?: MemoPosition
   /** Reading was refused on a normal web page: the user could allow it for this site. */
   blocked?: true
+  /** Chrome keeps extension scripts out of this page: quotes and picking cannot work here. */
+  unavailable?: true
 }
 
 export const MAX_SELECTED_TEXT_CHARS = 8000
@@ -129,10 +131,12 @@ function collectPageContext(maxSelectedChars: number, maxAnchorChars: number, ma
   }
 }
 
+const UNVAILABLE_SCRIPT_ERROR = /extensions gallery|cannot be scripted|chrome:\/\/|chrome-extension:\/\//i
+
 /**
  * Reads the selection and the scroll position from the tab being annotated. Pages that refuse script
- * injection (chrome://, the Web Store, PDFs, …) simply yield no extra context:
- * saving a memo must never depend on this. A refusal on a normal web page
+ * injection (chrome://, the Web Store, PDFs, …) yield `unavailable` so the UI says quotes cannot
+ * be used here; saving a memo still works. A refusal on a normal web page
  * (no activeTab grant, no site access) is reported as `blocked`.
  */
 export async function readPageContext(tabId: number | undefined, url?: string): Promise<PageContext> {
@@ -148,8 +152,10 @@ export async function readPageContext(tabId: number | undefined, url?: string): 
       ...(typeof result.selectedText === 'string' && result.selectedText ? { selectedText: result.selectedText } : {}),
       ...(position ? { position } : {})
     }
-  } catch {
-    return isAccessBlockable(url) ? { blocked: true } : {}
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    if (!isAccessBlockable(url) || UNVAILABLE_SCRIPT_ERROR.test(message)) return { unavailable: true }
+    return { blocked: true }
   }
 }
 
@@ -229,17 +235,66 @@ export function subscribeAccessChanges(onChange: () => void): () => void {
   }
 }
 
+const NEW_TAB_JUMP_TIMEOUT_MS = 15_000
+
+function sameSite(left: string, right: string): boolean {
+  try {
+    const a = new URL(left).hostname.replace(/^www\./, '')
+    const b = new URL(right).hostname.replace(/^www\./, '')
+    return Boolean(a) && a === b
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Waits for a freshly opened tab to finish loading, then scrolls it to `spot`.
+ * A new tab has no activeTab grant, so this works only where site access was
+ * allowed; elsewhere `jumpToSpot` fails quietly and the tab stays at the top.
+ */
+function jumpWhenLoaded(tabId: number, expectedUrl: string, spot: MemoSpot) {
+  if (!hasChromeTabs() || !chrome.tabs.onUpdated) return
+  let settled = false
+  const finish = () => {
+    if (settled) return
+    settled = true
+    clearTimeout(timer)
+    chrome.tabs.onUpdated.removeListener(onUpdated)
+    chrome.tabs.onRemoved?.removeListener(onRemoved)
+  }
+  const onUpdated = (updatedId: number, changeInfo: chrome.tabs.TabChangeInfo, tab: chrome.tabs.Tab) => {
+    if (updatedId !== tabId || changeInfo.status !== 'complete') return
+    finish()
+    if (tab.url && !sameSite(tab.url, expectedUrl)) return
+    void jumpToSpot(tabId, spot)
+  }
+  const onRemoved = (removedId: number) => {
+    if (removedId === tabId) finish()
+  }
+  const timer = setTimeout(finish, NEW_TAB_JUMP_TIMEOUT_MS)
+  chrome.tabs.onUpdated.addListener(onUpdated)
+  chrome.tabs.onRemoved?.addListener(onRemoved)
+}
+
 /**
  * Opens a page in a new browser tab. Only web pages and the new tab can be
- * opened; anything else resolves to false.
+ * opened; anything else resolves to false. When `spot` is given for a web
+ * page, scrolls there once the tab finishes loading (where site access allows).
  */
-export async function openPage(url: string): Promise<boolean> {
+export async function openPage(url: string, spot?: MemoSpot): Promise<boolean> {
   const target = openableTarget(url)
   if (!target) return false
   try {
     if (hasChromeTabs()) {
-      if (target === 'newtab') await chrome.tabs.create({ active: true })
-      else await chrome.tabs.create({ url: target, active: true })
+      if (target === 'newtab') {
+        await chrome.tabs.create({ active: true })
+      } else {
+        const created = await chrome.tabs.create({ url: target, active: true })
+        if (spot && created?.id != null) {
+          if (created.status === 'complete') void jumpToSpot(created.id, spot)
+          else jumpWhenLoaded(created.id, target, spot)
+        }
+      }
       return true
     }
     return Boolean(window.open(target === 'newtab' ? 'about:blank' : target, '_blank', 'noopener,noreferrer'))

@@ -114,6 +114,50 @@ export async function captureArea(tabId: number, pick: Pick): Promise<CapturedIm
   }
 }
 
+/**
+ * Encodes a pasted clipboard image as WebP (quality 0.85) at its native pixel
+ * dimensions, matching area captures. Animated GIFs or environments without
+ * OffscreenCanvas keep the original blob.
+ */
+export async function encodePastedImage(blob: Blob): Promise<CapturedImage> {
+  if (typeof createImageBitmap === 'function') {
+    const image = await createImageBitmap(blob)
+    try {
+      if (blob.type !== 'image/gif' && typeof OffscreenCanvas !== 'undefined') {
+        try {
+          const encoded = await encodeArea(image, { sx: 0, sy: 0, sw: image.width, sh: image.height }, 'image/webp')
+          return { blob: encoded.blob, url: URL.createObjectURL(encoded.blob), width: encoded.width, height: encoded.height }
+        } catch {
+          // Fall back to the original blob if WebP conversion is unsupported.
+        }
+      }
+      return { blob, url: URL.createObjectURL(blob), width: image.width, height: image.height }
+    } finally {
+      image.close()
+    }
+  }
+  return { blob, url: URL.createObjectURL(blob), width: 0, height: 0 }
+}
+
+/** First image file on a paste event's clipboard payload, if any. */
+export function pastedImageFromClipboard(data: { items?: DataTransferItemList; files?: FileList } | null | undefined): File | undefined {
+  if (!data) return undefined
+  if (data.items) {
+    for (const item of Array.from(data.items)) {
+      if (item.kind === 'file' && item.type.startsWith('image/')) {
+        const file = item.getAsFile()
+        if (file) return file
+      }
+    }
+  }
+  if (data.files) {
+    for (const file of Array.from(data.files)) {
+      if (file.type.startsWith('image/')) return file
+    }
+  }
+  return undefined
+}
+
 /** The clipboard takes images as PNG only. */
 export async function copyImageToClipboard(blob: Blob) {
   const image = await createImageBitmap(blob)
@@ -200,19 +244,21 @@ function elementLines(element: PickedElement, t: Translate): string[] {
 
 /** Plain text a person can read and an agent can act on. */
 export function formatCaptureForClipboard(info: CaptureInfo, page: { title?: string; url: string }, t: Translate): string {
-  const size = `${Math.round(info.rect.width)}×${Math.round(info.rect.height)}`
-  const position = t('picker.position', {
-    size,
-    x: Math.round(info.rect.x),
-    y: Math.round(info.rect.y),
-    viewport: `${info.viewport.width}×${info.viewport.height}`
-  })
+  const kindKey = info.kind === 'element' ? 'picker.kindElement' : info.kind === 'region' ? 'picker.kindRegion' : 'picker.kindPasted'
+  const position = info.rect && info.viewport
+    ? t('picker.position', {
+      size: `${Math.round(info.rect.width)}×${Math.round(info.rect.height)}`,
+      x: Math.round(info.rect.x),
+      y: Math.round(info.rect.y),
+      viewport: `${info.viewport.width}×${info.viewport.height}`
+    })
+    : undefined
   const lines = [
-    `[${t(info.kind === 'element' ? 'picker.kindElement' : 'picker.kindRegion')}] ${info.title}`,
+    `[${t(kindKey)}] ${info.title}`,
     `${t('picker.page')}: ${page.title ? `${page.title} — ` : ''}${page.url}`,
     ...(info.headings.length ? [`${t('picker.within')}: ${info.headings.join(' › ')}`] : []),
     ...(info.element ? elementLines(info.element, t) : []),
-    position
+    ...(position ? [position] : [])
   ]
   return lines.join('\n')
 }

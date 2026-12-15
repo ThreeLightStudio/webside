@@ -37,19 +37,20 @@ export type PickResult =
 export type Pick = Exclude<PickResult, { kind: 'cancel' }>
 
 /**
- * A picked element or region kept with a memo. The image itself lives in the
- * image store under `imageId`; everything here is what was true when picked.
+ * A picked element/region or pasted image kept with a memo. The image itself
+ * lives in the image store under `imageId`; everything here is what was true
+ * when it was attached.
  */
 export type MemoCapture = {
-  kind: 'element' | 'region'
+  kind: 'element' | 'region' | 'pasted'
   imageId: string
-  /** What a person would call it, e.g. ‘Wireless earbuds’ link. */
+  /** What a person would call it, e.g. ‘Wireless earbuds’ link, or Pasted image. */
   title: string
   headings: string[]
   /** The element itself, or the one holding the region. May no longer match the page. */
   element?: PickedElement
-  rect: PickRect
-  viewport: PickViewport
+  rect?: PickRect
+  viewport?: PickViewport
   image: { type: string; width: number; height: number; bytes: number }
 }
 

@@ -49,6 +49,8 @@ export function PickPreview({ state, page, pageKey, t, locale, onCancel, onClear
   if (state.pageKey !== pageKey) return null
 
   const { info, image, imageProblem, detail } = state
+  const pasted = info.kind === 'pasted'
+  const displayTitle = pasted && image && image.width > 0 && image.height > 0 ? `${info.title} · ${image.width}×${image.height}` : info.title
 
   const copyInfo = () => {
     copyTextToClipboard(formatCaptureForClipboard(info, page, t), locale).then(() => setCopied('info'), () => setCopied('error'))
@@ -58,8 +60,8 @@ export function PickPreview({ state, page, pageKey, t, locale, onCancel, onClear
     copyImageToClipboard(image.blob).then(() => setCopied('image'), () => setCopied('error'))
   }
 
-  // Only what was picked. Where it sits shows in the viewer tab; selectors
-  // and the rest go out with "Copy details", never on this card.
+  // Only what was picked or pasted. Where a pick sits shows in the viewer tab;
+  // selectors and the rest go out with "Copy details", never on this card.
   return (
     <div className="ws-pick">
       {image ? (
@@ -70,11 +72,11 @@ export function PickPreview({ state, page, pageKey, t, locale, onCancel, onClear
         <p className="ws-pick__problem">{t(imageProblem === 'offscreen' ? 'picker.offscreen' : 'picker.captureError')}{detail ? ` (${detail})` : ''}</p>
       )}
       <div className="ws-pick__head">
-        <span className="ws-pick__title">{info.title}</span>
-        <IconButton size="sm" label={t('picker.remove')} icon={<X size={15} aria-hidden="true" />} onClick={onClear} />
+        <span className="ws-pick__title">{displayTitle}</span>
+        <IconButton size="sm" label={t(pasted ? 'picker.pastedRemove' : 'picker.remove')} icon={<X size={15} aria-hidden="true" />} onClick={onClear} />
       </div>
       <div className="ws-pick__actions">
-        <Button variant="text" icon={<Copy size={13} aria-hidden="true" />} onClick={copyInfo}>{t('picker.copyInfo')}</Button>
+        {!pasted ? <Button variant="text" icon={<Copy size={13} aria-hidden="true" />} onClick={copyInfo}>{t('picker.copyInfo')}</Button> : null}
         <Button variant="text" icon={<ImageIcon size={13} aria-hidden="true" />} onClick={copyImage} disabled={!image}>{t('picker.copyImage')}</Button>
         {copied ? (
           <span className="ws-pick__copied" role="status">

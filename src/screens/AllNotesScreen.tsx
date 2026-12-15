@@ -5,6 +5,7 @@ import type { PresetRange } from '../allNotesModel'
 import { getActiveTab, jumpToSpot, openPage } from '../chromeApi'
 import { normalizeUrl } from '../normalizeUrl'
 import { jumpNotice, spotOf } from '../memoSpot'
+import type { MemoSpot } from '../memoSpot'
 import { urlAtQuote } from '../textFragment'
 import { Highlight } from './allNotes/Highlight'
 import { CopyMenu } from './allNotes/CopyMenu'
@@ -65,11 +66,11 @@ export function AllNotesScreen({ kv, memos, refreshMemos, i18n, navigate }: Scre
     requestAnimationFrame(() => document.getElementById(openButtonId(id))?.focus())
   }, [])
 
-  const open = useCallback(async (url: string) => {
-    if (!(await openPage(url))) setError(t('allNotes.openFailed'))
+  const open = useCallback(async (url: string, spot?: MemoSpot) => {
+    if (!(await openPage(url, spot))) setError(t('allNotes.openFailed'))
   }, [t])
 
-  // A memo of the page in view goes to its spot there; any other opens its page, at the quote when it has one.
+  // A memo of the page in view goes to its spot there; any other opens its page, at the quote (or its spot where site access allows).
   const openMemo = useCallback((memo: PageMemo) => {
     void (async () => {
       const spot = spotOf(memo)
@@ -82,7 +83,8 @@ export function AllNotesScreen({ kv, memos, refreshMemos, i18n, navigate }: Scre
           return
         }
       }
-      await open(urlAtQuote(memo.url, memo.selectedText, memo.position))
+      const targetUrl = urlAtQuote(memo.url, memo.selectedText, memo.position)
+      await open(targetUrl, targetUrl === memo.url ? spot : undefined)
     })()
   }, [open, t])
 
