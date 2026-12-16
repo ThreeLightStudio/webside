@@ -1,6 +1,7 @@
 import { messages as allNotes } from './allNotes'
 import { messages as capture } from './capture'
 import { messages as common } from './common'
+import { messages as guide } from './guide'
 import { messages as picker } from './picker'
 import { messages as settings } from './settings'
 
@@ -10,11 +11,11 @@ export const LOCALE_PREFERENCES = ['auto', ...SUPPORTED_LOCALES] as const
 export type LocalePreference = (typeof LOCALE_PREFERENCES)[number]
 
 /** One file per area; each exports `{ ko, en }` with the same keys. */
-export const MESSAGE_AREAS = { common, capture, allNotes, settings, picker }
+export const MESSAGE_AREAS = { common, capture, allNotes, settings, picker, guide }
 
 const messages = {
-  ko: { ...common.ko, ...capture.ko, ...allNotes.ko, ...settings.ko, ...picker.ko },
-  en: { ...common.en, ...capture.en, ...allNotes.en, ...settings.en, ...picker.en }
+  ko: { ...common.ko, ...capture.ko, ...allNotes.ko, ...settings.ko, ...picker.ko, ...guide.ko },
+  en: { ...common.en, ...capture.en, ...allNotes.en, ...settings.en, ...picker.en, ...guide.en }
 }
 
 export type MessageKey = keyof typeof messages.ko

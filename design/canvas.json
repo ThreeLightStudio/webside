@@ -553,6 +553,134 @@
       "h": 860,
       "page": "screens",
       "title": "메모 더보기 단축키 · 좁은 화면 (어두운 테마)"
+    },
+    "Screen-FullPage-Main.html": {
+      "x": 0,
+      "y": 22200,
+      "w": 400,
+      "h": 860,
+      "page": "screens",
+      "title": "전체 페이지 캡처 · 옆 칸 (가로 스크롤 · 개별 제거 · 흐름 A)"
+    },
+    "Screen-FullPage-Viewer.html": {
+      "x": 480,
+      "y": 22200,
+      "w": 1200,
+      "h": 920,
+      "page": "screens",
+      "title": "전체 페이지 캡처 · 새 탭 크게 보기 (세로 연속 모드)"
+    },
+    "Screen-FullPage-Viewer-Pages.html": {
+      "x": 1760,
+      "y": 22200,
+      "w": 1200,
+      "h": 920,
+      "page": "screens",
+      "title": "전체 페이지 캡처 · 새 탭 크게 보기 (페이지별 모드)"
+    },
+    "Screen-FullPage-States.html": {
+      "x": 3040,
+      "y": 22200,
+      "w": 1280,
+      "h": 1520,
+      "page": "screens",
+      "title": "전체 페이지 캡처 · 상태, 진입점 비교, 영어"
+    },
+    "Screen-FullPage-Narrow.html": {
+      "x": 4400,
+      "y": 22200,
+      "w": 390,
+      "h": 860,
+      "page": "screens",
+      "title": "전체 페이지 캡처 · 좁은 화면 (390 · 어두운 테마)"
+    },
+    "Screen-Shortcuts-Settings.html": {
+      "x": 0,
+      "y": 24320,
+      "w": 400,
+      "h": 860,
+      "page": "screens",
+      "title": "단축키 설정 · 설정 화면 (미할당 감지)"
+    },
+    "Screen-Shortcuts-Guide.html": {
+      "x": 480,
+      "y": 24320,
+      "w": 1200,
+      "h": 860,
+      "page": "screens",
+      "title": "단축키 설정 가이드 · 브라우저 전체 모습 (왼쪽 Chrome + 오른쪽 안내)"
+    },
+    "Screen-Shortcuts-States.html": {
+      "x": 1760,
+      "y": 24320,
+      "w": 1280,
+      "h": 1220,
+      "page": "screens",
+      "title": "단축키 가이드 · 상태와 흐름 (복사 직후 · 완료 · 영어)"
+    },
+    "Screen-Shortcuts-Narrow.html": {
+      "x": 3120,
+      "y": 24320,
+      "w": 390,
+      "h": 860,
+      "page": "screens",
+      "title": "단축키 가이드 · 좁은 화면 (390 · 어두운 테마)"
+    },
+    "Screen-Onboarding-Panel.html": {
+      "x": 0,
+      "y": 26140,
+      "w": 400,
+      "h": 860,
+      "page": "screens",
+      "title": "온보딩 · 옆 칸 (헤더 아래 노란 알림 띠 + 빈 화면 버튼)"
+    },
+    "Screen-Onboarding-Narrow.html": {
+      "x": 480,
+      "y": 26140,
+      "w": 390,
+      "h": 860,
+      "page": "screens",
+      "title": "온보딩 · 옆 칸 좁은 화면 (390 · 어두운 테마 · 영어)"
+    },
+    "Screen-Onboarding-States.html": {
+      "x": 950,
+      "y": 26140,
+      "w": 1280,
+      "h": 1120,
+      "page": "screens",
+      "title": "온보딩 · 상태, 상시 진입점 비교 (안 A/B), 24시간 재노출 규칙"
+    },
+    "Screen-Onboarding-Step1.html": {
+      "x": 0,
+      "y": 27860,
+      "w": 1200,
+      "h": 780,
+      "page": "screens",
+      "title": "온보딩 1단계 · 사이드바에서 Webside 열기"
+    },
+    "Screen-Onboarding-Step2.html": {
+      "x": 1280,
+      "y": 27860,
+      "w": 1200,
+      "h": 780,
+      "page": "screens",
+      "title": "온보딩 2단계 · 도구 모음에 고정하기 (사이드바 열림)"
+    },
+    "Screen-Onboarding-Step3.html": {
+      "x": 2560,
+      "y": 27860,
+      "w": 1200,
+      "h": 780,
+      "page": "screens",
+      "title": "온보딩 3단계 · 핵심 기능 체험 (영역 고르기 · 전체 페이지 독립 블록)"
+    },
+    "Screen-Onboarding-Demo.html": {
+      "x": 3840,
+      "y": 27860,
+      "w": 1200,
+      "h": 780,
+      "page": "screens",
+      "title": "온보딩 3단계 · 데모 체험 모달 (오른쪽 옆 칸 연동)"
     }
   },
   "order": [
@@ -620,7 +748,23 @@
     "Screen-PasteImage-Narrow.html",
     "Screen-MenuKeys-Main.html",
     "Screen-MenuKeys-States.html",
-    "Screen-MenuKeys-Narrow.html"
+    "Screen-MenuKeys-Narrow.html",
+    "Screen-FullPage-Main.html",
+    "Screen-FullPage-Viewer.html",
+    "Screen-FullPage-Viewer-Pages.html",
+    "Screen-FullPage-States.html",
+    "Screen-FullPage-Narrow.html",
+    "Screen-Shortcuts-Settings.html",
+    "Screen-Shortcuts-Guide.html",
+    "Screen-Shortcuts-States.html",
+    "Screen-Shortcuts-Narrow.html",
+    "Screen-Onboarding-Panel.html",
+    "Screen-Onboarding-Narrow.html",
+    "Screen-Onboarding-States.html",
+    "Screen-Onboarding-Step1.html",
+    "Screen-Onboarding-Step2.html",
+    "Screen-Onboarding-Step3.html",
+    "Screen-Onboarding-Demo.html"
   ],
   "notes": {
     "n-trials": {
@@ -748,7 +892,7 @@
       "x": 4460,
       "y": 0,
       "w": 460,
-      "text": "기준: 인용 불가·이미지 붙여넣기·메뉴 단축키 판은 main 8c1ef35 (2026-12-15, PR #31), 긴 인용 줄이기 판은 main 1214d11 (2026-12-12), 그 밖은 main 84df9f9 (2026-12-10)\n처음 맞춘 시점은 main 7d2ee41 (2026-12-08)이에요.\n\n이 페이지가 코드의 어느 시점과 맞는지 적는 자리예요. 코드를 맞출 때마다 커밋과 날짜를 고쳐요.",
+      "text": "기준: 인용 불가·이미지 붙여넣기·메뉴 단축키 판은 main 8c1ef35 (2026-12-15, PR #31), 긴 인용 줄이기 판은 main 1214d11 (2026-12-12), 그 밖은 main 84df9f9 (2026-12-10)\n처음 맞춘 시점은 main 7d2ee41 (2026-12-08)이에요.\n\n캔버스가 앞서 있는 항목 (확정 · 구현 진행 중, 2026-12-16)\n· 전체 페이지 캡처 (A4 분할 · 가로 스크롤 스트립 · 멀티 뷰어)\n· 단축키 설정과 우측 안내 가이드\n· 3단계 인터랙티브 온보딩 (guide.html)과 헤더 알림 띠\n\n이 페이지가 코드의 어느 시점과 맞는지 적는 자리예요. 코드를 맞출 때마다 커밋과 날짜를 고쳐요.",
       "fill": "blue"
     },
     "t-s-jump": {
@@ -830,6 +974,70 @@
       "w": 480,
       "fill": "blue",
       "text": "확정 · 메모 더보기 단축키 (2026-12-13)\n\n들은 것\n· 메모 점 세 개(⋯) 메뉴를 열었을 때 C(복사), E(고치기), D(삭제)를 눌러 바로 실행할 수 있으면 좋겠어요.\n\n정해짐\n· 옆 칸과 전체 메모의 ⋯ 메뉴에서 복사·고치기·삭제 줄 오른쪽 끝에 C·E·D 키 힌트를 보여 줘요.\n· 메뉴가 열린 상태에서 조합 키 없이 C·E·D를 누르면 메뉴를 닫고 즉시 실행해요. 한글 입력 상태(ㅊ·ㄷ·ㅇ)에서도 event.code로 똑같이 동작해요.\n· 전체 메모의 열기 항목에는 키를 붙이지 않고, 삭제(D)는 기존 5초 되돌리기 막대를 유지해요.\n\n누가 정했는지\n· 2026-12-13에 주인이 판 전체를 확정하셨어요.\n\n구현\n· PR #31로 2026-12-15에 main에 병합했어요(8c1ef35). 주인이 실제 Chrome 확장에서 동작을 확인하셨어요. 스토어 배포는 아직이에요."
+    },
+    "t-s-fullpage": {
+      "page": "screens",
+      "x": 0,
+      "y": 21900,
+      "w": 480,
+      "kind": "title1",
+      "text": "확정 · 2026-12-16 · 전체 페이지 캡처 (A4 분할 · 멀티 뷰어)"
+    },
+    "n-s-fullpage": {
+      "page": "screens",
+      "x": 4870,
+      "y": 22200,
+      "w": 480,
+      "fill": "blue",
+      "text": "확정 · 전체 페이지 캡처 (2026-12-16)\n\n누가 정했는지\n· 2026-12-16에 주인이 판 전체를 확정하셨어요.\n· 주인이 정한 방향: 메모 첨부 중심(흐름 A — 캡처 후 입력창에 프리뷰가 붙고 저장), PDF 내보내기는 1차 보류, WebP 유지 + A4 비율 자동 분할(AI에 넣었을 때 화질 저하 방지), 뷰어 세로 연속/페이지별 멀티 이미지 대응, 단축키 ⌥⇧P(Alt+Shift+P), 옆 칸 프리뷰·목록의 가로 스크롤 이미지 스트립 및 개별 이미지 제거(향후 여러 장 붙여넣기까지 공용 확장).\n· 에이전트가 채운 제안: 진입점 안 A(헤더 아이콘 4개), 가로 최대 1,600~2,048px·최소 1x CSS 픽셀 보장, A4 ±15% 여백 기준 분할(Smart Break), 가로 스트립 카드별 × 제거와 ‘되돌리기’, 뷰어 ‘전체 저장(ZIP)’ 및 페이지별 복사/빼기 버튼.\n\n데이터 구조\n· MemoCapture.kind에 ‘fullpage’ 추가, 대표 이미지(imageId) 외 추가 페이지를 옵셔널 배열(extraImages)로 보관해 기존 단일 이미지 메모·ZIP 백업과 하위 호환 유지.\n\n지어낸 문구\n· 판 안의 예시 문서(‘브라우저 렌더링 파이프라인 가이드’), 메모 내용, 상태 안내 문구(한글·영어)는 에이전트가 작성했어요.\n\n확인하지 못한 것\n· 색 대비는 토큰 값 기준이며 별도 계측하지 않았어요."
+    },
+    "t-s-shortcuts": {
+      "page": "screens",
+      "x": 0,
+      "y": 24020,
+      "w": 480,
+      "kind": "title1",
+      "text": "확정 · 2026-12-16 · 단축키 설정과 우측 안내 가이드"
+    },
+    "n-s-shortcuts": {
+      "page": "screens",
+      "x": 3590,
+      "y": 24320,
+      "w": 480,
+      "fill": "blue",
+      "text": "확정 · 단축키 설정 가이드 (2026-12-16)\n\n누가 정했는지\n· 2026-12-16에 주인이 판 전체를 확정하셨어요.\n· 주인이 정한 방향: 설정 > 단축키 카드에서 chrome://extensions/shortcuts로 이동하고, 우측 사이드 패널에서 Webside 단축키 설정 방법을 토스 UX 원칙에 따라 쉽게 안내. 미할당 감지 시 원래 기본 키(예: ⌥⇧P)가 무엇인데 겹치거나 비워졌는지 함께 안내.\n· 에이전트가 채운 제안: Chrome 보안 제약상 chrome:// 페이지 자동 스크롤이 불가능하므로 ‘1) 이름 복사 → 2) ⌘F 붙여넣기 → 3) 비어 있는 항목에 기본 키 또는 새 키 입력’ 3단계 체크리스트로 우회. chrome.commands.getAll()로 미할당 단축키 감지 및 실시간 완료 화면 전환.\n\n지어낸 문구\n· 안내 제목(‘Webside를 찾아 원하는 키만 누르면 끝나요’), 단계별 문구, 예시 경쟁 확장 이름(‘다른 화면 캡처 확장 (예시)’), 완료 화면과 영어 문구는 에이전트가 작성했어요.\n\n확인하지 못한 것\n· 색 대비는 토큰 값 기준이며 별도 계측하지 않았어요."
+    },
+    "t-s-onboarding": {
+      "page": "screens",
+      "x": 0,
+      "y": 25840,
+      "w": 480,
+      "kind": "title1",
+      "text": "확정 · 2026-12-16 · 옆 칸 알림 띠와 진입점"
+    },
+    "n-s-onboarding": {
+      "page": "screens",
+      "x": 2310,
+      "y": 26140,
+      "w": 480,
+      "fill": "blue",
+      "text": "확정 · 옆 칸 알림 띠와 진입점 (2026-12-16)\n\n누가 정했는지\n· 2026-12-16에 주인이 판 전체를 확정하셨어요.\n· 헤더 아래 노란 알림 띠(--ws-mark-bg)로 온보딩·업데이트 안내 공용, 안 읽고 닫으면 24시간마다 1회 계속 재노출·읽으면 영구 숨김, 첫 설치 시 온보딩 탭 자동 오픈(방식 1).\n· 상시 접근 창구로 빈 화면 버튼과 설정 안내 카드를 함께 제공해 어느 페이지에서든 다시 열 수 있게 했어요.\n\n지어낸 문구\n· 배너 문구(한글·영어)는 에이전트가 작성했어요.\n\n확인하지 못한 것\n· 색 대비는 토큰 값 기준이며 별도 계측하지 않았어요."
+    },
+    "t-s-onboarding-flow": {
+      "page": "screens",
+      "x": 0,
+      "y": 27560,
+      "w": 520,
+      "kind": "title1",
+      "text": "확정 · 2026-12-16 · 3단계 인터랙티브 온보딩 (guide.html)"
+    },
+    "n-s-onboarding-flow": {
+      "page": "screens",
+      "x": 5120,
+      "y": 27860,
+      "w": 480,
+      "fill": "blue",
+      "text": "확정 · 3단계 인터랙티브 온보딩 (2026-12-16)\n\n누가 정했는지\n· 2026-12-16에 주인이 판 전체를 확정하셨어요.\n· 좌측 진행 체크리스트 + 우측 1단계씩 집중 전환되는 스테이지(사이드바 열기 → 도구 모음 고정 → 핵심 기능 데모 체험 모달), 영역 고르기와 전체 페이지 캡처를 서로 다른 독립 블록으로 분리, 첫 설치 시 자동 오픈.\n\n지어낸 문구\n· 온보딩 제목, 3단계 안내 문구, 예시 문서와 토스트 문구는 에이전트가 작성했어요.\n\n확인하지 못한 것\n· 색 대비는 토큰 값 기준이며 별도 계측하지 않았어요."
     }
   }
 }

@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>전체 페이지 캡처 · 새 탭 크게 보기 (세로 연속 모드)</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .ws-light {
+    --ws-bg: #F6F6F4;
+    --ws-surface: #FFFFFF;
+    --ws-text: #1B1B1A;
+    --ws-text-muted: #5F5F5B;
+    --ws-line: #E3E3DF;
+    --ws-line-input: #C6C6C0;
+    --ws-accent: #1B1B1A;
+    --ws-on-accent: #FFFFFF;
+    --ws-mark-bg: #FFF1B5;
+    --ws-on-mark: #3D3200;
+    --ws-row-active: #ECECE8;
+  }
+  .viewer {
+    width: 1200px;
+    height: 920px;
+    display: flex;
+    flex-direction: column;
+    background: var(--ws-bg);
+    color: var(--ws-text);
+    font-family: var(--ws-font);
+    font-size: var(--ws-fs-body);
+    line-height: var(--ws-lh-body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 24px;
+    border-bottom: var(--ws-border) solid var(--ws-line);
+    background: var(--ws-bg);
+  }
+  .heading { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .kicker { margin: 0; font-size: var(--ws-fs-aux); color: var(--ws-text-muted); }
+  .title { margin: 0; font-size: var(--ws-fs-screen-title); font-weight: var(--ws-fw-strong); line-height: var(--ws-lh-screen-title); }
+  .page-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--ws-fs-help);
+    color: var(--ws-text-muted);
+    text-decoration: none;
+  }
+  .actions { display: flex; align-items: center; gap: 8px; flex: none; }
+  .seg {
+    display: inline-flex;
+    padding: 2px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-surface);
+  }
+  .seg-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ws-text-muted);
+    font: inherit;
+    font-size: var(--ws-fs-help);
+  }
+  .seg-btn--active {
+    background: var(--ws-accent);
+    color: var(--ws-on-accent);
+    font-weight: var(--ws-fw-strong);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-surface);
+    color: var(--ws-text);
+    font: inherit;
+    font-size: var(--ws-fs-help);
+  }
+  .body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 316px;
+  }
+  .stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: 28px 32px 0;
+    background: var(--ws-surface);
+    overflow: hidden;
+  }
+  .sheet-col {
+    width: 660px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: var(--ws-border) solid var(--ws-line);
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+    background: var(--ws-surface);
+    box-shadow: 0 8px 28px rgba(27, 27, 26, 0.06);
+  }
+  .slice {
+    position: relative;
+    padding: 28px 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .slice + .slice {
+    border-top: 1px dashed var(--ws-line-input);
+  }
+  .slice-tag {
+    position: absolute;
+    right: -68px;
+    top: 10px;
+    padding: 2px 8px;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: 999px;
+    background: var(--ws-bg);
+    color: var(--ws-text-muted);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .doc-kicker { font-size: 12px; font-weight: var(--ws-fw-strong); color: var(--ws-text-muted); letter-spacing: 0.02em; }
+  .doc-h1 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.3; color: var(--ws-text); }
+  .doc-h2 { margin: 0; font-size: 17px; font-weight: var(--ws-fw-strong); line-height: 1.4; color: var(--ws-text); }
+  .doc-p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--ws-text-muted); }
+  .doc-diagram {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding: 16px;
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-bg);
+    border: var(--ws-border) solid var(--ws-line);
+  }
+  .pipe-step {
+    padding: 10px 12px;
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-surface);
+    border: var(--ws-border) solid var(--ws-line);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .pipe-step--hl { background: var(--ws-mark-bg); border-color: var(--ws-line-input); }
+  .pipe-step strong { font-size: 13px; color: var(--ws-text); }
+  .pipe-step span { font-size: 11.5px; color: var(--ws-text-muted); }
+  .doc-table {
+    display: flex;
+    flex-direction: column;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: var(--ws-radius-sm);
+    overflow: hidden;
+    font-size: 13px;
+  }
+  .doc-tr {
+    display: grid;
+    grid-template-columns: 150px 1fr 110px;
+    padding: 9px 14px;
+    border-bottom: var(--ws-border) solid var(--ws-line);
+  }
+  .doc-tr:last-child { border-bottom: 0; }
+  .doc-tr--head { background: var(--ws-bg); font-weight: var(--ws-fw-strong); color: var(--ws-text); }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+    background: var(--ws-bg);
+    border-left: var(--ws-border) solid var(--ws-line);
+  }
+  .side-sec { display: flex; flex-direction: column; gap: 8px; }
+  .side-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    font-size: var(--ws-fs-aux);
+    font-weight: var(--ws-fw-strong);
+    color: var(--ws-text-muted);
+  }
+  .page-list { display: flex; flex-direction: column; gap: 6px; }
+  .page-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-surface);
+  }
+  .page-item--active {
+    border-color: var(--ws-accent);
+    box-shadow: inset 0 0 0 0.5px var(--ws-accent);
+  }
+  .mini-sheet {
+    width: 28px;
+    height: 38px;
+    border-radius: 4px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    background: var(--ws-bg);
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: none;
+  }
+  .mini-sheet span { display: block; height: 3px; border-radius: 2px; background: var(--ws-line-input); }
+  .page-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .page-meta strong { font-size: 13px; font-weight: var(--ws-fw-strong); line-height: 1.35; }
+  .page-meta span { font-size: 11.5px; color: var(--ws-text-muted); font-variant-numeric: tabular-nums; }
+  .mini-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 8px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: 6px;
+    background: var(--ws-surface);
+    color: var(--ws-text);
+    font: inherit;
+    font-size: 12px;
+  }
+  .spec-box {
+    padding: 10px 12px;
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-surface);
+    border: var(--ws-border) solid var(--ws-line);
+    font-size: var(--ws-fs-aux);
+    line-height: 1.6;
+    color: var(--ws-text-muted);
+  }
+  .memo-box {
+    margin: 0;
+    font-size: var(--ws-fs-ui);
+    line-height: 1.65;
+    color: var(--ws-text);
+  }
+  .ai-tip {
+    padding: 10px 12px;
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-mark-bg);
+    color: var(--ws-on-mark);
+    font-size: var(--ws-fs-aux);
+    line-height: 1.55;
+  }
+</style>
+</head>
+<body>
+<div class="viewer ws-light">
+  <header class="head">
+    <div class="heading">
+      <p class="kicker">2026. 12. 15. 오후 8:42에 남김 · 전체 페이지 (A4 4장)</p>
+      <h1 class="title">브라우저 렌더링 파이프라인 가이드</h1>
+      <a class="page-link" href="#">
+        docs.example.com/rendering-pipeline
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+      </a>
+    </div>
+
+    <div class="actions">
+      <div class="seg" role="tablist" aria-label="보기 방식">
+        <button type="button" class="seg-btn seg-btn--active">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"></rect><line x1="9" x2="15" y1="8" y2="8"></line><line x1="9" x2="15" y1="12" y2="12"></line></svg>
+          세로 연속
+        </button>
+        <button type="button" class="seg-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="14" height="9" x="5" y="2" rx="2"></rect><rect width="14" height="9" x="5" y="13" rx="2"></rect></svg>
+          페이지별
+        </button>
+      </div>
+      <button type="button" class="btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" x2="14" y1="3" y2="10"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg>
+        원래 크기로
+      </button>
+      <button type="button" class="btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+        전체 저장 (ZIP)
+      </button>
+    </div>
+  </header>
+
+  <div class="body">
+    <div class="stage">
+      <div class="sheet-col">
+        <div class="slice">
+          <span class="slice-tag">1 / 4</span>
+          <span class="doc-kicker">WEB PERFORMANCE · ARCHITECTURE</span>
+          <h2 class="doc-h1">브라우저 렌더링 파이프라인 이해하기</h2>
+          <p class="doc-p">브라우저가 HTML, CSS, JavaScript를 화면의 픽셀로 바꾸는 과정은 다섯 단계로 이어집니다. 스타일 계산 이후 레이아웃이 다시 일어나면 페이지 전체가 흔들리면서 프레임 드롭이 발생합니다.</p>
+          <div class="doc-diagram">
+            <div class="pipe-step"><strong>1. Style</strong><span>CSS 규칙 매칭</span></div>
+            <div class="pipe-step pipe-step--hl"><strong>2. Layout</strong><span>크기와 위치 계산</span></div>
+            <div class="pipe-step"><strong>3. Paint</strong><span>픽셀 채우기</span></div>
+            <div class="pipe-step"><strong>4. Composite</strong><span>레이어 합성</span></div>
+          </div>
+          <p class="doc-p">스크롤이나 애니메이션 도중 width, top 같은 기하 속성을 바꾸면 2단계부터 다시 계산됩니다. 반면 transform과 opacity는 합성 단계만 거쳐 부드럽게 유지됩니다.</p>
+        </div>
+
+        <div class="slice">
+          <span class="slice-tag">2 / 4</span>
+          <h3 class="doc-h2">속성별 렌더링 비용 비교</h3>
+          <p class="doc-p">자주 쓰이는 CSS 속성이 어느 단계를 다시 실행하는지 정리했습니다. 여백 기준으로 분할되어 표와 문장이 잘리지 않고 이어집니다.</p>
+          <div class="doc-table">
+            <div class="doc-tr doc-tr--head"><span>CSS 속성</span><span>다시 실행되는 단계</span><span>비용</span></div>
+            <div class="doc-tr"><span>width / height</span><span>Layout → Paint → Composite</span><span>높음</span></div>
+            <div class="doc-tr"><span>background-color</span><span>Paint → Composite</span><span>보통</span></div>
+            <div class="doc-tr"><span>transform / opacity</span><span>Composite만 실행</span><span>낮음</span></div>
+          </div>
+          <p class="doc-p">강제 동기 레이아웃(Layout Thrashing)을 피하려면 DOM 읽기(offsetHeight)와 쓰기(style.height)를 같은 루프 안에 섞지 않아야 합니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <section class="side-sec">
+        <h2 class="side-label"><span>페이지 (4장)</span><span>클릭해 이동</span></h2>
+        <div class="page-list">
+          <div class="page-item page-item--active">
+            <span class="mini-sheet"><span style="width: 85%"></span><span style="width: 60%"></span><span style="width: 90%"></span></span>
+            <div class="page-meta"><strong>1페이지</strong><span>1,600×2,260 · 310 KB</span></div>
+            <button type="button" class="mini-copy">복사</button>
+          </div>
+          <div class="page-item">
+            <span class="mini-sheet"><span style="width: 70%"></span><span style="width: 90%"></span><span style="width: 75%"></span></span>
+            <div class="page-meta"><strong>2페이지</strong><span>1,600×2,240 · 285 KB</span></div>
+            <button type="button" class="mini-copy">복사</button>
+          </div>
+          <div class="page-item">
+            <span class="mini-sheet"><span style="width: 90%"></span><span style="width: 80%"></span><span style="width: 55%"></span></span>
+            <div class="page-meta"><strong>3페이지</strong><span>1,600×2,272 · 340 KB</span></div>
+            <button type="button" class="mini-copy">복사</button>
+          </div>
+          <div class="page-item">
+            <span class="mini-sheet"><span style="width: 65%"></span><span style="width: 50%"></span></span>
+            <div class="page-meta"><strong>4페이지</strong><span>1,600×1,410 · 195 KB</span></div>
+            <button type="button" class="mini-copy">복사</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="ai-tip">
+        A4 비율로 나누어 두어 AI에 페이지별로 붙여넣어도 글자가 선명하게 읽혀요.
+      </div>
+
+      <section class="side-sec">
+        <h2 class="side-label"><span>메모</span></h2>
+        <p class="memo-box">레이아웃 스래싱 예시까지 한 번에 정리돼 있음. AI에 페이지별로 넣어서 요약 비교해 보기.</p>
+      </section>
+
+      <section class="side-sec">
+        <h2 class="side-label"><span>파일 정보</span></h2>
+        <div class="spec-box">
+          WebP · 총 4장 · 1.13 MB<br>
+          가로 1,600px 고정 (여백 기준 분할)
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

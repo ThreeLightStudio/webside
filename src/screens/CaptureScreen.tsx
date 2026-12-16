@@ -1,17 +1,28 @@
-import { Check, ChevronDown, Copy, Crosshair, Lock, RotateCcw, Search, Settings, Undo2 } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, Copy, Crosshair, ExternalLink, FileDown, Lock, RotateCcw, Search, Settings, Sparkles, Undo2, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ClipboardEvent } from 'react'
-import { jumpToSpot, openPage, requestSiteAccess } from '../chromeApi'
+import { jumpToSpot, openChromeShortcutsPage, openGuidePage, openPage, requestSiteAccess } from '../chromeApi'
 import { jumpNotice, spotOf } from '../memoSpot'
 import { normalizeUrl } from '../normalizeUrl'
+import {
+  dismissGuideBanner,
+  GUIDE_NOTICE_KEY,
+  markGuideRead,
+  shouldShowGuideBanner
+} from '../onboardingModel'
+import type { GuideNoticeState } from '../onboardingModel'
 import { daysBefore, groupMemosByDay } from '../pageNotes'
-import { canCaptureOnUrl, pageHostLabel } from '../pageRules'
+import { canCaptureOnUrl, isGuideUrl, pageHostLabel } from '../pageRules'
 import { CaptureQuote } from '../picker/CaptureImage'
 import { PickPreview } from '../picker/PickPreview'
 import { openViewer, pastedImageFromClipboard } from '../picker/picker'
+import { captureImageEntries } from '../picker/types'
 import { usePicker } from '../picker/usePicker'
+import { currentPlatform, shortcutLabels } from '../settingsModel'
+import { formatKeysText } from '../shortcutsModel'
 import { currentSaveShortcutLabel } from '../shortcut'
 import { hasQuote, memosForUrl, putMemo, removeMemo, updateMemoNote } from '../store/memoStore'
+import { loadGuideNotice, saveGuideNotice } from '../store/settingsStore'
 import { urlAtQuote } from '../textFragment'
 import { copyTextToClipboard, formatPageNotesForClipboard } from '../thoughtExport'
 import type { PageMemo } from '../types'
@@ -69,6 +80,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   const timelineRef = useRef<HTMLDivElement>(null)
 
   const pageUrl = activeTab?.url
+  const onGuidePage = isGuideUrl(pageUrl)
   const canWrite = canCaptureOnUrl(pageUrl)
   const pageKey = pageUrl ? normalizeUrl(pageUrl) : undefined
   const pageMemos = useMemo(() => (pageUrl ? memosForUrl(memos, pageUrl) : []), [memos, pageUrl])
@@ -76,6 +88,35 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
   const { note, changeNote, clearNote } = useNoteDraft(kv, canWrite ? pageUrl : undefined)
   const preview = usePagePreview(activeTab, canWrite)
   const picker = usePicker(activeTab, canWrite, canWrite && !preview.quoteUnavailable, t)
+  const [guideNotice, setGuideNotice] = useState<GuideNoticeState | undefined>(undefined)
+
+  useEffect(() => {
+    let alive = true
+    const loadNotice = () => {
+      void loadGuideNotice(kv).then((next) => { if (alive) setGuideNotice(next) }).catch(() => {})
+    }
+    loadNotice()
+    const stop = kv.subscribe((changes) => {
+      if (GUIDE_NOTICE_KEY in changes) loadNotice()
+    })
+    return () => {
+      alive = false
+      stop()
+    }
+  }, [kv])
+
+  const bannerKind = !onGuidePage && guideNotice ? shouldShowGuideBanner(guideNotice, Date.now()) : undefined
+  const openBannerGuide = () => {
+    const next = markGuideRead(guideNotice)
+    setGuideNotice(next)
+    void saveGuideNotice(kv, next).catch(() => {})
+    void openGuidePage(bannerKind === 'update' ? 'whats-new' : 'start')
+  }
+  const dismissBanner = () => {
+    const next = dismissGuideBanner(guideNotice, new Date())
+    setGuideNotice(next)
+    void saveGuideNotice(kv, next).catch(() => {})
+  }
   /** The site whose "press Allow to quote" bubble is open, and the sites that have had it. */
   const [quoteTipHost, setQuoteTipHost] = useState<string | undefined>(undefined)
   const quoteTipShown = useRef(new Set<string>())
@@ -165,7 +206,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
     savingRef.current = true
     setSaving(true)
     try {
-      // Pages that cannot be read give no quote; the memo is saved all the same.
+      // Pages that cannot be read simply give no quote: writing does not depend on them.
       const attached = await preview.forSave()
       let capture
       try {
@@ -325,13 +366,32 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
       {quoteTipOpen ? <HintTip {...allSitesHelp} onDismiss={() => { quoteTipShown.current.add(host); setQuoteTipHost(undefined) }}>{t('capture.quoteTip')}</HintTip> : null}
     </>
   )
-  // The ⌖ button was pressed on a tab Webside may not capture: the way in is all-sites access.
+  // The ⌖ or full-page button was pressed on a tab Webside may not capture: the way in is all-sites access.
   const pickBlocked = canWrite && !isEditing && !quoteUnavailable && (picker.state.status === 'blocked' || picker.state.status === 'needsCapture')
+  const blockedSource = (picker.state.status === 'blocked' || picker.state.status === 'needsCapture') ? picker.state.source : 'pick'
+  const blockedShortcut = blockedSource === 'fullpage' ? picker.fullPageShortcut : picker.shortcut
+  const platformShortcuts = shortcutLabels(currentPlatform())
+  const blockedDefaultKeys = formatKeysText(blockedSource === 'fullpage' ? platformShortcuts.fullPage : platformShortcuts.pick, platformShortcuts.apple)
   const pickBlockedHint = (
     <>
       <span className="ws-composer__hint-text">{t('capture.hintPickBlocked', { shortcut })}</span>
       <button type="button" className="ws-composer__hint-action ws-composer__hint-action--ring" aria-label={t('picker.allowAllSitesLabel')} onClick={picker.allowAllSitesAndStart}>{t('picker.allowAllSites')}</button>
-      <HintTip more={picker.shortcut ? t('picker.allowTipShortcut', { shortcut: picker.shortcut }) : undefined} onDismiss={picker.clear}>{t('picker.allowTip')}</HintTip>
+      <HintTip
+        more={blockedShortcut
+          ? t('picker.allowTipShortcut', { shortcut: blockedShortcut })
+          : t('picker.allowTipUnset', { keys: blockedDefaultKeys })}
+        action={!blockedShortcut ? {
+          label: t('picker.allowTipSetShortcut'),
+          onSelect: () => {
+            picker.clear()
+            void openChromeShortcutsPage()
+            navigate('shortcutsGuide')
+          }
+        } : undefined}
+        onDismiss={picker.clear}
+      >
+        {t(blockedSource === 'fullpage' ? 'picker.fullPageAllowTip' : 'picker.allowTip')}
+      </HintTip>
     </>
   )
   const hint = !canWrite
@@ -358,6 +418,10 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
     <Button variant="text" icon={<Copy size={13} aria-hidden="true" />} onClick={() => { void copyMemos(pageMemos) }}>{t('capture.copyAll')}</Button>
   )
 
+  const activeQuoteText = preview.quoteText
+  const clearActiveQuote = () => {
+    if (preview.quoteText) preview.dismissQuote()
+  }
   const failure = saveFailed === 'edit' ? t('capture.editError') : saveFailed === 'save' ? t('capture.saveError') : transientError
   const top = (
     <>
@@ -381,9 +445,12 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
             locale={locale}
             onCancel={picker.cancel}
             onClear={picker.clear}
-            onOpenLarge={() => { void picker.openPreview() }}
+            onRemoveImage={picker.removeImageAt}
+            onUndoRemoveImage={picker.undoRemoveImage}
+            onDownloadAll={() => { void picker.downloadAll() }}
+            onOpenLarge={(pageNumber) => { void picker.openPreview(pageNumber) }}
           />
-          {preview.quoteText ? <QuoteAttachment text={preview.quoteText} removeLabel={t('capture.quoteRemove')} onRemove={preview.dismissQuote} /> : null}
+          {activeQuoteText ? <QuoteAttachment text={activeQuoteText} removeLabel={t('capture.quoteRemove')} onRemove={clearActiveQuote} /> : null}
         </>
       )}
     </>
@@ -401,10 +468,17 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
           <>
             <IconButton
               label={preview.quoteUnavailable ? t('picker.unavailable') : t('picker.start')}
-              title={preview.quoteUnavailable ? t('picker.unavailable') : t('picker.start')}
+              title={preview.quoteUnavailable ? t('picker.unavailable') : (picker.shortcut ? `${t('picker.start')} (${picker.shortcut})` : t('picker.start'))}
               icon={<Crosshair size={18} aria-hidden="true" />}
-              disabled={!canWrite || preview.quoteUnavailable || picker.state.status === 'picking'}
+              disabled={!canWrite || preview.quoteUnavailable || picker.state.status === 'picking' || picker.state.status === 'capturingFullPage'}
               onClick={() => { void picker.start() }}
+            />
+            <IconButton
+              label={preview.quoteUnavailable ? t('picker.fullPageUnavailable') : t('picker.fullPageStart')}
+              title={preview.quoteUnavailable ? t('picker.fullPageUnavailable') : (picker.fullPageShortcut ? `${t('picker.fullPageStart')} (${picker.fullPageShortcut})` : t('picker.fullPageStart'))}
+              icon={<FileDown size={18} aria-hidden="true" />}
+              disabled={!canWrite || preview.quoteUnavailable || picker.state.status === 'picking' || picker.state.status === 'capturingFullPage'}
+              onClick={() => { void picker.startFullPage() }}
             />
             <IconButton label={t('nav.allNotes')} icon={<Search size={18} aria-hidden="true" />} onClick={() => navigate('allNotes')} />
             <IconButton label={t('nav.settings')} icon={<Settings size={18} aria-hidden="true" />} onClick={() => navigate('settings')} />
@@ -412,6 +486,22 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
         }
         trailing={copyControl}
       />
+      {bannerKind ? (
+        <div className="ws-guide-banner" role="region" aria-label={t(bannerKind === 'install' ? 'guide.bannerInstallLead' : 'guide.bannerUpdateLead')}>
+          <button type="button" className="ws-guide-banner__open" onClick={openBannerGuide}>
+            <Sparkles size={14} aria-hidden="true" />
+            <span className="ws-guide-banner__text">
+              <strong>{t(bannerKind === 'install' ? 'guide.bannerInstallLead' : 'guide.bannerUpdateLead')}</strong>
+              {' · '}
+              {t(bannerKind === 'install' ? 'guide.bannerInstallText' : 'guide.bannerUpdateText')}
+            </span>
+            <ArrowRight size={14} aria-hidden="true" />
+          </button>
+          <button type="button" className="ws-guide-banner__close" aria-label={t('guide.bannerDismiss')} onClick={dismissBanner}>
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
       {expanded && canWrite ? (
         count > 0 && newest ? (
           <button type="button" className="ws-bar" aria-expanded="false" onClick={() => setExpanded(false)}>
@@ -434,7 +524,16 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
                     note={memo.note}
                     {...(memo.selectedText ? { quote: memo.selectedText } : {})}
                     {...(memo.capture ? {
-                      media: <CaptureQuote capture={memo.capture} openLabel={t('picker.openLarge')} missingLabel={t('picker.imageMissing')} onOpen={() => { void openViewer({ memo: memo.id }) }} />
+                      media: (
+                        <CaptureQuote
+                          capture={memo.capture}
+                          openLabel={t('picker.openLarge')}
+                          missingLabel={t('picker.imageMissing')}
+                          pagesLabel={t('picker.fullPagePages', { count: captureImageEntries(memo.capture).length })}
+                          stripHint={t('picker.fullPageStripHint')}
+                          onOpen={(pageNumber) => { void openViewer({ memo: memo.id, ...(pageNumber && pageNumber > 1 ? { page: pageNumber } : {}) }) }}
+                        />
+                      )
                     } : {})}
                     fresh={fresh}
                     current={editing?.id === memo.id}
@@ -466,7 +565,16 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
           </ol>
         </div>
       ) : canWrite ? (
-        <EmptyState title={t('capture.emptyTitle')}>{t('capture.emptyBody')}</EmptyState>
+        <EmptyState
+          title={t('capture.emptyTitle')}
+          action={!onGuidePage ? (
+            <Button variant="secondary" size="sm" icon={<ExternalLink size={13} aria-hidden="true" />} onClick={() => { void openGuidePage('start') }}>
+              {t('guide.openButton')}
+            </Button>
+          ) : undefined}
+        >
+          {t('capture.emptyBody')}
+        </EmptyState>
       ) : (
         <EmptyState icon={<Lock size={22} strokeWidth={2} />} title={t('capture.unsupportedTitle')}>{t('capture.unsupportedBody')}</EmptyState>
       )}
@@ -481,7 +589,7 @@ export function CaptureScreen({ kv, memos, refreshMemos, activeTab, i18n, naviga
         disabled={!canWrite}
         canSubmit={!saving && (isEditing
           ? editText.trim() !== '' || editingQuoted
-          : note.trim() !== '' || Boolean(preview.quoteText) || pickReady)}
+          : note.trim() !== '' || Boolean(activeQuoteText) || pickReady)}
         expanded={expanded && canWrite}
         onExpandedChange={setExpanded}
         submitIcon={!canWrite ? 'lock' : isEditing ? 'check' : 'send'}

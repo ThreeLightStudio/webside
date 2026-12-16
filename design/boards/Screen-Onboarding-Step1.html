@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>온보딩 1단계 · 사이드바에서 Webside 열기</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .ws-dark {
+    --ws-bg: #1A1A19;
+    --ws-surface: #232322;
+    --ws-text: #ECEBE7;
+    --ws-text-muted: #A6A5A0;
+    --ws-line: #323230;
+    --ws-line-input: #4A4A47;
+    --ws-accent: #F2D55C;
+    --ws-on-accent: #2A2200;
+    --ws-mark-bg: #3A3212;
+    --ws-on-mark: #F3E6A8;
+    --ws-row-active: #2C2C2A;
+  }
+  .frame {
+    width: 1200px;
+    height: 780px;
+    display: flex;
+    flex-direction: column;
+    background: var(--ws-bg);
+    color: var(--ws-text);
+    font-family: var(--ws-font);
+    font-size: var(--ws-fs-body);
+    line-height: var(--ws-lh-body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .canvas {
+    flex: 1;
+    width: 960px;
+    margin: 0 auto;
+    padding: 46px 0 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .hero-title {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+  .hero-mark {
+    background: linear-gradient(180deg, transparent 62%, var(--ws-mark-bg) 62%);
+    padding: 0 3px;
+  }
+  .layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  /* Left checklist card */
+  .check-card {
+    padding: 20px;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: 16px;
+    background: var(--ws-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .check-head { display: flex; flex-direction: column; gap: 3px; }
+  .check-head strong { font-size: 14px; font-weight: var(--ws-fw-strong); }
+  .check-head span { font-size: 12.5px; color: var(--ws-text-muted); }
+  .prog-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--ws-line);
+    overflow: hidden;
+  }
+  .prog-fill {
+    width: 14%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--ws-accent);
+  }
+  .check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--ws-text-muted);
+  }
+  .check-item--active { color: var(--ws-text); font-weight: var(--ws-fw-strong); }
+  .dot {
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ws-line-input);
+    flex: none;
+    display: grid;
+    place-items: center;
+  }
+  .dot--active { border-color: var(--ws-accent); }
+
+  /* Right focused stage card */
+  .stage-card {
+    padding: 28px 32px 36px;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: 18px;
+    background: var(--ws-surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  /* Chrome toolbar mockup */
+  .chrome-vis {
+    position: relative;
+    width: 100%;
+    height: 310px;
+    border-radius: 14px;
+    background: var(--ws-bg);
+    border: var(--ws-border) solid var(--ws-line);
+    overflow: hidden;
+    padding: 24px 0 0 24px;
+  }
+  .c-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 52px;
+    padding: 0 22px 0 0;
+    background: var(--ws-row-active);
+    border-bottom: var(--ws-border) solid var(--ws-line);
+    border-top-left-radius: 10px;
+  }
+  .c-url {
+    flex: 1;
+    height: 34px;
+    margin-left: -12px;
+    padding: 0 14px;
+    border-radius: 0 999px 999px 0;
+    background: var(--ws-bg);
+    border: var(--ws-border) solid var(--ws-line);
+    border-left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    color: var(--ws-text-muted);
+  }
+  .c-tool-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    color: var(--ws-text-muted);
+  }
+  .c-tool-icon--spot {
+    background: var(--ws-accent);
+    color: var(--ws-on-accent);
+    box-shadow: 0 0 0 6px var(--ws-mark-bg);
+  }
+  .c-dropdown {
+    position: absolute;
+    top: 86px;
+    right: 68px;
+    width: 240px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--ws-surface);
+    border: var(--ws-border) solid var(--ws-line-input);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .c-drop-label { font-size: 11.5px; color: var(--ws-text-muted); }
+  .c-drop-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    background: var(--ws-row-active);
+    font-size: 13px;
+    font-weight: var(--ws-fw-strong);
+  }
+  .c-logo {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: var(--ws-accent);
+    color: var(--ws-on-accent);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .c-ghost { height: 10px; border-radius: 5px; background: var(--ws-row-active); opacity: 0.7; }
+  .stage-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    max-width: 440px;
+  }
+  .stage-copy h2 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.35; }
+  .stage-copy p { margin: 0; font-size: 14px; color: var(--ws-text-muted); line-height: 1.6; }
+  .cta-btn {
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ws-accent);
+    color: var(--ws-on-accent);
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+  .shortcut-sub { font-size: 12.5px; color: var(--ws-text-muted); }
+  kbd {
+    padding: 1px 6px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: 5px;
+    background: var(--ws-bg);
+    color: var(--ws-text);
+    font: inherit;
+    font-size: 11.5px;
+  }
+</style>
+</head>
+<body>
+<div class="frame ws-dark">
+  <div class="canvas">
+    <h1 class="hero-title">Webside에 오신 것을 <span class="hero-mark">환영합니다</span></h1>
+
+    <div class="layout">
+      <aside class="check-card">
+        <div class="check-head">
+          <strong>Webside 시작 설정</strong>
+          <span>3단계 중 1단계</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill"></div></div>
+        <ol class="check-list">
+          <li class="check-item check-item--active">
+            <span class="dot dot--active"></span>
+            <span>사이드바에서 Webside 열기</span>
+          </li>
+          <li class="check-item">
+            <span class="dot"></span>
+            <span>도구 모음에 고정하기</span>
+          </li>
+          <li class="check-item">
+            <span class="dot"></span>
+            <span>핵심 기능 미리 보기</span>
+          </li>
+        </ol>
+      </aside>
+
+      <section class="stage-card">
+        <div class="chrome-vis">
+          <div class="c-toolbar">
+            <div class="c-url">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            </div>
+            <span class="c-tool-icon c-tool-icon--spot" title="확장 프로그램">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"></path></svg>
+            </span>
+            <span class="c-tool-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M15 3v18"></path></svg></span>
+            <span class="c-tool-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></span>
+          </div>
+
+          <div class="c-dropdown">
+            <span class="c-drop-label">확장 프로그램</span>
+            <div class="c-drop-row">
+              <span class="c-logo">W</span>
+              <span style="flex: 1">Webside</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
+            </div>
+            <span class="c-ghost" style="width: 82%"></span>
+            <span class="c-ghost" style="width: 68%"></span>
+            <span class="c-ghost" style="width: 74%"></span>
+          </div>
+        </div>
+
+        <div class="stage-copy">
+          <h2>Webside 사이드바 열기</h2>
+          <p>Chrome 도구 모음의 확장 프로그램 아이콘에서 Webside를 누르거나, 아래 버튼을 눌러 바로 열어 보세요.</p>
+          <button type="button" class="cta-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M15 3v18"></path></svg>
+            사이드바 열기
+          </button>
+          <span class="shortcut-sub">또는 단축키 <kbd>⌥</kbd> <kbd>L</kbd> 로 언제든 여닫을 수 있어요</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+</body>
+</html>

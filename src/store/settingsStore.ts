@@ -2,6 +2,8 @@ import { normalizeDrafts } from '../drafts'
 import type { DraftMap } from '../drafts'
 import { normalizeLocalePreference } from '../i18n'
 import type { LocalePreference } from '../i18n'
+import { GUIDE_NOTICE_KEY, normalizeGuideNotice } from '../onboardingModel'
+import type { GuideNoticeState } from '../onboardingModel'
 import { withLock } from './kv'
 import type { Kv } from './kv'
 
@@ -45,4 +47,12 @@ export async function loadLastExport(kv: Kv): Promise<LastExport | undefined> {
 
 export async function saveLastExport(kv: Kv, lastExport: LastExport): Promise<void> {
   await kv.set({ [LAST_EXPORT_KEY]: lastExport })
+}
+
+export async function loadGuideNotice(kv: Kv): Promise<GuideNoticeState> {
+  return normalizeGuideNotice((await kv.get([GUIDE_NOTICE_KEY]))[GUIDE_NOTICE_KEY])
+}
+
+export async function saveGuideNotice(kv: Kv, notice: GuideNoticeState): Promise<void> {
+  await kv.set({ [GUIDE_NOTICE_KEY]: normalizeGuideNotice(notice) })
 }

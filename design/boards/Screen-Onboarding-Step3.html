@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>온보딩 3단계 · 핵심 기능 체험 (영역 고르기 · 전체 페이지 독립 블록)</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .ws-dark {
+    --ws-bg: #1A1A19;
+    --ws-surface: #232322;
+    --ws-text: #ECEBE7;
+    --ws-text-muted: #A6A5A0;
+    --ws-line: #323230;
+    --ws-line-input: #4A4A47;
+    --ws-accent: #F2D55C;
+    --ws-on-accent: #2A2200;
+    --ws-mark-bg: #3A3212;
+    --ws-on-mark: #F3E6A8;
+    --ws-row-active: #2C2C2A;
+  }
+  .browser {
+    width: 1200px;
+    height: 780px;
+    display: grid;
+    grid-template-columns: 820px 380px;
+    background: var(--ws-bg);
+    color: var(--ws-text);
+    font-family: var(--ws-font);
+    font-size: var(--ws-fs-body);
+    line-height: var(--ws-lh-body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .left {
+    padding: 36px 32px;
+    border-right: var(--ws-border) solid var(--ws-line);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .hero-title { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; }
+  .hero-mark { background: linear-gradient(180deg, transparent 62%, var(--ws-mark-bg) 62%); padding: 0 3px; }
+  .layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .check-card {
+    padding: 18px;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: 16px;
+    background: var(--ws-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .check-head strong { font-size: 13.5px; display: block; }
+  .check-head span { font-size: 12px; color: var(--ws-text-muted); }
+  .prog-track { height: 4px; border-radius: 999px; background: var(--ws-line); overflow: hidden; }
+  .prog-fill { width: 72%; height: 100%; border-radius: 999px; background: var(--ws-accent); }
+  .check-list { display: flex; flex-direction: column; gap: 13px; margin: 0; padding: 0; list-style: none; }
+  .check-item { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; line-height: 1.45; color: var(--ws-text-muted); }
+  .check-item--active { color: var(--ws-text); font-weight: var(--ws-fw-strong); }
+  .check-sub { margin: 4px 0 0; font-size: 12px; font-weight: 400; color: var(--ws-text-muted); line-height: 1.5; }
+  .dot {
+    width: 18px; height: 18px; margin-top: 1px; border-radius: 999px;
+    border: 1.5px solid var(--ws-line-input); flex: none; display: grid; place-items: center;
+  }
+  .dot--done { border-color: var(--ws-accent); background: var(--ws-accent); color: var(--ws-on-accent); }
+  .dot--active { border-color: var(--ws-accent); }
+
+  /* 3 separate horizontal demo cards */
+  .demo-stack { display: flex; flex-direction: column; gap: 14px; }
+  .demo-card {
+    display: grid;
+    grid-template-columns: 126px minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+    padding: 18px;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: 16px;
+    background: var(--ws-surface);
+  }
+  .thumb {
+    height: 96px;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--ws-bg);
+    border: var(--ws-border) solid var(--ws-line-input);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    overflow: hidden;
+  }
+  .thumb--quote { box-shadow: inset 0 0 0 1.5px var(--ws-mark-bg); }
+  .thumb--pick { box-shadow: inset 0 0 0 1.5px rgba(59, 130, 246, 0.55); }
+  .thumb--full { box-shadow: inset 0 0 0 1.5px var(--ws-accent); }
+  .t-line { height: 5px; border-radius: 3px; background: var(--ws-line-input); }
+  .t-hl { height: 14px; border-radius: 4px; background: var(--ws-mark-bg); border: 1px solid var(--ws-accent); }
+  .t-pick { height: 42px; border-radius: 5px; border: 1.5px solid #3B82F6; background: var(--ws-surface); padding: 5px; display: flex; align-items: flex-end; gap: 4px; }
+  .t-pick span { flex: 1; background: var(--ws-line-input); border-radius: 2px; }
+  .t-strip { display: flex; gap: 5px; height: 64px; }
+  .t-sheet {
+    flex: 1; border-radius: 4px; border: 1px solid var(--ws-line-input); background: var(--ws-surface);
+    padding: 5px 4px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .t-sheet span { height: 3px; border-radius: 2px; background: var(--ws-line-input); }
+
+  .demo-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .demo-top { display: flex; align-items: center; gap: 8px; }
+  .demo-top strong { font-size: 15.5px; font-weight: 700; }
+  .new-pill {
+    padding: 1px 7px; border-radius: 999px;
+    background: var(--ws-mark-bg); color: var(--ws-on-mark);
+    font-size: 11px; font-weight: 700;
+  }
+  kbd {
+    margin-left: auto;
+    padding: 1px 6px; border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: 5px; background: var(--ws-bg); color: var(--ws-text);
+    font: inherit; font-size: 11.5px;
+  }
+  .demo-desc { margin: 0; font-size: 13px; color: var(--ws-text-muted); line-height: 1.5; }
+  .demo-btn {
+    margin-top: 2px;
+    width: 100%;
+    height: 36px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ws-text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: var(--ws-fw-strong);
+  }
+  .shortcut-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--ws-surface);
+    border: var(--ws-border) solid var(--ws-line);
+    font-size: 12.5px;
+    color: var(--ws-text-muted);
+  }
+  .shortcut-foot strong { color: var(--ws-text); }
+
+  /* Right Side Panel */
+  .side { display: flex; flex-direction: column; background: var(--ws-bg); }
+  .sp-chrome {
+    display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+    background: var(--ws-surface); border-bottom: var(--ws-border) solid var(--ws-line);
+    font-size: 13px; font-weight: var(--ws-fw-strong);
+  }
+  .c-logo {
+    width: 20px; height: 20px; border-radius: 5px;
+    background: var(--ws-accent); color: var(--ws-on-accent);
+    display: grid; place-items: center; font-size: 11px; font-weight: 800;
+  }
+  .sp-head {
+    display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 14px;
+    background: var(--ws-surface); border-bottom: var(--ws-border) solid var(--ws-line);
+  }
+  .sp-head strong { flex: 1; font-size: 13.5px; }
+  .sp-empty {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; padding: 24px; text-align: center;
+  }
+  .sp-composer { padding: 12px; background: var(--ws-surface); border-top: var(--ws-border) solid var(--ws-line); }
+  .sp-box { height: 62px; padding: 10px 12px; border-radius: 10px; border: var(--ws-border) solid var(--ws-line-input); font-size: 14px; color: var(--ws-text-muted); }
+</style>
+</head>
+<body>
+<div class="browser ws-dark">
+  <div class="left">
+    <h1 class="hero-title">Webside에 오신 것을 <span class="hero-mark">환영합니다</span></h1>
+    <div class="layout">
+      <aside class="check-card">
+        <div class="check-head">
+          <strong>Webside 시작 설정</strong>
+          <span>3단계 중 3단계</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill"></div></div>
+        <ol class="check-list">
+          <li class="check-item">
+            <span class="dot dot--done"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <span>사이드바에서 Webside 열기</span>
+          </li>
+          <li class="check-item">
+            <span class="dot dot--done"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <span>도구 모음에 고정하기</span>
+          </li>
+          <li class="check-item check-item--active">
+            <span class="dot dot--active"></span>
+            <div>
+              <span>핵심 기능 미리 보기</span>
+              <p class="check-sub">원하는 데모를 눌러 오른쪽 Webside에 바로 남는 모습을 확인해 보세요.</p>
+            </div>
+          </li>
+        </ol>
+      </aside>
+
+      <div class="demo-stack">
+        <!-- Block 1: Quote & Note -->
+        <article class="demo-card">
+          <div class="thumb thumb--quote">
+            <span class="t-line" style="width: 72%"></span>
+            <span class="t-hl"></span>
+            <span class="t-line" style="width: 88%"></span>
+            <span class="t-line" style="width: 55%"></span>
+          </div>
+          <div class="demo-body">
+            <div class="demo-top">
+              <strong>문장 인용과 메모 남기기</strong>
+              <kbd>⌘↵</kbd>
+            </div>
+            <p class="demo-desc">문장을 선택해 인용으로 붙이고, 나중에 메모를 누르면 적던 자리로 바로 돌아가요.</p>
+            <button type="button" class="demo-btn">데모 체험</button>
+          </div>
+        </article>
+
+        <!-- Block 2: Area Picker (Separate!) -->
+        <article class="demo-card">
+          <div class="thumb thumb--pick">
+            <div class="t-pick">
+              <span style="height: 45%"></span>
+              <span style="height: 75%"></span>
+              <span style="height: 100%; background: var(--ws-accent)"></span>
+            </div>
+          </div>
+          <div class="demo-body">
+            <div class="demo-top">
+              <strong>영역 고르기</strong>
+              <kbd>⌥⇧L</kbd>
+            </div>
+            <p class="demo-desc">차트·카드처럼 페이지의 원하는 부분만 콕 집어 이미지로 남기세요.</p>
+            <button type="button" class="demo-btn">데모 체험</button>
+          </div>
+        </article>
+
+        <!-- Block 3: Full-Page Capture (Separate!) -->
+        <article class="demo-card">
+          <div class="thumb thumb--full">
+            <div class="t-strip">
+              <div class="t-sheet"><span style="width: 80%"></span><span style="width: 60%"></span><span style="width: 90%"></span></div>
+              <div class="t-sheet"><span style="width: 70%"></span><span style="width: 90%"></span><span style="width: 55%"></span></div>
+              <div class="t-sheet"><span style="width: 85%"></span><span style="width: 50%"></span></div>
+            </div>
+          </div>
+          <div class="demo-body">
+            <div class="demo-top">
+              <strong>전체 페이지 캡처</strong>
+              <span class="new-pill">NEW</span>
+              <kbd>⌥⇧P</kbd>
+            </div>
+            <p class="demo-desc">긴 페이지를 A4 비율 WebP 여러 장으로 나눠 저장하고, 불필요한 장은 ×로 빼세요.</p>
+            <button type="button" class="demo-btn">데모 체험</button>
+          </div>
+        </article>
+
+        <div class="shortcut-foot">
+          <span>모든 메모는 <strong>이 브라우저 안에만</strong> 저장돼요 · 단축키가 안 눌리면?</span>
+          <strong style="text-decoration: underline">단축키 설정 ↗</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side Panel -->
+  <aside class="side">
+    <div class="sp-chrome">
+      <span class="c-logo">W</span>
+      <span>Webside</span>
+    </div>
+    <div class="sp-head"><strong>Webside 시작 가이드</strong></div>
+    <div class="sp-empty">
+      <strong style="font-size: 14px">이 페이지에 남긴 메모가 아직 없습니다</strong>
+      <span style="font-size: 13px; color: var(--ws-text-muted)">왼쪽에서 데모를 눌러 바로 시험해 보세요.</span>
+    </div>
+    <div class="sp-composer"><div class="sp-box">보면서 떠오른 것을 적으세요</div></div>
+  </aside>
+</div>
+</body>
+</html>

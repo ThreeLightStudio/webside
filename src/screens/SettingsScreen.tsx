@@ -1,8 +1,12 @@
-import { ArrowLeft } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowLeft, ExternalLink } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { getExtensionCommands, openGuidePage } from '../chromeApi'
 import { normalizeLocalePreference } from '../i18n'
+import { GUIDE_NOTICE_KEY, hasUnreadGuideNotice, markGuideRead } from '../onboardingModel'
+import type { GuideNoticeState } from '../onboardingModel'
 import { currentPlatform } from '../settingsModel'
-import { saveLocale } from '../store/settingsStore'
+import { resolveShortcutStatuses } from '../shortcutsModel'
+import { loadGuideNotice, saveGuideNotice, saveLocale } from '../store/settingsStore'
 import { IconButton, Notice } from '../ui'
 import { BackupCard } from './settings/BackupCard'
 import { QuotesCard } from './settings/QuotesCard'
@@ -12,7 +16,47 @@ import type { ScreenProps } from './types'
 
 export function SettingsScreen({ kv, surface, memos, refreshMemos, localePreference, i18n, navigate, focus }: ScreenProps) {
   const { t } = i18n
+  const platform = currentPlatform()
   const [languageFailed, setLanguageFailed] = useState(false)
+  const [commands, setCommands] = useState<chrome.commands.Command[] | undefined>(undefined)
+  const [guideNotice, setGuideNotice] = useState<GuideNoticeState | undefined>(undefined)
+
+  useEffect(() => {
+    let alive = true
+    const refresh = () => {
+      void getExtensionCommands().then((list) => { if (alive) setCommands(list) })
+    }
+    refresh()
+    window.addEventListener('focus', refresh)
+    return () => {
+      alive = false
+      window.removeEventListener('focus', refresh)
+    }
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    void loadGuideNotice(kv).then((state) => { if (alive) setGuideNotice(state) }).catch(() => {})
+    const stop = kv.subscribe((changes) => {
+      if (GUIDE_NOTICE_KEY in changes) void loadGuideNotice(kv).then((state) => { if (alive) setGuideNotice(state) }).catch(() => {})
+    })
+    return () => {
+      alive = false
+      stop()
+    }
+  }, [kv])
+
+  const shortcutSummary = resolveShortcutStatuses(commands, platform)
+  const promoteShortcuts = shortcutSummary.missingCount > 0
+  const unreadGuide = guideNotice !== undefined && hasUnreadGuideNotice(guideNotice)
+
+  const handleOpenGuide = () => {
+    const tab = unreadGuide && guideNotice?.kind !== 'install' ? 'whats-new' : 'start'
+    const next = markGuideRead(guideNotice)
+    setGuideNotice(next)
+    void saveGuideNotice(kv, next).catch(() => {})
+    void openGuidePage(tab)
+  }
 
   const changeLanguage = async (value: string) => {
     setLanguageFailed(false)
@@ -23,6 +67,16 @@ export function SettingsScreen({ kv, surface, memos, refreshMemos, localePrefere
       setLanguageFailed(true)
     }
   }
+
+  const shortcutsCard = (
+    <ShortcutsCard
+      i18n={i18n}
+      platform={platform}
+      surface={surface}
+      summary={shortcutSummary}
+      onOpenGuide={() => navigate('shortcutsGuide')}
+    />
+  )
 
   return (
     <div className="ws-screen">
@@ -35,6 +89,20 @@ export function SettingsScreen({ kv, surface, memos, refreshMemos, localePrefere
         </div>
       </header>
       <div className="ws-simple ws-settings">
+        <section className="ws-card ws-settings__guide-card" aria-labelledby="ws-settings-guide-title">
+          <div className="ws-settings__guide-copy">
+            <div className="ws-settings__guide-head">
+              <h2 className="ws-card__title" id="ws-settings-guide-title">{t('guide.settingsTitle')}</h2>
+              {unreadGuide ? <span className="ws-settings__guide-badge">{t('guide.settingsNewBadge')}</span> : null}
+            </div>
+            <p className="ws-settings__help">{t('guide.settingsDesc')}</p>
+          </div>
+          <button type="button" className="ws-settings__guide-btn" onClick={handleOpenGuide}>
+            <span>{t('guide.settingsOpen')}</span>
+            <ExternalLink size={13} aria-hidden="true" />
+          </button>
+        </section>
+        {promoteShortcuts ? shortcutsCard : null}
         <BackupCard kv={kv} memos={memos} refreshMemos={refreshMemos} i18n={i18n} />
         <QuotesCard i18n={i18n} reveal={focus === 'quotes'} />
         <section className="ws-card" aria-labelledby="ws-settings-language-title">
@@ -49,7 +117,7 @@ export function SettingsScreen({ kv, surface, memos, refreshMemos, localePrefere
           </label>
           {languageFailed ? <Notice tone="error">{t('settings.languageSaveError')}</Notice> : null}
         </section>
-        <ShortcutsCard i18n={i18n} platform={currentPlatform()} />
+        {!promoteShortcuts ? shortcutsCard : null}
       </div>
     </div>
   )

@@ -36,22 +36,53 @@ export type PickResult =
 
 export type Pick = Exclude<PickResult, { kind: 'cancel' }>
 
+export type CaptureImageMeta = {
+  type: string
+  width: number
+  height: number
+  bytes: number
+}
+
+export type CaptureImageEntry = {
+  imageId: string
+  image: CaptureImageMeta
+}
+
 /**
- * A picked element/region or pasted image kept with a memo. The image itself
- * lives in the image store under `imageId`; everything here is what was true
- * when it was attached.
+ * A picked element/region, pasted image, or full-page capture kept with a memo.
+ * The primary image lives in the image store under `imageId`; additional pages
+ * (e.g. A4-split full-page captures) live in `extraImages`.
  */
 export type MemoCapture = {
-  kind: 'element' | 'region' | 'pasted'
+  kind: 'element' | 'region' | 'pasted' | 'fullpage'
   imageId: string
-  /** What a person would call it, e.g. ‘Wireless earbuds’ link, or Pasted image. */
+  /** What a person would call it, e.g. ‘Wireless earbuds’ link, Pasted image, or Full page. */
   title: string
   headings: string[]
   /** The element itself, or the one holding the region. May no longer match the page. */
   element?: PickedElement
   rect?: PickRect
   viewport?: PickViewport
-  image: { type: string; width: number; height: number; bytes: number }
+  image: CaptureImageMeta
+  /** Additional images beyond the first, in display order. Omitted for single-image captures. */
+  extraImages?: CaptureImageEntry[]
+}
+
+/** Every image belonging to a capture, primary first. */
+export function captureImageEntries(
+  capture: { imageId: string; image: CaptureImageMeta; extraImages?: CaptureImageEntry[] }
+): CaptureImageEntry[] {
+  const first: CaptureImageEntry = { imageId: capture.imageId, image: capture.image }
+  return capture.extraImages?.length ? [first, ...capture.extraImages] : [first]
+}
+
+/** Every image store id referenced by a capture. */
+export function captureImageIds(
+  capture: { imageId: string; extraImages?: CaptureImageEntry[] }
+): string[] {
+  return capture.extraImages?.length
+    ? [capture.imageId, ...capture.extraImages.map((entry) => entry.imageId)]
+    : [capture.imageId]
 }
 
 export type PickerLabels = { hint: string }

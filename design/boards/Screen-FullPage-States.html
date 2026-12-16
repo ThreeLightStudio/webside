@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>전체 페이지 캡처 · 상태, 진입점 비교, 영어</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .ws-light {
+    --ws-bg: #F6F6F4;
+    --ws-surface: #FFFFFF;
+    --ws-text: #1B1B1A;
+    --ws-text-muted: #5F5F5B;
+    --ws-line: #E3E3DF;
+    --ws-line-input: #C6C6C0;
+    --ws-accent: #1B1B1A;
+    --ws-on-accent: #FFFFFF;
+    --ws-mark-bg: #FFF1B5;
+    --ws-on-mark: #3D3200;
+    --ws-error: #B3261E;
+    --ws-error-bg: #FDECEA;
+    --ws-error-line: #F0C9C5;
+    --ws-row-active: #ECECE8;
+  }
+  .board {
+    width: 1280px;
+    height: 1520px;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    background: var(--ws-bg);
+    color: var(--ws-text);
+    font-family: var(--ws-font);
+    font-size: var(--ws-fs-body);
+    line-height: var(--ws-lh-body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .b-title { margin: 0; font-size: 20px; font-weight: var(--ws-fw-strong); line-height: 1.4; }
+  .b-desc { margin: 4px 0 0; font-size: var(--ws-fs-quote); color: var(--ws-text-muted); }
+  .rail { display: flex; flex-wrap: wrap; gap: 12px; }
+  .memo-note {
+    width: 380px;
+    padding: 10px 12px;
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-mark-bg);
+    color: var(--ws-on-mark);
+    font-size: var(--ws-fs-help);
+    line-height: 1.55;
+  }
+  .sec-h { margin: 4px 0 0; font-size: var(--ws-fs-screen-title); font-weight: var(--ws-fw-strong); }
+  .grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px 28px; }
+  .item { width: 380px; display: flex; flex-direction: column; gap: 8px; }
+  .item-label { font-size: var(--ws-fs-help); line-height: 1.5; }
+  .item-label strong { font-weight: var(--ws-fw-strong); }
+  .item-label span { color: var(--ws-text-muted); }
+  .card {
+    position: relative;
+    padding: 14px;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pin {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    background: var(--ws-accent);
+    color: var(--ws-on-accent);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .mock-head {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 6px 6px 12px;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-surface);
+  }
+  .mock-head strong {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ws-fs-page-title);
+    font-weight: var(--ws-fw-strong);
+  }
+  .ibtn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ws-radius-xs);
+    color: var(--ws-text-muted);
+    flex: none;
+  }
+  .ibtn--hl { background: var(--ws-mark-bg); color: var(--ws-on-mark); }
+  .popover {
+    align-self: flex-end;
+    margin-right: 68px;
+    width: 224px;
+    padding: 6px;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-surface);
+    box-shadow: var(--ws-shadow-menu);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .pop-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--ws-radius-xs);
+    font-size: var(--ws-fs-help);
+  }
+  .pop-row--active { background: var(--ws-row-active); font-weight: var(--ws-fw-strong); }
+  .pop-row .k { margin-left: auto; font-size: 11.5px; color: var(--ws-text-muted); font-variant-numeric: tabular-nums; }
+  .progress-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-bg);
+  }
+  .progress-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--ws-fs-help); }
+  .progress-track { height: 6px; border-radius: 999px; background: var(--ws-line); overflow: hidden; }
+  .progress-fill { width: 62%; height: 100%; border-radius: 999px; background: var(--ws-accent); }
+  .cancel-btn {
+    height: 28px;
+    padding: 0 10px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: var(--ws-radius-xs);
+    background: var(--ws-surface);
+    color: var(--ws-text);
+    font: inherit;
+    font-size: 12px;
+  }
+  .tooltip-box {
+    padding: 10px 12px;
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-accent);
+    color: var(--ws-on-accent);
+    font-size: var(--ws-fs-aux);
+    line-height: 1.55;
+  }
+  .allow-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--ws-fs-aux);
+    color: var(--ws-text-muted);
+  }
+  .allow-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ws-accent);
+    color: var(--ws-on-accent);
+    font-size: 12px;
+    font-weight: var(--ws-fw-strong);
+    box-shadow: 0 0 0 3px var(--ws-mark-bg);
+  }
+  .err-box {
+    padding: 10px 12px;
+    border: var(--ws-border) solid var(--ws-error-line);
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-error-bg);
+    color: var(--ws-error);
+    font-size: var(--ws-fs-help);
+    line-height: 1.55;
+  }
+  .an-row {
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+  .an-thumb {
+    position: relative;
+    width: 44px;
+    height: 36px;
+    padding-bottom: 4px;
+    flex: none;
+  }
+  .an-thumb-back {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 0;
+    height: 6px;
+    border-radius: 3px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    background: var(--ws-surface);
+  }
+  .an-thumb-front {
+    position: relative;
+    height: 32px;
+    border-radius: 4px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    background: var(--ws-bg);
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .an-thumb-front span { display: block; height: 3px; border-radius: 2px; background: var(--ws-line-input); }
+  .badge-inline {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--ws-row-active);
+    color: var(--ws-text);
+    font-size: 11.5px;
+    font-weight: var(--ws-fw-strong);
+  }
+</style>
+</head>
+<body>
+<div class="board ws-light">
+  <div>
+    <h1 class="b-title">전체 페이지 캡처 · 진입점 비교, 상태, 전체 메모, 영어</h1>
+    <p class="b-desc">확정 · 2026-12-16 · A4 자동 분할(WebP 유지) + 흐름 A(입력창 첨부 후 저장) · 가로 스크롤 스트립 기준</p>
+  </div>
+
+  <div data-canvas-rail class="rail">
+    <div data-canvas-memo class="memo-note"><strong>1</strong> 2026-12-16 · 진입점은 안 A(헤더 4버튼, 원클릭)로 확정했습니다. 390px 좁은 화면에서 제목 폭 여유는 Screen-FullPage-Narrow에서 확인 가능합니다.</div>
+    <div data-canvas-memo class="memo-note"><strong>2</strong> 2026-12-15 · Chrome captureVisibleTab 속도 제한(초당 2회) 때문에 긴 페이지는 3~8초 걸립니다. 스크롤 중에는 진행률과 Esc 취소 버튼을 바로 띄우고, 완료 후 원래 스크롤 위치와 고정 헤더를 복원합니다.</div>
+    <div data-canvas-memo class="memo-note"><strong>3</strong> 2026-12-15 · 옆 칸 프리뷰와 저장된 메모 모두 가로 스크롤 이미지 스트립을 공용으로 씁니다. 각 장의 × 버튼으로 푸터 같은 불필요한 페이지만 뺄 수 있고, 향후 여러 장 붙여넣기(⌘V 연속 첨부)에도 그대로 재사용됩니다.</div>
+  </div>
+
+  <h2 class="sec-h">진입점 비교 (안 A 권장 vs 안 B)</h2>
+  <div class="grid">
+    <div class="item">
+      <div class="item-label"><strong>안 A (권장) · 헤더 아이콘 추가</strong><br><span>원클릭으로 바로 실행. 390px 폭에서도 제목 10~12자 확보.</span></div>
+      <div class="card">
+        <span data-canvas-pin class="pin">1</span>
+        <div class="mock-head">
+          <strong>브라우저 렌더링 파이프라인 가이드</strong>
+          <span class="ibtn" title="영역 고르기 (⌥⇧L)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="22" x2="18" y1="12" y2="12"></line><line x1="6" x2="2" y1="12" y2="12"></line><line x1="12" x2="12" y1="6" y2="2"></line><line x1="12" x2="12" y1="22" y2="18"></line></svg></span>
+          <span class="ibtn ibtn--hl" title="전체 페이지 캡처 (⌥⇧P)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="18" x="5" y="3" rx="2"></rect><path d="M9 7h6"></path><path d="M9 11h6"></path><path d="M12 18v3"></path><path d="m9 19 3 2 3-2"></path></svg></span>
+          <span class="ibtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span>
+          <span class="ibtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4"></path></svg></span>
+        </div>
+        <span style="font-size: var(--ws-fs-aux); color: var(--ws-text-muted)">장점: 영역 고르기·전체 캡처 모두 1번 클릭. 기존 습관 유지.<br>단점: 헤더 아이콘이 3개 → 4개로 1개 늘어남.</span>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-label"><strong>안 B (대안) · 캡처 메뉴로 묶기</strong><br><span>헤더 3버튼 유지. ⌖ 누르면 영역/전체 선택 메뉴가 열림.</span></div>
+      <div class="card">
+        <div class="mock-head">
+          <strong>브라우저 렌더링 파이프라인 가이드</strong>
+          <span class="ibtn ibtn--hl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="22" x2="18" y1="12" y2="12"></line><line x1="6" x2="2" y1="12" y2="12"></line><line x1="12" x2="12" y1="6" y2="2"></line><line x1="12" x2="12" y1="22" y2="18"></line></svg></span>
+          <span class="ibtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span>
+          <span class="ibtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82"></path></svg></span>
+        </div>
+        <div class="popover">
+          <div class="pop-row"><span>영역 고르기</span><span class="k">⌥⇧L</span></div>
+          <div class="pop-row pop-row--active"><span>전체 페이지 캡처</span><span class="k">⌥⇧P</span></div>
+        </div>
+        <span style="font-size: var(--ws-fs-aux); color: var(--ws-text-muted)">장점: 헤더가 깔끔하고 단축키를 메뉴에서 자연스럽게 학습.<br>단점: 마우스로 영역 고르기할 때 클릭이 2번으로 늘어남.</span>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-label"><strong>캡처 진행 중 (스크롤 중)</strong><br><span>진행률과 취소 버튼 표시. Esc로 언제든 중단 가능.</span></div>
+      <div class="card">
+        <span data-canvas-pin class="pin">2</span>
+        <div class="progress-card">
+          <div class="progress-top">
+            <div><strong>페이지를 위에서 아래로 담는 중</strong><br><span style="color: var(--ws-text-muted); font-size: var(--ws-fs-aux)">3 / 5 화면 · 스크롤하지 말고 잠시만 기다려 주세요</span></div>
+            <button type="button" class="cancel-btn">취소</button>
+          </div>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+        </div>
+        <span style="font-size: var(--ws-fs-aux); color: var(--ws-text-muted)">취소하거나 탭을 바꾸면 고정 헤더와 스크롤 위치를 원래대로 돌려놓아요.</span>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec-h">권한 · 불가 페이지 · 전체 메모 · 영어</h2>
+  <div class="grid">
+    <div class="item">
+      <div class="item-label"><strong>버튼 클릭 시 권한이 필요할 때</strong><br><span>기존 영역 고르기 권한 안내 패턴 그대로 재사용.</span></div>
+      <div class="card">
+        <div class="tooltip-box">버튼으로 전체 페이지를 캡처하려면 모든 사이트 허용이 필요해요. 지금 보고 있는 탭에서만 바로 찍으려면 <strong>⌥⇧P</strong>를 누르세요.</div>
+        <div class="allow-row">
+          <span>이 탭의 인용과 캡처가 막혀 있어요</span>
+          <span class="allow-pill">모든 사이트 허용</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-label"><strong>캡처할 수 없는 페이지</strong><br><span>chrome://, 웹 스토어, 내장 PDF 등 스크립트 차단 페이지.</span></div>
+      <div class="card">
+        <div class="err-box">이 페이지에서는 전체 페이지 캡처를 할 수 없어요. 일반 웹페이지에서 다시 시도해 주세요.</div>
+        <span style="font-size: var(--ws-fs-aux); color: var(--ws-text-muted)">단축키 ⌥⇧P를 눌러도 같은 안내를 짧게 띄우고 끝나요.</span>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-label"><strong>개별 이미지 제거 (다중 이미지 공용)</strong><br><span>4페이지(푸터)를 ×로 뺀 직후. 향후 여러 장 붙여넣기에도 같은 스트립 재사용.</span></div>
+      <div class="card">
+        <span data-canvas-pin class="pin">3</span>
+        <div style="display: flex; align-items: center; justify-content: space-between; font-size: var(--ws-fs-help)">
+          <strong>전체 페이지 · 3장</strong>
+          <span style="font-size: 12px; color: var(--ws-text-muted)">4페이지 뺌 · <strong style="color: var(--ws-text); text-decoration: underline">되돌리기</strong></span>
+        </div>
+        <div style="display: flex; gap: 8px; overflow: hidden">
+          <div style="position: relative; width: 88px; height: 96px; padding: 8px; border: var(--ws-border) solid var(--ws-line-input); border-radius: 7px; background: var(--ws-bg); display: flex; flex-direction: column; gap: 4px">
+            <span style="position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; border-radius: 999px; background: var(--ws-accent); color: var(--ws-on-accent); display: grid; place-items: center; font-size: 10px">×</span>
+            <span style="height: 4px; width: 70%; background: var(--ws-text-muted); border-radius: 2px"></span>
+            <span style="height: 4px; width: 90%; background: var(--ws-line-input); border-radius: 2px"></span>
+            <span style="margin-top: auto; font-size: 10px; font-weight: 600">1</span>
+          </div>
+          <div style="position: relative; width: 88px; height: 96px; padding: 8px; border: var(--ws-border) solid var(--ws-line-input); border-radius: 7px; background: var(--ws-bg); display: flex; flex-direction: column; gap: 4px">
+            <span style="position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; border-radius: 999px; background: var(--ws-accent); color: var(--ws-on-accent); display: grid; place-items: center; font-size: 10px">×</span>
+            <span style="height: 4px; width: 60%; background: var(--ws-text-muted); border-radius: 2px"></span>
+            <span style="height: 18px; width: 100%; background: var(--ws-surface); border: var(--ws-border) solid var(--ws-line); border-radius: 3px"></span>
+            <span style="margin-top: auto; font-size: 10px; font-weight: 600">2</span>
+          </div>
+          <div style="position: relative; width: 88px; height: 96px; padding: 8px; border: var(--ws-border) solid var(--ws-line-input); border-radius: 7px; background: var(--ws-bg); display: flex; flex-direction: column; gap: 4px">
+            <span style="position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; border-radius: 999px; background: var(--ws-accent); color: var(--ws-on-accent); display: grid; place-items: center; font-size: 10px">×</span>
+            <span style="height: 4px; width: 80%; background: var(--ws-text-muted); border-radius: 2px"></span>
+            <span style="height: 4px; width: 75%; background: var(--ws-line-input); border-radius: 2px"></span>
+            <span style="margin-top: auto; font-size: 10px; font-weight: 600">3</span>
+          </div>
+        </div>
+        <span style="font-size: var(--ws-fs-aux); color: var(--ws-text-muted)">1장만 남으면 기존 단일 이미지 프리뷰와 동일하게 표시돼요.</span>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-label"><strong>전체 메모 목록 · 썸네일 줄</strong><br><span>겹친 장 아이콘과 장수로 영역 캡처와 한눈에 구분.</span></div>
+      <div class="card">
+        <div>
+          <strong style="font-size: var(--ws-fs-quote)">브라우저 렌더링 파이프라인 가이드</strong><br>
+          <span style="font-size: var(--ws-fs-aux); color: var(--ws-text-muted)">docs.example.com</span>
+        </div>
+        <div class="an-row">
+          <span style="font-size: var(--ws-fs-aux); color: var(--ws-text-muted); padding-top: 2px">오후 8:42</span>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: inline-flex; align-items: center; gap: 8px">
+              <span class="an-thumb">
+                <span class="an-thumb-back"></span>
+                <span class="an-thumb-front"><span style="width: 80%"></span><span style="width: 60%"></span><span style="width: 90%"></span></span>
+              </span>
+              <span style="font-size: var(--ws-fs-help); color: var(--ws-text-muted)">전체 페이지</span>
+              <span class="badge-inline">4장</span>
+            </div>
+            <span style="font-size: 14.5px; line-height: 1.55">레이아웃 스래싱 예시까지 한 번에 정리돼 있음.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-label"><strong>영어 화면 (EN) · 진행 &amp; 프리뷰</strong><br><span>자연스러운 영어 문구 확인.</span></div>
+      <div class="card">
+        <div class="progress-card">
+          <div class="progress-top">
+            <div><strong>Capturing full page…</strong><br><span style="color: var(--ws-text-muted); font-size: var(--ws-fs-aux)">Section 3 of 5 · Keep this tab still</span></div>
+            <button type="button" class="cancel-btn">Cancel</button>
+          </div>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; font-size: var(--ws-fs-aux); color: var(--ws-text-muted)">
+          <span><strong style="color: var(--ws-text)">Full page · 4 pages</strong> · A4 WebP 1.2 MB</span>
+          <span>Continuous / By page</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

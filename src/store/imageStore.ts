@@ -10,6 +10,11 @@ const STORE = 'images'
 /** The pick shown in the panel but not saved yet, so the viewer tab can show it too. */
 export const PREVIEW_IMAGE_ID = 'preview'
 
+/** Preview image store id for index `index` (0 stays `'preview'` for single-image compatibility). */
+export function previewImageId(index: number): string {
+  return index === 0 ? PREVIEW_IMAGE_ID : `${PREVIEW_IMAGE_ID}-${index}`
+}
+
 export type StoredImage = { id: string; blob: Blob; createdAt: string }
 
 function request<T>(call: IDBRequest<T>): Promise<T> {
@@ -62,5 +67,5 @@ export async function deleteImages(ids: string[]): Promise<void> {
  */
 export function orphanImageIds(imageIds: string[], referenced: Iterable<string>): string[] {
   const keep = new Set([...referenced, PREVIEW_IMAGE_ID])
-  return imageIds.filter((id) => !keep.has(id))
+  return imageIds.filter((id) => !keep.has(id) && !id.startsWith(`${PREVIEW_IMAGE_ID}-`))
 }

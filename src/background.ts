@@ -1,14 +1,18 @@
 import { applyDevActionMark } from './devIcon'
+import { nextNoticeOnInstalled } from './onboardingModel'
 import { badgeTextForUrl } from './pageNotes'
-import { PENDING_PICKER_KEY, START_PICKER_MESSAGE } from './picker/messages'
+import { PENDING_FULLPAGE_KEY, PENDING_PICKER_KEY, START_FULLPAGE_MESSAGE, START_PICKER_MESSAGE } from './picker/messages'
+import { captureImageIds } from './picker/types'
 import { TOGGLE_SIDE_PANEL_MESSAGE } from './sidePanelToggle'
 import { deleteImages, listImageIds, orphanImageIds } from './store/imageStore'
 import { chromeKv } from './store/kv'
 import { listMemos, subscribeMemos } from './store/memoStore'
 import { ensureMigrated } from './store/migrate'
+import { loadGuideNotice, saveGuideNotice } from './store/settingsStore'
 
 const TOGGLE_PANEL_COMMAND = 'toggle-side-panel'
 const START_PICKER_COMMAND = 'start-area-picker'
+const CAPTURE_FULL_PAGE_COMMAND = 'capture-full-page'
 const BADGE_BACKGROUND = '#1B1B1A'
 const BADGE_TEXT = '#FFFFFF'
 
@@ -53,9 +57,18 @@ function startPicker(tab: chrome.tabs.Tab | undefined) {
   chrome.runtime.sendMessage({ type: START_PICKER_MESSAGE, windowId }).catch(() => {})
 }
 
+function startFullPage(tab: chrome.tabs.Tab | undefined) {
+  if (!chrome.sidePanel || tab?.windowId == null) return
+  const windowId = tab.windowId
+  chrome.sidePanel.open({ windowId }).catch(() => {})
+  chrome.storage.session.set({ [PENDING_FULLPAGE_KEY]: { windowId, at: Date.now() } }).catch(() => {})
+  chrome.runtime.sendMessage({ type: START_FULLPAGE_MESSAGE, windowId }).catch(() => {})
+}
+
 chrome.commands.onCommand.addListener((command, tab) => {
   if (command === TOGGLE_PANEL_COMMAND) togglePanel(tab)
   else if (command === START_PICKER_COMMAND) startPicker(tab)
+  else if (command === CAPTURE_FULL_PAGE_COMMAND) startFullPage(tab)
 })
 chrome.action.onClicked.addListener((tab) => togglePanel(tab))
 
@@ -74,17 +87,31 @@ function migrated() {
 async function collectOrphanImages() {
   try {
     const [memos, imageIds] = await Promise.all([listMemos(kv), listImageIds()])
-    await deleteImages(orphanImageIds(imageIds, memos.flatMap((memo) => (memo.capture ? [memo.capture.imageId] : []))))
+    await deleteImages(orphanImageIds(imageIds, memos.flatMap((memo) => (memo.capture ? captureImageIds(memo.capture) : []))))
   } catch {
     // Left for the next start.
   }
 }
 
-chrome.runtime.onInstalled.addListener(() => {
+async function handleInstalledNotice(reason: string) {
+  try {
+    const current = await loadGuideNotice(kv)
+    const next = nextNoticeOnInstalled(current, reason)
+    await saveGuideNotice(kv, next)
+  } catch {
+    // Non-critical: the banner falls back gracefully.
+  }
+  if (reason === 'install') {
+    chrome.tabs.create({ url: chrome.runtime.getURL('guide.html'), active: true }).catch(() => {})
+  }
+}
+
+chrome.runtime.onInstalled.addListener((details) => {
   configurePanelBehavior()
   applyDevActionMark()
   void migrated().then(refreshVisibleTabBadges)
   void collectOrphanImages()
+  void handleInstalledNotice(details.reason)
 })
 chrome.runtime.onStartup.addListener(() => {
   applyDevActionMark()

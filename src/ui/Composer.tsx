@@ -56,16 +56,30 @@ export function Composer({
     else if (inputRef) (inputRef as { current: HTMLTextAreaElement | null }).current = element
   }
 
-  // Grow with the text up to the CSS max-height; the expanded layout fills the panel instead.
+  // Grow with the text up to the CSS max-height; keep empty inputs at their CSS single-line height
+  // and re-measure when the side panel width changes so an initial narrow frame never locks height.
   useLayoutEffect(() => {
     const element = localRef.current
     if (!element) return
-    if (expanded) {
-      element.style.height = ''
-      return
+    const syncHeight = () => {
+      if (expanded || !value) {
+        element.style.height = ''
+        return
+      }
+      element.style.height = 'auto'
+      element.style.height = `${element.scrollHeight}px`
     }
-    element.style.height = 'auto'
-    element.style.height = `${element.scrollHeight}px`
+    syncHeight()
+    if (expanded || !value || typeof ResizeObserver === 'undefined') return
+    let lastWidth = element.clientWidth
+    const observer = new ResizeObserver(() => {
+      const nextWidth = element.clientWidth
+      if (nextWidth === lastWidth) return
+      lastWidth = nextWidth
+      syncHeight()
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
   }, [value, expanded])
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {

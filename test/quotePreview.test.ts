@@ -38,4 +38,18 @@ describe('quote preview', () => {
     expect(selectedTextForSave(quoteAfterRead(saved, 'kept sentence'), 'kept sentence')).toBeUndefined()
     expect(quoteAfterRead(saved, 'another sentence').text).toBe('another sentence')
   })
+
+  it('re-attaches the same text when the user makes a fresh selection gesture on the page', () => {
+    // After dismissing with ×: untouched selection stays hidden, fresh selection (higher seq) attaches.
+    const shown = quoteAfterRead(UNREAD_QUOTE, 'Search files (read-only)', 1)
+    const dismissed = quoteAfterDismiss(shown)
+    expect(quoteAfterRead(dismissed, 'Search files (read-only)', 1).text).toBeUndefined()
+    expect(quoteAfterRead(dismissed, 'Search files (read-only)', 2).text).toBe('Search files (read-only)')
+
+    // After saving (and optionally deleting): untouched selection stays hidden, fresh selection attaches.
+    const shown2 = quoteAfterRead(UNREAD_QUOTE, 'Search files (read-only)', 3)
+    const saved = quoteAfterSave(shown2, 'Search files (read-only)')
+    expect(quoteAfterRead(saved, 'Search files (read-only)', 3).text).toBeUndefined()
+    expect(quoteAfterRead(saved, 'Search files (read-only)', 5).text).toBe('Search files (read-only)')
+  })
 })

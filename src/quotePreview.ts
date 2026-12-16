@@ -8,30 +8,66 @@ export type QuotePreviewState = {
   read: boolean
   /** The quote that will be attached; undefined when none is shown. */
   text?: string
+  /** Page selectionchange sequence when `text` was read. */
+  seq?: number
   /**
    * A quote the user removed, or one already saved with a memo; it stays
-   * hidden until the selection changes, so the same sentence is not attached twice.
+   * hidden until the page selection changes, so the same untouched selection is not attached twice.
    */
   dismissedText?: string
+  /** Page selectionchange sequence when `dismissedText` was dismissed or saved. */
+  dismissedSeq?: number
 }
 
 export const UNREAD_QUOTE: QuotePreviewState = { read: false }
 
-export function quoteAfterRead(state: QuotePreviewState, selectedText: string | undefined): QuotePreviewState {
+export function quoteAfterRead(
+  state: QuotePreviewState,
+  selectedText: string | undefined,
+  selectionSeq?: number
+): QuotePreviewState {
   const selection = selectedText?.trim() ? selectedText : undefined
   if (!selection) return { read: true }
-  if (selection === state.dismissedText) return { read: true, dismissedText: state.dismissedText }
-  return { read: true, text: selection, ...(state.dismissedText ? { dismissedText: state.dismissedText } : {}) }
+  const sameDismissedText = selection === state.dismissedText
+  const sameSelectionInstance =
+    selectionSeq === undefined || state.dismissedSeq === undefined || selectionSeq === state.dismissedSeq
+  if (sameDismissedText && sameSelectionInstance) {
+    return {
+      read: true,
+      dismissedText: state.dismissedText,
+      ...(state.dismissedSeq !== undefined ? { dismissedSeq: state.dismissedSeq } : {})
+    }
+  }
+  return {
+    read: true,
+    text: selection,
+    ...(selectionSeq !== undefined ? { seq: selectionSeq } : {})
+  }
 }
 
 export function quoteAfterDismiss(state: QuotePreviewState): QuotePreviewState {
-  return { read: true, ...(state.text ? { dismissedText: state.text } : state.dismissedText ? { dismissedText: state.dismissedText } : {}) }
+  const dismissedText = state.text ?? state.dismissedText
+  const dismissedSeq = state.text ? state.seq : state.dismissedSeq
+  return {
+    read: true,
+    ...(dismissedText ? { dismissedText } : {}),
+    ...(dismissedText && dismissedSeq !== undefined ? { dismissedSeq } : {})
+  }
 }
 
-/** After a save: the quote it took is used up, and reads of the same selection show nothing. */
-export function quoteAfterSave(state: QuotePreviewState, savedText: string | undefined): QuotePreviewState {
+/** After a save: the quote it took is used up until the page's selection changes. */
+export function quoteAfterSave(
+  state: QuotePreviewState,
+  savedText: string | undefined,
+  savedSeq?: number
+): QuotePreviewState {
   const used = savedText ?? state.dismissedText
-  return { read: true, ...(used ? { dismissedText: used } : {}) }
+  const usedSeq = savedSeq ?? (savedText ? state.seq : state.dismissedSeq)
+  return {
+    read: true,
+    ...(used ? { dismissedText: used } : {}),
+    ...(used && usedSeq !== undefined ? { dismissedSeq: usedSeq } : {})
+  }
 }
 
 /** What a save attaches: the preview as shown, or a fresh read when no preview was ever read. */

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>단축키 가이드 · 상태와 흐름 (복사 직후 · 완료 · 영어)</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .ws-light {
+    --ws-bg: #F6F6F4;
+    --ws-surface: #FFFFFF;
+    --ws-text: #1B1B1A;
+    --ws-text-muted: #5F5F5B;
+    --ws-line: #E3E3DF;
+    --ws-line-input: #C6C6C0;
+    --ws-accent: #1B1B1A;
+    --ws-on-accent: #FFFFFF;
+    --ws-mark-bg: #FFF1B5;
+    --ws-on-mark: #3D3200;
+    --ws-error: #B3261E;
+    --ws-error-bg: #FDECEA;
+    --ws-error-line: #F0C9C5;
+    --ws-row-active: #ECECE8;
+  }
+  .board {
+    width: 1280px;
+    height: 1220px;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    background: var(--ws-bg);
+    color: var(--ws-text);
+    font-family: var(--ws-font);
+    font-size: var(--ws-fs-body);
+    line-height: var(--ws-lh-body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .b-title { margin: 0; font-size: 20px; font-weight: var(--ws-fw-strong); line-height: 1.4; }
+  .b-desc { margin: 4px 0 0; font-size: var(--ws-fs-quote); color: var(--ws-text-muted); }
+  .rail { display: flex; flex-wrap: wrap; gap: 12px; }
+  .memo-note {
+    width: 380px;
+    padding: 10px 12px;
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-mark-bg);
+    color: var(--ws-on-mark);
+    font-size: var(--ws-fs-help);
+    line-height: 1.55;
+  }
+  .sec-h { margin: 4px 0 0; font-size: var(--ws-fs-screen-title); font-weight: var(--ws-fw-strong); }
+  .grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px 28px; }
+  .item { width: 380px; display: flex; flex-direction: column; gap: 8px; }
+  .item-label { font-size: var(--ws-fs-help); line-height: 1.5; }
+  .item-label strong { font-weight: var(--ws-fw-strong); }
+  .item-label span { color: var(--ws-text-muted); }
+  .card {
+    position: relative;
+    padding: 16px;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: var(--ws-radius-xl);
+    background: var(--ws-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pin {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    background: var(--ws-accent);
+    color: var(--ws-on-accent);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .step { display: flex; gap: 10px; align-items: flex-start; }
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex: none;
+    background: var(--ws-row-active);
+    color: var(--ws-text-muted);
+  }
+  .step-num--done { background: var(--ws-mark-bg); color: var(--ws-on-mark); }
+  .step-num--active { background: var(--ws-accent); color: var(--ws-on-accent); }
+  .step-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .step-title { margin: 0; font-size: var(--ws-fs-ui); font-weight: var(--ws-fw-strong); line-height: 1.45; }
+  .step-desc { margin: 0; font-size: var(--ws-fs-help); color: var(--ws-text-muted); line-height: 1.55; }
+  .step-focus {
+    padding: 10px 12px;
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-bg);
+    border: var(--ws-border) solid var(--ws-accent);
+  }
+  kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: 5px;
+    background: var(--ws-surface);
+    font: inherit;
+    font-size: 12px;
+    color: var(--ws-text);
+  }
+  .done-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: var(--ws-mark-bg);
+    color: var(--ws-on-mark);
+    display: grid;
+    place-items: center;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--ws-fs-ui);
+  }
+  .keys { display: inline-flex; gap: 4px; align-items: center; }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: var(--ws-hit-secondary);
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-accent);
+    color: var(--ws-on-accent);
+    font: inherit;
+    font-size: var(--ws-fs-ui);
+    font-weight: var(--ws-fw-strong);
+  }
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: var(--ws-hit-secondary);
+    padding: 0 14px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: var(--ws-radius-md);
+    background: transparent;
+    color: var(--ws-text);
+    font: inherit;
+    font-size: var(--ws-fs-ui);
+  }
+  .copy-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: var(--ws-fs-aux);
+    font-weight: var(--ws-fw-strong);
+    color: var(--ws-on-mark);
+    background: var(--ws-mark-bg);
+    padding: 3px 9px;
+    border-radius: 999px;
+    align-self: flex-start;
+  }
+</style>
+</head>
+<body>
+<div class="board ws-light">
+  <div>
+    <h1 class="b-title">단축키 설정 가이드 · 상태와 흐름</h1>
+    <p class="b-desc">확정 · 2026-12-16 · 토스 UX 원칙(한 단계 한 행동, 쉬운 말, 실시간 피드백) 적용</p>
+  </div>
+
+  <div data-canvas-rail class="rail">
+    <div data-canvas-memo class="memo-note"><strong>1</strong> 2026-12-15 · Chrome 보안 정책상 chrome://extensions/shortcuts로 자동 스크롤은 불가능합니다. 대신 ‘이름 복사 → ⌘F 붙여넣기’ 2초 동선으로 매끄럽게 우회합니다.</div>
+    <div data-canvas-memo class="memo-note"><strong>2</strong> 2026-12-15 · 왼쪽 Chrome 페이지에서 단축키를 바꾸고 패널로 포커스가 오거나 탭이 갱신되면 chrome.commands.getAll()을 다시 읽어 즉시 완료 상태로 바뀝니다.</div>
+  </div>
+
+  <h2 class="sec-h">우측 안내 단계 전환</h2>
+  <div class="grid">
+    <!-- 1. After copying name -->
+    <div class="item">
+      <div class="item-label"><strong>1단계 완료 · 이름 복사 직후</strong><br><span>1번이 체크되고, 2번(⌘F로 찾기)이 강조돼 다음 행동이 바로 보여요.</span></div>
+      <div class="card">
+        <span data-canvas-pin class="pin">1</span>
+        <div class="step">
+          <span class="step-num step-num--done">✓</span>
+          <div class="step-content">
+            <p class="step-title">이름을 복사했어요</p>
+            <span class="copy-pill">Webside - Notes Beside the Page</span>
+          </div>
+        </div>
+        <div class="step step-focus">
+          <span class="step-num step-num--active">2</span>
+          <div class="step-content">
+            <p class="step-title">이제 왼쪽 화면에서 <kbd>⌘</kbd> <kbd>F</kbd> 를 누르세요</p>
+            <p class="step-desc"><kbd>⌘</kbd> <kbd>V</kbd> 로 붙여넣으면 Webside 위치로 바로 이동해요.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <div class="step-content">
+            <p class="step-title">‘전체 페이지 캡처’ 옆 연필(✎) 버튼을 누르세요</p>
+            <p class="step-desc">연필(✎)을 누른 뒤 기본 키 <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>P</kbd> 를 입력해 보세요.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. All set celebration -->
+    <div class="item">
+      <div class="item-label"><strong>모든 단축키 설정 완료</strong><br><span>chrome.commands.getAll()에 3개 모두 채워지면 완료 화면으로 전환.</span></div>
+      <div class="card">
+        <span data-canvas-pin class="pin">2</span>
+        <div class="done-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"></path></svg>
+        </div>
+        <div>
+          <strong style="font-size: 16px">단축키를 모두 설정했어요</strong>
+          <p class="step-desc" style="margin-top: 4px">이제 어느 페이지에서도 바로 캡처할 수 있어요.</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--ws-radius-md); background: var(--ws-bg)">
+          <div class="row"><span>옆 칸 열고 닫기</span><span class="keys"><kbd>⌥</kbd><kbd>L</kbd></span></div>
+          <div class="row"><span>영역 고르기</span><span class="keys"><kbd>⌥</kbd><kbd>⇧</kbd><kbd>L</kbd></span></div>
+          <div class="row"><span>전체 페이지 캡처</span><span class="keys"><kbd>⌥</kbd><kbd>⇧</kbd><kbd>P</kbd></span></div>
+        </div>
+        <button type="button" class="btn-primary">메모 화면으로 돌아가기</button>
+      </div>
+    </div>
+
+    <!-- 3. Settings card when all ok -->
+    <div class="item">
+      <div class="item-label"><strong>설정 카드 · 모두 정상일 때</strong><br><span>경고 없이 조용히 키만 보여주고, 바꾸고 싶을 때 누르는 보조 버튼 유지.</span></div>
+      <div class="card">
+        <strong style="font-size: var(--ws-fs-page-title)">단축키</strong>
+        <div class="row"><span>옆 칸 열고 닫기</span><span class="keys"><kbd>⌥</kbd><kbd>L</kbd></span></div>
+        <div class="row"><span>영역 고르기</span><span class="keys"><kbd>⌥</kbd><kbd>⇧</kbd><kbd>L</kbd></span></div>
+        <div class="row"><span>전체 페이지 캡처</span><span class="keys"><kbd>⌥</kbd><kbd>⇧</kbd><kbd>P</kbd></span></div>
+        <div class="row"><span>메모 저장</span><span class="keys"><kbd>⌘</kbd><kbd>↵</kbd></span></div>
+        <button type="button" class="btn-outline">단축키 바꾸기 · 안 눌릴 때 ↗</button>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec-h">영어 화면 (EN) · Windows 안내</h2>
+  <div class="grid">
+    <div class="item">
+      <div class="item-label"><strong>영어 화면 · 우측 단축키 가이드</strong><br><span>간결하고 행동 중심의 영어 문구.</span></div>
+      <div class="card">
+        <div>
+          <strong style="font-size: 16px">Set your shortcuts in 3 quick steps</strong>
+          <p class="step-desc" style="margin-top: 2px">Follow along in the Chrome tab on the left.</p>
+        </div>
+        <div class="step">
+          <span class="step-num step-num--active">1</span>
+          <div class="step-content">
+            <p class="step-title">Copy Webside’s name</p>
+            <button type="button" class="btn-primary" style="height: 32px; align-self: flex-start; font-size: 13px">Copy name</button>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">2</span>
+          <div class="step-content">
+            <p class="step-title">Find it on the left</p>
+            <p class="step-desc">Press <kbd>⌘</kbd> <kbd>F</kbd> and paste to jump straight to Webside.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <div class="step-content">
+            <p class="step-title">Click the pencil (✎) icon next to “Capture the full page”</p>
+            <p class="step-desc">After clicking the pencil (✎), press <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>P</kbd>. If another extension uses it, clear the conflict or press a different key.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-label"><strong>Windows / Linux 표기 자동 전환</strong><br><span>플랫폼 감지해 ⌘F → Ctrl+F, ⌥⇧P → Alt+Shift+P로 안내.</span></div>
+      <div class="card">
+        <div class="step">
+          <span class="step-num step-num--active">2</span>
+          <div class="step-content">
+            <p class="step-title">왼쪽 화면에서 바로 찾으세요</p>
+            <p class="step-desc"><kbd>Ctrl</kbd> <kbd>F</kbd> 를 누르고 붙여넣으면 Webside 위치로 바로 이동해요.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <div class="step-content">
+            <p class="step-title">‘전체 페이지 캡처’ 옆 연필(✎) 버튼을 누르세요</p>
+            <p class="step-desc">연필(✎)을 누른 뒤 기본 키 <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>P</kbd> 를 입력해 보세요.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

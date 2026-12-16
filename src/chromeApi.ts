@@ -4,6 +4,7 @@ import type { MemoPosition } from './memoPosition'
 import { SPOT_HIGHLIGHT } from './memoSpot'
 import type { JumpOutcome, MemoSpot } from './memoSpot'
 import { openableTarget } from './pageRules'
+import { CHROME_SHORTCUTS_URL } from './shortcutsModel'
 import { isAccessBlockable, originPatternForUrl } from './siteAccess'
 import type { ActiveTab } from './types'
 
@@ -49,6 +50,8 @@ export function subscribeToActiveTab(onChange: (tab: ActiveTab) => void): () => 
 
 export type PageContext = {
   selectedText?: string
+  /** Monotonic per-page selectionchange counter so re-selecting the same text is detected. */
+  selectionSeq?: number
   /** Where the page was scrolled to when it was read. */
   position?: MemoPosition
   /** Reading was refused on a normal web page: the user could allow it for this site. */
@@ -62,11 +65,21 @@ const PAGE_CONTEXT_TIMEOUT_MS = 1500
 
 type RawPageContext = {
   selectedText: string
+  selectionSeq: number
   position?: { scrollY: number; pageHeight: number; viewportHeight: number; anchorText?: string; quotePrefix?: string; quoteSuffix?: string }
 }
 
 /** Runs inside the page, so it must not reference anything outside its body. */
 function collectPageContext(maxSelectedChars: number, maxAnchorChars: number, maxContextChars: number): RawPageContext {
+  const win = window as unknown as { __websideSelSeq?: number; __websideSelWatched?: boolean }
+  if (!win.__websideSelWatched) {
+    win.__websideSelWatched = true
+    win.__websideSelSeq = 0
+    document.addEventListener('selectionchange', () => {
+      win.__websideSelSeq = (win.__websideSelSeq ?? 0) + 1
+    }, { passive: true })
+  }
+  const selectionSeq = win.__websideSelSeq ?? 0
   const selection = window.getSelection()
   const selected = selection?.toString() ?? ''
   const selectedText = selected.trim().slice(0, maxSelectedChars)
@@ -125,9 +138,9 @@ function collectPageContext(maxSelectedChars: number, maxAnchorChars: number, ma
         position.quoteSuffix = (/\s$/.test(selected) ? ' ' : '') + (range.endContainer.textContent ?? '').slice(range.endOffset).slice(0, maxContextChars * 2)
       }
     }
-    return { selectedText, position }
+    return { selectedText, selectionSeq, position }
   } catch {
-    return { selectedText }
+    return { selectedText, selectionSeq }
   }
 }
 
@@ -150,6 +163,7 @@ export async function readPageContext(tabId: number | undefined, url?: string): 
     const position = toMemoPosition(result.position)
     return {
       ...(typeof result.selectedText === 'string' && result.selectedText ? { selectedText: result.selectedText } : {}),
+      ...(typeof result.selectionSeq === 'number' ? { selectionSeq: result.selectionSeq } : {}),
       ...(position ? { position } : {})
     }
   } catch (error) {
@@ -281,6 +295,59 @@ function jumpWhenLoaded(tabId: number, expectedUrl: string, spot: MemoSpot) {
  * opened; anything else resolves to false. When `spot` is given for a web
  * page, scrolls there once the tab finishes loading (where site access allows).
  */
+/** Focuses an existing browser tab (and its window) and closes the current viewer tab. Returns false if the target tab is gone. */
+export async function returnToTab(tabId: number | undefined): Promise<boolean> {
+  if (tabId == null || !hasChromeTabs()) return false
+  try {
+    const target = await chrome.tabs.get(tabId)
+    if (target.id == null) return false
+    if (target.windowId != null) await chrome.windows?.update(target.windowId, { focused: true }).catch(() => {})
+    await chrome.tabs.update(target.id, { active: true })
+    const current = await chrome.tabs.getCurrent?.().catch(() => undefined)
+    if (current?.id != null && current.id !== target.id) {
+      await chrome.tabs.remove(current.id).catch(() => {})
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Opens Webside's local onboarding / What's New page (`guide.html`) in a new tab. */
+export async function openGuidePage(tab?: 'start' | 'whats-new'): Promise<boolean> {
+  const suffix = tab === 'whats-new' ? '?tab=whats-new' : ''
+  if (hasChromeTabs() && typeof chrome.runtime?.getURL === 'function') {
+    try {
+      await chrome.tabs.create({ url: chrome.runtime.getURL(`guide.html${suffix}`), active: true })
+      return true
+    } catch {
+      return false
+    }
+  }
+  return Boolean(window.open(`./guide.html${suffix}`, '_blank', 'noopener,noreferrer'))
+}
+
+/** Opens Chrome's built-in extension shortcuts page in a new tab. */
+export async function openChromeShortcutsPage(): Promise<boolean> {
+  if (!hasChromeTabs()) return false
+  try {
+    await chrome.tabs.create({ url: CHROME_SHORTCUTS_URL, active: true })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Reads Chrome's live keyboard command bindings; undefined outside extension runtime. */
+export async function getExtensionCommands(): Promise<chrome.commands.Command[] | undefined> {
+  if (typeof chrome === 'undefined' || !chrome.commands?.getAll) return undefined
+  try {
+    return await chrome.commands.getAll()
+  } catch {
+    return undefined
+  }
+}
+
 export async function openPage(url: string, spot?: MemoSpot): Promise<boolean> {
   const target = openableTarget(url)
   if (!target) return false

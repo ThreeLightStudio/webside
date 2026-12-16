@@ -3,6 +3,7 @@ import { memo, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { CaptureThumb } from '../../picker/CaptureImage'
 import { openViewer } from '../../picker/picker'
+import { captureImageEntries } from '../../picker/types'
 import { hasQuote } from '../../store/memoStore'
 import type { MenuItem } from '../../ui'
 import { IconButton, Menu, Notice } from '../../ui'
@@ -19,6 +20,7 @@ export type NoteRowText = {
   menuDelete: string
   menuViewImage: string
   imageMissing: string
+  pagesLabel: (count: number) => string
   editLabel: string
   editHint: string
   editKeepTime: string
@@ -74,7 +76,7 @@ function ReadingRow({ memo, query, time, text, onOpen, onCopy, onStartEdit, onDe
       <button type="button" id={openButtonId(memo.id)} className="ws-an-memo__open" title={text.openPage} onClick={() => onOpen(memo)}>
         <span className="ws-an-memo__time">{time}</span>
         <span className="ws-an-memo__body">
-          {memo.capture ? <CaptureThumb capture={memo.capture} missingLabel={text.imageMissing} /> : null}
+          {memo.capture ? <CaptureThumb capture={memo.capture} missingLabel={text.imageMissing} pagesLabel={text.pagesLabel(captureImageEntries(memo.capture).length)} /> : null}
           {memo.selectedText ? <span ref={quoteRef} className={`ws-an-memo__quote${clamped ? ' ws-an-memo__quote--clamped' : ''}`}><Highlight text={memo.selectedText} query={query} /></span> : null}
           {memo.note ? <span className="ws-an-memo__note"><Highlight text={memo.note} query={query} /></span> : null}
         </span>

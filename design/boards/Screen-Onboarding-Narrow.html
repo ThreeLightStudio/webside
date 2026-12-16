@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>온보딩 · 옆 칸 좁은 화면 (390 · 어두운 테마 · 영어)</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .ws-dark {
+    --ws-bg: #1A1A19;
+    --ws-surface: #232322;
+    --ws-text: #ECEBE7;
+    --ws-text-muted: #A6A5A0;
+    --ws-line: #323230;
+    --ws-line-input: #4A4A47;
+    --ws-accent: #F2D55C;
+    --ws-on-accent: #2A2200;
+    --ws-mark-bg: #3A3212;
+    --ws-on-mark: #F3E6A8;
+    --ws-row-active: #2C2C2A;
+  }
+  .shell {
+    width: 390px;
+    height: 860px;
+    display: flex;
+    flex-direction: column;
+    background: var(--ws-bg);
+    color: var(--ws-text);
+    font-family: var(--ws-font);
+    font-size: var(--ws-fs-body);
+    line-height: var(--ws-lh-body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .head {
+    display: flex;
+    flex-direction: column;
+    padding: 8px var(--ws-edge-right) 6px var(--ws-edge-left);
+    background: var(--ws-surface);
+    border-bottom: var(--ws-border) solid var(--ws-line);
+  }
+  .head-row { display: flex; align-items: center; gap: 2px; }
+  .head-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ws-fs-page-title);
+    font-weight: var(--ws-fw-strong);
+  }
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: var(--ws-hit-icon);
+    height: var(--ws-hit-icon);
+    border: 0;
+    border-radius: var(--ws-radius-sm);
+    background: transparent;
+    color: var(--ws-text-muted);
+    flex: none;
+  }
+  .head-sub {
+    min-height: var(--ws-hit-xs);
+    display: flex;
+    align-items: center;
+    font-size: var(--ws-fs-aux);
+    color: var(--ws-text-muted);
+  }
+  .banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 8px 9px 14px;
+    background: var(--ws-mark-bg);
+    color: var(--ws-on-mark);
+    border-bottom: var(--ws-border) solid var(--ws-line);
+    font-size: var(--ws-fs-help);
+    line-height: 1.45;
+  }
+  .banner-open {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+  .banner-text { flex: 1; min-width: 0; }
+  .banner-text strong { font-weight: var(--ws-fw-strong); }
+  .banner-close {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ws-on-mark);
+    opacity: 0.78;
+    flex: none;
+  }
+  .empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 28px 24px;
+    text-align: center;
+  }
+  .empty-title { margin: 0; font-size: var(--ws-fs-body); font-weight: var(--ws-fw-strong); }
+  .empty-body { margin: 0; font-size: var(--ws-fs-help); color: var(--ws-text-muted); }
+  .guide-btn {
+    margin-top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-surface);
+    color: var(--ws-text);
+    font: inherit;
+    font-size: var(--ws-fs-help);
+    font-weight: var(--ws-fw-strong);
+  }
+  .composer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: var(--ws-pad-composer);
+    background: var(--ws-surface);
+    border-top: var(--ws-border) solid var(--ws-line);
+  }
+  .input-box {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 6px 6px 6px 12px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: var(--ws-radius-lg);
+  }
+  .input-ph {
+    flex: 1;
+    min-height: 54px;
+    padding: 4px 0;
+    font-size: var(--ws-fs-input);
+    color: var(--ws-text-muted);
+  }
+  .send-btn {
+    display: grid;
+    place-items: center;
+    width: var(--ws-hit-icon);
+    height: var(--ws-hit-icon);
+    border: 0;
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-row-active);
+    color: var(--ws-text-muted);
+  }
+  .foot-hint { padding: 0 4px; font-size: var(--ws-fs-aux); color: var(--ws-text-muted); }
+</style>
+</head>
+<body>
+<div class="shell ws-dark">
+  <header class="head">
+    <div class="head-row">
+      <strong class="head-title">Design Notes · Example Article</strong>
+      <button type="button" class="icon-btn" aria-label="Pick an area on the page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="22" x2="18" y1="12" y2="12"></line><line x1="6" x2="2" y1="12" y2="12"></line><line x1="12" x2="12" y1="6" y2="2"></line><line x1="12" x2="12" y1="22" y2="18"></line></svg>
+      </button>
+      <button type="button" class="icon-btn" aria-label="Capture the full page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="18" x="5" y="3" rx="2"></rect><path d="M9 7h6"></path><path d="M9 11h6"></path><path d="M12 18v3"></path><path d="m9 19 3 2 3-2"></path></svg>
+      </button>
+      <button type="button" class="icon-btn" aria-label="All notes">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      </button>
+      <button type="button" class="icon-btn" aria-label="Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"></path></svg>
+      </button>
+    </div>
+    <div class="head-sub">example.com · no notes</div>
+  </header>
+
+  <div class="banner" role="region" aria-label="What’s new">
+    <button type="button" class="banner-open">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"></path></svg>
+      <span class="banner-text"><strong>What’s new</strong> · Full-page capture &amp; shortcut guide</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+    </button>
+    <button type="button" class="banner-close" aria-label="Dismiss for today">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+    </button>
+  </div>
+
+  <div class="empty">
+    <p class="empty-title">No notes on this page yet</p>
+    <p class="empty-body">What you write stacks up here in order.</p>
+    <button type="button" class="guide-btn">
+      See how Webside works
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+    </button>
+  </div>
+
+  <section class="composer">
+    <div class="input-box">
+      <span class="input-ph">Write what comes to mind</span>
+      <span class="send-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></span>
+    </div>
+    <span class="foot-hint">⌘↵ to save · the link and quote are attached</span>
+  </section>
+</div>
+</body>
+</html>

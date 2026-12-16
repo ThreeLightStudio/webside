@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>단축키 설정 · 설정 화면 (미할당 감지)</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .ws-light {
+    --ws-bg: #F6F6F4;
+    --ws-surface: #FFFFFF;
+    --ws-text: #1B1B1A;
+    --ws-text-muted: #5F5F5B;
+    --ws-line: #E3E3DF;
+    --ws-line-input: #C6C6C0;
+    --ws-accent: #1B1B1A;
+    --ws-on-accent: #FFFFFF;
+    --ws-mark-bg: #FFF1B5;
+    --ws-on-mark: #3D3200;
+    --ws-error: #B3261E;
+    --ws-error-bg: #FDECEA;
+    --ws-error-line: #F0C9C5;
+    --ws-row-active: #ECECE8;
+  }
+  .shell {
+    width: 400px;
+    height: 860px;
+    display: flex;
+    flex-direction: column;
+    background: var(--ws-bg);
+    color: var(--ws-text);
+    font-family: var(--ws-font);
+    font-size: var(--ws-fs-body);
+    line-height: var(--ws-lh-body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 8px 6px 8px;
+    background: var(--ws-surface);
+    border-bottom: var(--ws-border) solid var(--ws-line);
+  }
+  .back-btn {
+    display: grid;
+    place-items: center;
+    width: var(--ws-hit-icon);
+    height: var(--ws-hit-icon);
+    border: 0;
+    border-radius: var(--ws-radius-sm);
+    background: transparent;
+    color: var(--ws-text-muted);
+  }
+  .head-title {
+    margin: 0;
+    font-size: var(--ws-fs-screen-title);
+    font-weight: var(--ws-fw-strong);
+  }
+  .body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ws-gap-card);
+    padding: 12px;
+    overflow: hidden;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: var(--ws-pad-card);
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: var(--ws-radius-xl);
+    background: var(--ws-surface);
+  }
+  .card-title {
+    margin: 0;
+    font-size: var(--ws-fs-page-title);
+    font-weight: var(--ws-fw-strong);
+    line-height: 1.45;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pill-warn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ws-mark-bg);
+    color: var(--ws-on-mark);
+    font-size: 12px;
+    font-weight: var(--ws-fw-strong);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: var(--ws-fs-ui);
+  }
+  .row--missing {
+    padding: 8px 10px;
+    margin: 0 -10px;
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-bg);
+  }
+  .keys { display: inline-flex; gap: 4px; align-items: center; }
+  kbd {
+    padding: 2px 7px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: 6px;
+    background: var(--ws-bg);
+    font: inherit;
+    font-size: var(--ws-fs-aux);
+    line-height: 1.4;
+  }
+  .unset-chip {
+    padding: 2px 8px;
+    border: var(--ws-border) solid var(--ws-error-line);
+    border-radius: 6px;
+    background: var(--ws-error-bg);
+    color: var(--ws-error);
+    font-size: 12px;
+    font-weight: var(--ws-fw-strong);
+  }
+  .help {
+    margin: 0;
+    font-size: var(--ws-fs-help);
+    line-height: var(--ws-lh-help);
+    color: var(--ws-text-muted);
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: var(--ws-hit-primary);
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-accent);
+    color: var(--ws-on-accent);
+    font: inherit;
+    font-size: var(--ws-fs-ui);
+    font-weight: var(--ws-fw-strong);
+  }
+  .btn-outline {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: var(--ws-hit-secondary);
+    padding: 0 10px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: var(--ws-radius-md);
+    background: transparent;
+    color: var(--ws-text);
+    font: inherit;
+    font-size: var(--ws-fs-ui);
+  }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .switch {
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--ws-accent);
+    padding: 3px;
+    display: flex;
+    justify-content: flex-end;
+    flex: none;
+  }
+  .switch span { width: 18px; height: 18px; border-radius: 999px; background: var(--ws-on-accent); }
+  .select-mock {
+    height: var(--ws-hit-primary);
+    padding: 0 12px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--ws-fs-body);
+  }
+</style>
+</head>
+<body>
+<div class="shell ws-light">
+  <header class="head">
+    <button type="button" class="back-btn" aria-label="메모 화면으로 돌아가기">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+    </button>
+    <h1 class="head-title">설정</h1>
+  </header>
+
+  <div class="body">
+    <!-- Shortcuts card moved up / highlighted for review -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">단축키</h2>
+        <span class="pill-warn">1개 비어 있어요</span>
+      </div>
+
+      <div class="row row--missing">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span>전체 페이지 캡처</span>
+          <span style="font-size: 12px; color: var(--ws-text-muted)">기본 키 <kbd style="padding: 0 5px; font-size: 11px">⌥</kbd><kbd style="padding: 0 5px; font-size: 11px">⇧</kbd><kbd style="padding: 0 5px; font-size: 11px">P</kbd> 가 겹쳐 비워졌어요</span>
+        </div>
+        <span class="unset-chip">비어 있음</span>
+      </div>
+      <div class="row">
+        <span>영역 고르기</span>
+        <span class="keys"><kbd>⌥</kbd><kbd>⇧</kbd><kbd>L</kbd></span>
+      </div>
+      <div class="row">
+        <span>옆 칸 열고 닫기</span>
+        <span class="keys"><kbd>⌥</kbd><kbd>L</kbd></span>
+      </div>
+      <div class="row">
+        <span>메모 저장</span>
+        <span class="keys"><kbd>⌘</kbd><kbd>↵</kbd></span>
+      </div>
+
+      <p class="help">기본 단축키(⌥⇧P)가 다른 확장과 겹치면 Chrome이 자동으로 비워요. 아래 버튼을 누르면 옆에서 3단계로 쉽게 다시 설정할 수 있어요.</p>
+
+      <button type="button" class="btn-primary">
+        단축키 설정하러 가기
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+      </button>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">메모 보관</h2>
+      <p class="help">메모는 이 브라우저 안에만 저장돼요. 가끔 파일로 내보내 두세요.</p>
+      <div style="display: flex; gap: 8px">
+        <button type="button" class="btn-outline">파일로 내보내기</button>
+        <button type="button" class="btn-outline">파일에서 가져오기</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="toggle-row">
+        <div>
+          <h2 class="card-title">모든 사이트에서 인용·캡처</h2>
+          <p class="help" style="margin-top: 2px">켜 두면 어떤 탭에서도 바로 쓸 수 있어요.</p>
+        </div>
+        <span class="switch"><span></span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">언어</h2>
+      <div class="select-mock">
+        <span>자동 (Chrome 언어)</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"></path></svg>
+      </div>
+    </section>
+  </div>
+</div>
+</body>
+</html>
