@@ -2,6 +2,13 @@
 
 What changed for people who use Webside, by version. Each version listed here was published on the [Chrome Web Store](https://chromewebstore.google.com/detail/webside/jfjoeadafnajolphnlmapehjdimpklok). How versions are numbered is in [AGENTS.md](AGENTS.md#versions-and-releases).
 
+## 0.8.0 (2026-12-16)
+
+- Capture the full page from top to bottom with the new header button or `⌥⇧P` (`Alt+Shift+P` on Windows/Linux). Long pages are automatically split into crisp A4-ratio WebP images so text stays sharp when pasted into AI tools. Browse pages in a horizontal strip, remove unwanted pages with `×` (with undo), or open the multi-page viewer to scroll continuously, copy individual pages, save all as a ZIP, or jump right back to the tab you were writing on. Full-page captures are also included in ZIP backups and restores.
+- Settings now detects when a keyboard shortcut is unset or taken by another extension, surfaces the Shortcuts card at the top, and opens a 3-step guide right beside Chrome's shortcuts page (`chrome://extensions/shortcuts`) with command labels matching Chrome.
+- Added a 3-step quick-start and What's new page (`guide.html`) that opens on first install, tracks side panel and toolbar pin status live, and includes short guided walkthrough videos with synced captions and clickable chapters. A yellow banner below the header announces updates until you open it (snoozing for 24 hours when dismissed), and you can reopen the guide anytime from an empty page or the top of Settings (with a `NEW` badge while unread).
+- Fixed two editing snags: opening Webside on an empty page no longer stretches the input box vertically, and re-selecting the same sentence on a page after dismissing (`×`) or saving/deleting a note attaches it as a quote again right away.
+
 ## 0.7.0 (2026-12-15)
 
 - Paste an image from the clipboard into the note input to attach it to a note, just like a picked area. You can save an image on its own, view it larger in a new tab, copy it back, and include it in ZIP backups. Works on any page where you can write notes, including the Chrome Web Store and PDFs.
