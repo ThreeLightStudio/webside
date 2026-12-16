@@ -20,14 +20,21 @@
         "default": "Alt+L",
         "mac": "Alt+L"
       },
-      "description": "Open or close the Webside side panel"
+      "description": "Open or close the side panel"
     },
     "start-area-picker": {
       "suggested_key": {
         "default": "Alt+Shift+L",
         "mac": "Alt+Shift+L"
       },
-      "description": "Pick an element or region on the page to quote"
+      "description": "Pick an area on the page"
+    },
+    "capture-full-page": {
+      "suggested_key": {
+        "default": "Alt+Shift+P",
+        "mac": "Alt+Shift+P"
+      },
+      "description": "Capture the full page"
     }
   },
   "background": {

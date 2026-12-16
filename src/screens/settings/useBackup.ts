@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
+import { captureImageEntries } from '../../picker/types'
 import { importSummary, isImportSizeAllowed, MAX_ARCHIVE_IMPORT_BYTES, MAX_IMPORT_BYTES } from '../../settingsModel'
 import type { ImportSummary } from '../../settingsModel'
 import type { MessageKey, MessageValues } from '../../i18n'
@@ -130,9 +131,13 @@ export function useBackup({ kv, memos, refreshMemos }: Pick<ScreenProps, 'kv' | 
     restoreFocus.current = true
     try {
       // Images first: a memo never lands before the picture it points to.
+      const now = new Date().toISOString()
       for (const memo of toAdd) {
-        const image = memo.capture ? pending.images.get(memo.capture.imageId) : undefined
-        if (memo.capture && image) await putImage({ id: memo.capture.imageId, blob: image, createdAt: new Date().toISOString() })
+        if (!memo.capture) continue
+        for (const entry of captureImageEntries(memo.capture)) {
+          const image = pending.images.get(entry.imageId)
+          if (image) await putImage({ id: entry.imageId, blob: image, createdAt: now })
+        }
       }
       if (toAdd.length > 0) await putMemos(kv, toAdd)
       await refreshMemos()

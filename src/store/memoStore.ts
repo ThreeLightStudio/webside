@@ -1,5 +1,6 @@
 import { isMemoPosition, pickPosition } from '../memoPosition'
 import { normalizeUrl } from '../normalizeUrl'
+import type { MemoCapture } from '../picker/types'
 import type { PageMemo } from '../types'
 import { withLock } from './kv'
 import type { Kv } from './kv'
@@ -15,17 +16,25 @@ function optional(value: unknown, check: (value: unknown) => boolean): boolean {
   return value === undefined || check(value)
 }
 
+function isCaptureImageEntry(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false
+  const entry = value as Record<string, unknown>
+  return typeof entry.imageId === 'string' && entry.imageId !== ''
+    && typeof entry.image === 'object' && entry.image !== null
+}
+
 /** Shallow: enough that the screens can rely on the fields they read. */
 function isMemoCapture(value: unknown): boolean {
   if (!value || typeof value !== 'object') return false
   const capture = value as Record<string, unknown>
   const isPick = capture.kind === 'element' || capture.kind === 'region'
-  return (isPick || capture.kind === 'pasted')
+  return (isPick || capture.kind === 'pasted' || capture.kind === 'fullpage')
     && typeof capture.imageId === 'string' && capture.imageId !== ''
     && typeof capture.title === 'string'
     && Array.isArray(capture.headings)
     && (isPick ? (typeof capture.rect === 'object' && capture.rect !== null) : optional(capture.rect, (rect) => typeof rect === 'object' && rect !== null))
     && typeof capture.image === 'object' && capture.image !== null
+    && optional(capture.extraImages, (list) => Array.isArray(list) && list.every(isCaptureImageEntry))
 }
 
 export function isPageMemo(value: unknown): value is PageMemo {
@@ -110,6 +119,16 @@ export async function updateMemoNote(kv: Kv, id: string, note: string, now: Date
     if (!current) return undefined
     if (trimmed === '' && !hasQuote(current)) throw new RangeError('A memo without a quote cannot have an empty note.')
     const next: PageMemo = { ...current, note: trimmed, updatedAt: now.toISOString() }
+    await putMemo(kv, next)
+    return next
+  })
+}
+
+export async function updateMemoCapture(kv: Kv, id: string, capture: MemoCapture, now: Date): Promise<PageMemo | undefined> {
+  return await withLock(DATA_LOCK_NAME, async () => {
+    const current = await getMemo(kv, id)
+    if (!current) return undefined
+    const next: PageMemo = { ...current, capture, updatedAt: now.toISOString() }
     await putMemo(kv, next)
     return next
   })

@@ -4,8 +4,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { deflateRawSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
+import { captureImageIds } from '../src/picker/types'
 import type { MemoCapture } from '../src/picker/types'
 import { archiveImagePath, buildArchive, parseArchive } from '../src/store/exportImport'
+import { orphanImageIds, previewImageId } from '../src/store/imageStore'
 import { createZip, readZip } from '../src/store/zip'
 import type { PageMemo } from '../src/types'
 
@@ -84,6 +86,34 @@ describe('export archive', () => {
     const end = repacked.length - 22
     out.setUint32(end + 16, central, true)
     expect(new TextDecoder().decode((await readZip(repacked.buffer)).get('a.txt'))).toBe('hello hello hello')
+  })
+
+  it('round-trips multi-page fullpage captures and protects all segment ids from orphan cleanup', async () => {
+    const multiCapture: MemoCapture = {
+      kind: 'fullpage',
+      imageId: 'fp-1',
+      title: 'Full page',
+      headings: [],
+      image: { type: 'image/webp', width: 1600, height: 2260, bytes: 4 },
+      extraImages: [
+        { imageId: 'fp-2', image: { type: 'image/webp', width: 1600, height: 2240, bytes: 4 } },
+        { imageId: 'fp-3', image: { type: 'image/webp', width: 1600, height: 1400, bytes: 3 } }
+      ]
+    }
+    const multiMemos: PageMemo[] = [
+      { id: 'fp-memo', url: 'https://example.com/guide', note: 'saved', capture: multiCapture, createdAt: '2026-12-16T00:00:00.000Z' }
+    ]
+    const blobs: Record<string, Blob> = {
+      'fp-1': new Blob([new Uint8Array([1, 2, 3, 4])], { type: 'image/webp' }),
+      'fp-2': new Blob([new Uint8Array([5, 6, 7, 8])], { type: 'image/webp' }),
+      'fp-3': new Blob([new Uint8Array([9, 10, 11])], { type: 'image/webp' })
+    }
+    const archive = await buildArchive(multiMemos, NOW, async (id) => blobs[id])
+    const parsed = await parseArchive(await archive.arrayBuffer())
+    if (!parsed.ok) throw new Error(parsed.reason)
+    expect(parsed.memos[0]?.capture).toEqual(multiCapture)
+    expect([...parsed.images.keys()].sort()).toEqual(['fp-1', 'fp-2', 'fp-3'])
+    expect(orphanImageIds(['fp-1', 'fp-2', 'fp-3', previewImageId(0), previewImageId(2), 'stale'], captureImageIds(multiCapture))).toEqual(['stale'])
   })
 
   it('refuses what is not an export archive', async () => {

@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>전체 페이지 캡처 · 옆 칸 (가로 스크롤 · 개별 제거 · 흐름 A)</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .ws-light {
+    --ws-bg: #F6F6F4;
+    --ws-surface: #FFFFFF;
+    --ws-text: #1B1B1A;
+    --ws-text-muted: #5F5F5B;
+    --ws-line: #E3E3DF;
+    --ws-line-input: #C6C6C0;
+    --ws-accent: #1B1B1A;
+    --ws-on-accent: #FFFFFF;
+    --ws-mark-bg: #FFF1B5;
+    --ws-on-mark: #3D3200;
+    --ws-highlighter: #FFE14D;
+    --ws-row-active: #ECECE8;
+  }
+  .shell {
+    width: 400px;
+    height: 860px;
+    display: flex;
+    flex-direction: column;
+    background: var(--ws-bg);
+    color: var(--ws-text);
+    font-family: var(--ws-font);
+    font-size: var(--ws-fs-body);
+    line-height: var(--ws-lh-body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .head {
+    display: flex;
+    flex-direction: column;
+    padding: 8px var(--ws-edge-right) 6px var(--ws-edge-left);
+    background: var(--ws-surface);
+    border-bottom: var(--ws-border) solid var(--ws-line);
+  }
+  .head-row { display: flex; align-items: center; gap: 2px; }
+  .head-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ws-fs-page-title);
+    font-weight: var(--ws-fw-strong);
+    line-height: var(--ws-lh-page-title);
+  }
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: var(--ws-hit-icon);
+    height: var(--ws-hit-icon);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ws-radius-sm);
+    background: transparent;
+    color: var(--ws-text-muted);
+    flex: none;
+  }
+  .icon-btn--active { background: var(--ws-row-active); color: var(--ws-text); }
+  .head-sub {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--ws-hit-xs);
+  }
+  .head-meta {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ws-fs-aux);
+    line-height: var(--ws-lh-aux);
+    color: var(--ws-text-muted);
+  }
+  .aux-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: var(--ws-hit-xs);
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--ws-radius-xs);
+    background: transparent;
+    color: var(--ws-text-muted);
+    font: inherit;
+    font-size: var(--ws-fs-aux);
+  }
+  .list {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--ws-gap-memo);
+    margin: 0;
+    padding: 18px var(--ws-edge-right) 18px var(--ws-edge-left);
+    list-style: none;
+  }
+  .day { align-self: center; font-size: var(--ws-fs-aux); color: var(--ws-text-muted); }
+  .memo {
+    display: grid;
+    grid-template-columns: var(--ws-time-col) minmax(0, 1fr) var(--ws-hit-xs);
+    gap: 8px;
+  }
+  .memo-time {
+    padding-top: 2px;
+    font-size: var(--ws-fs-aux);
+    font-variant-numeric: tabular-nums;
+    color: var(--ws-text-muted);
+  }
+  .memo-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .memo-text { margin: 0; font-size: var(--ws-fs-body); line-height: var(--ws-lh-body); }
+  .more-btn {
+    display: grid;
+    place-items: center;
+    width: var(--ws-hit-xs);
+    height: var(--ws-hit-xs);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ws-radius-xs);
+    background: transparent;
+    color: var(--ws-text-muted);
+  }
+  /* Horizontal scrollable image strip */
+  .strip-wrap {
+    position: relative;
+    overflow: hidden;
+  }
+  .strip-fade {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 28px;
+    background: linear-gradient(90deg, transparent, var(--ws-surface));
+    pointer-events: none;
+  }
+  .strip-fade--bg {
+    background: linear-gradient(90deg, transparent, var(--ws-bg));
+  }
+  .strip {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .strip-card {
+    position: relative;
+    width: 108px;
+    height: 132px;
+    flex: none;
+    padding: 9px 9px 24px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow: hidden;
+  }
+  .strip-card--sm {
+    width: 84px;
+    height: 102px;
+    padding: 7px 7px 20px;
+    border-color: var(--ws-line);
+    background: var(--ws-surface);
+  }
+  .strip-remove {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 0;
+    background: var(--ws-accent);
+    color: var(--ws-on-accent);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    opacity: 0.88;
+  }
+  .strip-num {
+    position: absolute;
+    left: 6px;
+    bottom: 5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--ws-surface);
+    border: var(--ws-border) solid var(--ws-line);
+    color: var(--ws-text);
+    font-size: 10.5px;
+    font-weight: var(--ws-fw-strong);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  .strip-card--sm .strip-num {
+    background: var(--ws-bg);
+    font-size: 10px;
+    padding: 0 5px;
+  }
+  .mini-h { font-size: 10px; font-weight: var(--ws-fw-strong); color: var(--ws-text); line-height: 1.3; padding-right: 18px; }
+  .mini-line { height: 4px; border-radius: 2px; background: var(--ws-line-input); }
+  .mini-line--soft { background: var(--ws-line); }
+  .mini-diagram {
+    display: flex;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 4px;
+    background: var(--ws-surface);
+    border: var(--ws-border) solid var(--ws-line);
+  }
+  .mini-box { flex: 1; height: 14px; border-radius: 2px; background: var(--ws-row-active); }
+  .mini-box--hl { background: var(--ws-mark-bg); }
+  .mini-table {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 4px;
+    background: var(--ws-surface);
+    border: var(--ws-border) solid var(--ws-line);
+  }
+  .mini-tr { height: 5px; border-radius: 2px; background: var(--ws-row-active); }
+  .mini-tr--h { background: var(--ws-line-input); }
+  .composer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: var(--ws-pad-composer);
+    background: var(--ws-surface);
+    border-top: var(--ws-border) solid var(--ws-line);
+  }
+  .pick-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 10px 8px 12px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-surface);
+  }
+  .pick-head { display: flex; align-items: center; gap: 8px; }
+  .pick-title {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--ws-fs-quote);
+    line-height: 1.4;
+    color: var(--ws-text);
+    font-weight: var(--ws-fw-strong);
+  }
+  .pick-sub {
+    font-weight: var(--ws-fw-regular);
+    color: var(--ws-text-muted);
+    font-size: var(--ws-fs-aux);
+  }
+  .pick-clear {
+    height: 24px;
+    padding: 0 7px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ws-text-muted);
+    font: inherit;
+    font-size: 12px;
+  }
+  .pick-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: -8px;
+  }
+  .scroll-bar {
+    height: 3px;
+    border-radius: 999px;
+    background: var(--ws-row-active);
+    overflow: hidden;
+  }
+  .scroll-thumb {
+    width: 66%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--ws-line-input);
+  }
+  .input-box {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 6px 6px 6px 12px;
+    border: var(--ws-focus-width) solid var(--ws-accent);
+    border-radius: var(--ws-radius-lg);
+  }
+  .input-area {
+    flex: 1;
+    min-height: 52px;
+    padding: 4px 0;
+    font-size: var(--ws-fs-input);
+    line-height: var(--ws-lh-input);
+    color: var(--ws-text);
+  }
+  .send-btn {
+    display: grid;
+    place-items: center;
+    width: var(--ws-hit-icon);
+    height: var(--ws-hit-icon);
+    border: 0;
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-accent);
+    color: var(--ws-on-accent);
+    flex: none;
+  }
+  .foot-hint {
+    display: flex;
+    align-items: center;
+    min-height: var(--ws-hit-xs);
+    padding: 0 4px;
+    font-size: var(--ws-fs-aux);
+    color: var(--ws-text-muted);
+  }
+</style>
+</head>
+<body>
+<div class="shell ws-light">
+  <header class="head">
+    <div class="head-row">
+      <strong class="head-title">브라우저 렌더링 파이프라인 가이드</strong>
+      <button type="button" class="icon-btn" aria-label="영역 고르기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="22" x2="18" y1="12" y2="12"></line><line x1="6" x2="2" y1="12" y2="12"></line><line x1="12" x2="12" y1="6" y2="2"></line><line x1="12" x2="12" y1="22" y2="18"></line></svg>
+      </button>
+      <button type="button" class="icon-btn icon-btn--active" aria-label="전체 페이지 캡처 (⌥⇧P)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="18" x="5" y="3" rx="2"></rect><path d="M9 7h6"></path><path d="M9 11h6"></path><path d="M9 15h4"></path><path d="M12 18v3"></path><path d="m9 19 3 2 3-2"></path></svg>
+      </button>
+      <button type="button" class="icon-btn" aria-label="전체 메모">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      </button>
+      <button type="button" class="icon-btn" aria-label="설정">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      </button>
+    </div>
+    <div class="head-sub">
+      <span class="head-meta">docs.example.com · 메모 1개</span>
+      <button type="button" class="aux-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+        모두 복사
+      </button>
+    </div>
+  </header>
+
+  <ol class="list">
+    <li class="day">오늘</li>
+    <li class="memo">
+      <span class="memo-time">오후 8:42</span>
+      <div class="memo-body">
+        <!-- Saved memo also uses horizontal scrollable strip -->
+        <div class="strip-wrap">
+          <div class="strip">
+            <div class="strip-card strip-card--sm">
+              <span class="mini-h" style="padding-right: 0">1. 스타일</span>
+              <span class="mini-line" style="width: 88%"></span>
+              <div class="mini-diagram"><span class="mini-box"></span><span class="mini-box mini-box--hl"></span></div>
+              <span class="mini-line mini-line--soft" style="width: 70%"></span>
+              <span class="strip-num">1</span>
+            </div>
+            <div class="strip-card strip-card--sm">
+              <span class="mini-h" style="padding-right: 0">비용 비교</span>
+              <div class="mini-table"><span class="mini-tr mini-tr--h"></span><span class="mini-tr"></span><span class="mini-tr"></span></div>
+              <span class="mini-line mini-line--soft" style="width: 64%"></span>
+              <span class="strip-num">2</span>
+            </div>
+            <div class="strip-card strip-card--sm">
+              <span class="mini-h" style="padding-right: 0">코드 예시</span>
+              <span class="mini-line" style="width: 80%"></span>
+              <span class="mini-line mini-line--soft" style="width: 92%"></span>
+              <span class="mini-line mini-line--soft" style="width: 55%"></span>
+              <span class="strip-num">3</span>
+            </div>
+          </div>
+          <span class="strip-fade strip-fade--bg"></span>
+        </div>
+        <span style="font-size: var(--ws-fs-aux); color: var(--ws-text-muted)">전체 페이지 · 4장 · 옆으로 넘겨 보기</span>
+        <p class="memo-text">레이아웃 스래싱 예시까지 한 번에 정리돼 있음. AI에 페이지별로 넣어서 요약 비교해 보기.</p>
+      </div>
+      <button type="button" class="more-btn" aria-label="이 메모 더보기">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+      </button>
+    </li>
+  </ol>
+
+  <section class="composer">
+    <div class="pick-card">
+      <div class="pick-head">
+        <div class="pick-title">
+          전체 페이지 · 4장
+          <span class="pick-sub"> · A4 · WebP 1.2 MB</span>
+        </div>
+        <button type="button" class="pick-clear">모두 빼기</button>
+      </div>
+
+      <!-- Horizontal scrollable strip with per-image delete -->
+      <div class="strip-wrap">
+        <div class="strip">
+          <div class="strip-card">
+            <button type="button" class="strip-remove" aria-label="1페이지 빼기">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+            <span class="mini-h">렌더링 파이프라인</span>
+            <span class="mini-line" style="width: 92%"></span>
+            <div class="mini-diagram"><span class="mini-box"></span><span class="mini-box mini-box--hl"></span><span class="mini-box"></span></div>
+            <span class="mini-line mini-line--soft" style="width: 78%"></span>
+            <span class="strip-num">1</span>
+          </div>
+
+          <div class="strip-card">
+            <button type="button" class="strip-remove" aria-label="2페이지 빼기">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+            <span class="mini-h">속성별 비용 표</span>
+            <div class="mini-table"><span class="mini-tr mini-tr--h"></span><span class="mini-tr"></span><span class="mini-tr"></span><span class="mini-tr"></span></div>
+            <span class="mini-line mini-line--soft" style="width: 70%"></span>
+            <span class="strip-num">2</span>
+          </div>
+
+          <div class="strip-card">
+            <button type="button" class="strip-remove" aria-label="3페이지 빼기">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+            <span class="mini-h">스래싱 방지 팁</span>
+            <span class="mini-line" style="width: 85%"></span>
+            <span class="mini-line mini-line--soft" style="width: 94%"></span>
+            <span class="mini-line mini-line--soft" style="width: 68%"></span>
+            <span class="strip-num">3</span>
+          </div>
+
+          <div class="strip-card">
+            <button type="button" class="strip-remove" aria-label="4페이지 빼기">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+            <span class="mini-h">참고 링크·푸터</span>
+            <span class="mini-line mini-line--soft" style="width: 60%"></span>
+            <span class="strip-num">4</span>
+          </div>
+        </div>
+        <span class="strip-fade"></span>
+      </div>
+
+      <div class="scroll-bar"><div class="scroll-thumb"></div></div>
+
+      <div class="pick-actions">
+        <button type="button" class="aux-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+          크게 보기
+        </button>
+        <button type="button" class="aux-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+          전체 저장
+        </button>
+        <span style="margin-left: auto; font-size: 11.5px; color: var(--ws-text-muted)">장별로 × 빼기 가능</span>
+      </div>
+    </div>
+
+    <div class="input-box">
+      <div class="input-area">리팩토링 전 기준 화면으로 남겨 둠. 2~3페이지 표 다시 보기.</div>
+      <button type="button" class="icon-btn" aria-label="적는 칸 넓히기">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" x2="14" y1="3" y2="10"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg>
+      </button>
+      <button type="button" class="send-btn" aria-label="메모 남기기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg>
+      </button>
+    </div>
+
+    <span class="foot-hint">⌘↵ 로 저장 · 글 없이 캡처만 남겨도 돼요</span>
+  </section>
+</div>
+</body>
+</html>

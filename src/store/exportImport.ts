@@ -1,4 +1,5 @@
-import type { MemoCapture } from '../picker/types'
+import { captureImageEntries } from '../picker/types'
+import type { CaptureImageEntry, MemoCapture } from '../picker/types'
 import type { PageMemo } from '../types'
 import { isPageMemo, pickMemo } from './memoStore'
 import type { LastExport } from './settingsStore'
@@ -24,8 +25,8 @@ export type ParsedArchive = { ok: true; memos: PageMemo[]; images: Map<string, B
 /** Inside an export archive: the memos as JSON, and the images beside it. */
 export const ARCHIVE_MEMOS_FILE = 'memos.json'
 
-/** Where a capture's image sits in an export archive, and in any folder made from one. */
-export function archiveImagePath(capture: Pick<MemoCapture, 'imageId' | 'image'>): string {
+/** Where one captured image sits in an export archive, and in any folder made from one. */
+export function archiveImagePath(capture: Pick<CaptureImageEntry, 'imageId' | 'image'>): string {
   const extension = capture.image.type === 'image/png' ? 'png' : capture.image.type === 'image/jpeg' ? 'jpg' : 'webp'
   return `images/${capture.imageId}.${extension}`
 }
@@ -55,8 +56,10 @@ export async function buildArchive(memos: PageMemo[], now: Date, readImage: (ima
   const entries: ZipEntry[] = [{ name: ARCHIVE_MEMOS_FILE, data: new TextEncoder().encode(JSON.stringify(buildExport(memos, now), null, 2)) }]
   for (const memo of memos) {
     if (!memo.capture) continue
-    const image = await readImage(memo.capture.imageId)
-    if (image) entries.push({ name: archiveImagePath(memo.capture), data: new Uint8Array(await image.arrayBuffer()) })
+    for (const entry of captureImageEntries(memo.capture)) {
+      const image = await readImage(entry.imageId)
+      if (image) entries.push({ name: archiveImagePath(entry), data: new Uint8Array(await image.arrayBuffer()) })
+    }
   }
   return createZip(entries, now)
 }
@@ -75,8 +78,11 @@ export async function parseArchive(buffer: ArrayBuffer): Promise<ParsedArchive> 
   if (!parsed.ok) return parsed
   const images = new Map<string, Blob>()
   for (const memo of parsed.memos) {
-    const data = memo.capture ? files.get(archiveImagePath(memo.capture)) : undefined
-    if (memo.capture && data) images.set(memo.capture.imageId, new Blob([data], { type: memo.capture.image.type }))
+    if (!memo.capture) continue
+    for (const entry of captureImageEntries(memo.capture)) {
+      const data = files.get(archiveImagePath(entry))
+      if (data) images.set(entry.imageId, new Blob([data], { type: entry.image.type }))
+    }
   }
   return { ok: true, memos: parsed.memos, images }
 }

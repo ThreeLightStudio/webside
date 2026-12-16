@@ -21,6 +21,7 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
   const stateRef = useRef<QuotePreviewState>(UNREAD_QUOTE)
   /** Where the page was at the last read; it goes with the quote that read showed. */
   const positionRef = useRef<MemoPosition | undefined>(undefined)
+  const lastSeqRef = useRef<number | undefined>(undefined)
   const seqRef = useRef(0)
   /** The read in flight, so a save started right after it waits for what will be shown. */
   const pendingRef = useRef<Promise<void> | undefined>(undefined)
@@ -56,7 +57,8 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
       setReadUnavailable(context.unavailable === true)
       // A read that failed says nothing new: the last known place stands.
       if (context.position) positionRef.current = context.position
-      apply(quoteAfterRead(stateRef.current, context.selectedText))
+      if (context.selectionSeq !== undefined) lastSeqRef.current = context.selectionSeq
+      apply(quoteAfterRead(stateRef.current, context.selectedText, context.selectionSeq))
     }).catch(() => {})
     pendingRef.current = pending
     return pending
@@ -66,6 +68,7 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
   const reset = useCallback(() => {
     seqRef.current += 1
     positionRef.current = undefined
+    lastSeqRef.current = undefined
     setQuoteBlocked(false)
     setReadUnavailable(false)
     apply(UNREAD_QUOTE)
@@ -78,7 +81,7 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
   /** After a save: the quote it took stays hidden until the page's selection changes. */
   const markSaved = useCallback((savedText: string | undefined) => {
     seqRef.current += 1
-    apply(quoteAfterSave(stateRef.current, savedText))
+    apply(quoteAfterSave(stateRef.current, savedText, stateRef.current.seq ?? lastSeqRef.current))
   }, [apply])
 
   // A different page or tab has a different selection: drop the preview.
@@ -116,6 +119,7 @@ export function usePagePreview(tab: ActiveTab | null, enabled: boolean) {
     await pendingRef.current
     const state = stateRef.current
     const fresh = state.read ? {} : await readPageContext(tabRef.current?.tabId, tabRef.current?.url)
+    if (fresh.selectionSeq !== undefined) lastSeqRef.current = fresh.selectionSeq
     const selectedText = selectedTextForSave(state, fresh.selectedText)
     const position = positionForSave(state.read ? positionRef.current : fresh.position, selectedText)
     return { ...(selectedText ? { selectedText } : {}), ...(position ? { position } : {}) }

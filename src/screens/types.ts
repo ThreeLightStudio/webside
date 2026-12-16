@@ -3,7 +3,7 @@ import type { LocalePreference } from '../i18n'
 import type { Kv } from '../store/kv'
 import type { ActiveTab, ChromeSurface, PageMemo } from '../types'
 
-export type ScreenName = 'capture' | 'allNotes' | 'settings'
+export type ScreenName = 'capture' | 'allNotes' | 'settings' | 'shortcutsGuide'
 
 /** A part of a screen to bring into view when the screen opens. */
 export type ScreenFocus = 'quotes'

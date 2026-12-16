@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>온보딩 · 상태, 상시 진입점 비교 (안 A/B), 24시간 재노출 규칙</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .ws-light {
+    --ws-bg: #F6F6F4;
+    --ws-surface: #FFFFFF;
+    --ws-text: #1B1B1A;
+    --ws-text-muted: #5F5F5B;
+    --ws-line: #E3E3DF;
+    --ws-line-input: #C6C6C0;
+    --ws-accent: #1B1B1A;
+    --ws-on-accent: #FFFFFF;
+    --ws-mark-bg: #FFF1B5;
+    --ws-on-mark: #3D3200;
+    --ws-row-active: #ECECE8;
+  }
+  .board {
+    width: 1280px;
+    height: 1120px;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    background: var(--ws-bg);
+    color: var(--ws-text);
+    font-family: var(--ws-font);
+    font-size: var(--ws-fs-body);
+    line-height: var(--ws-lh-body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .b-title { margin: 0; font-size: 20px; font-weight: var(--ws-fw-strong); line-height: 1.4; }
+  .b-desc { margin: 4px 0 0; font-size: var(--ws-fs-quote); color: var(--ws-text-muted); }
+  .rail { display: flex; flex-wrap: wrap; gap: 12px; }
+  .memo-note {
+    width: 380px;
+    padding: 10px 12px;
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-mark-bg);
+    color: var(--ws-on-mark);
+    font-size: var(--ws-fs-help);
+    line-height: 1.55;
+  }
+  .sec-h { margin: 4px 0 0; font-size: var(--ws-fs-screen-title); font-weight: var(--ws-fw-strong); }
+  .grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px 28px; }
+  .item { width: 380px; display: flex; flex-direction: column; gap: 8px; }
+  .item-label { font-size: var(--ws-fs-help); line-height: 1.5; }
+  .item-label strong { font-weight: var(--ws-fw-strong); }
+  .item-label span { color: var(--ws-text-muted); }
+  .card {
+    position: relative;
+    padding: 14px;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pin {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    background: var(--ws-accent);
+    color: var(--ws-on-accent);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px 9px 12px;
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-mark-bg);
+    color: var(--ws-on-mark);
+    font-size: var(--ws-fs-help);
+    line-height: 1.45;
+  }
+  .banner strong { font-weight: var(--ws-fw-strong); }
+  .banner-x { margin-left: auto; opacity: 0.7; font-size: 14px; }
+  .empty-mock {
+    padding: 20px 14px;
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-bg);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-sub {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 12px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-surface);
+    color: var(--ws-text);
+    font-size: var(--ws-fs-aux);
+    font-weight: var(--ws-fw-strong);
+  }
+  .settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-bg);
+    font-size: var(--ws-fs-help);
+  }
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: var(--ws-fs-help);
+  }
+  .flow-step {
+    padding: 9px 12px;
+    border-radius: var(--ws-radius-sm);
+    background: var(--ws-bg);
+    border: var(--ws-border) solid var(--ws-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tag {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--ws-surface);
+    border: var(--ws-border) solid var(--ws-line-input);
+    font-size: 11.5px;
+    font-weight: var(--ws-fw-strong);
+    flex: none;
+  }
+  .tag--done { background: var(--ws-accent); color: var(--ws-on-accent); border-color: var(--ws-accent); }
+</style>
+</head>
+<body>
+<div class="board ws-light">
+  <div>
+    <h1 class="b-title">온보딩 &amp; 새 기능 알림 · 변형, 상시 진입점 비교, 노출 규칙</h1>
+    <p class="b-desc">확정 · 2026-12-16 · 읽지 않으면 24시간마다 1회 재노출, 열어서 읽으면 영구 숨김</p>
+  </div>
+
+  <div data-canvas-rail class="rail">
+    <div data-canvas-memo class="memo-note"><strong>1</strong> 2026-12-16 · 헤더 아래 노란 알림 띠(--ws-mark-bg)를 신규 설치 온보딩과 버전 업데이트 안내(What’s New) 공용 창구로 씁니다.</div>
+    <div data-canvas-memo class="memo-note"><strong>2</strong> 2026-12-16 · 상시 접근 창구는 빈 화면(안 A)과 설정 화면(안 B)을 나란히 비교했습니다. 둘 다 두거나 하나만 고를 수 있어요.</div>
+    <div data-canvas-memo class="memo-note"><strong>3</strong> 2026-12-16 · 첫 설치 시 guide.html 새 탭 자동 오픈 여부는 오너 결정 포인트입니다(퍼즐 메뉴 아이콘 고정 안내에 유리).</div>
+  </div>
+
+  <h2 class="sec-h">노란 알림 띠 변형 (신규 설치 vs 업데이트)</h2>
+  <div class="grid">
+    <div class="item">
+      <div class="item-label"><strong>신규 설치 시 (reason: install)</strong><br><span>온보딩 가이드를 아직 열지 않았을 때 헤더 바로 아래 표시.</span></div>
+      <div class="card">
+        <span data-canvas-pin class="pin">1</span>
+        <div class="banner">
+          <span><strong>처음 오셨나요?</strong> 1분 만에 사용법 보기 →</span>
+          <span class="banner-x">×</span>
+        </div>
+        <div class="banner" style="font-size: 12.5px">
+          <span><strong>New to Webside?</strong> 1-min quick guide →</span>
+          <span class="banner-x">×</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-label"><strong>업데이트 시 (reason: update)</strong><br><span>새 기능 버전으로 올라갔고 아직 읽지 않았을 때 표시.</span></div>
+      <div class="card">
+        <div class="banner">
+          <span><strong>v0.8.0 새 기능</strong> · 전체 페이지 캡처와 단축키 가이드 보기 →</span>
+          <span class="banner-x">×</span>
+        </div>
+        <div class="banner" style="font-size: 12.5px">
+          <span><strong>What’s new</strong> · Full-page capture &amp; shortcut guide →</span>
+          <span class="banner-x">×</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-label"><strong>24시간 재노출 &amp; 읽음 규칙</strong><br><span>×로 닫기만 하면 24시간 뒤 재노출, 열어 읽으면 영구 숨김.</span></div>
+      <div class="card">
+        <div class="flow">
+          <div class="flow-step"><span>배너 클릭 → guide.html 열림</span><span class="tag tag--done">읽음 · 다시 안 뜸</span></div>
+          <div class="flow-step"><span>× 눌러 닫음 (안 읽음)</span><span class="tag">24시간 뒤 1회 재노출</span></div>
+          <div class="flow-step"><span>다음 기능 버전 업데이트</span><span class="tag">새 소식으로 다시 1회 노출</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec-h">상시 접근 창구 비교 (안 A vs 안 B)</h2>
+  <div class="grid">
+    <div class="item">
+      <div class="item-label"><strong>안 A · 빈 화면에 상시 버튼</strong><br><span>메모 없는 페이지에서만 조용히 표시. 메모 생기면 자연스럽게 사라짐.</span></div>
+      <div class="card">
+        <span data-canvas-pin class="pin">2</span>
+        <div class="empty-mock">
+          <strong style="font-size: 14.5px">이 페이지에 남긴 메모가 아직 없습니다</strong>
+          <span style="font-size: 12.5px; color: var(--ws-text-muted)">적으면 여기에 시간순으로 쌓여요.</span>
+          <span class="btn-sub">사용법 보기 ↗</span>
+        </div>
+        <span style="font-size: var(--ws-fs-aux); color: var(--ws-text-muted)">장점: 가장 먼저 눈이 가는 빈 공간 활용, 메모 있는 페이지엔 영향 없음.<br>단점: 메모가 이미 쌓인 페이지에서는 설정으로 들어가야 보임.</span>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-label"><strong>안 B · 설정 화면 상단 슬림 카드</strong><br><span>메모 유무와 상관없이 설정을 열면 언제든 바로 접근.</span></div>
+      <div class="card">
+        <div class="settings-row">
+          <div>
+            <strong>Webside 사용법 · 새 기능</strong><br>
+            <span style="font-size: 12px; color: var(--ws-text-muted)">v0.8.0 가이드와 단축키 안내 다시 보기</span>
+          </div>
+          <span class="btn-sub" style="margin: 0">열기 ↗</span>
+        </div>
+        <span style="font-size: var(--ws-fs-aux); color: var(--ws-text-muted)">장점: 어느 페이지에서든 설정만 열면 항상 같은 위치에서 접근.<br>(안 A + 안 B 함께 쓰면 신규 발견성과 상시 접근성을 둘 다 챙길 수 있어요.)</span>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-label"><strong>첫 설치 시 동작 선택지</strong><br><span>Chrome Web Store 설치 직후 경험 비교.</span></div>
+      <div class="card">
+        <span data-canvas-pin class="pin">3</span>
+        <div class="flow">
+          <div class="flow-step">
+            <div><strong>방식 1 (권장) · 설치 직후 guide.html 자동 오픈</strong><br><span style="font-size: 12px; color: var(--ws-text-muted)">퍼즐(🧩) 메뉴에서 아이콘 고정 + ⌥L 안내 → 초기 이탈 방지</span></div>
+          </div>
+          <div class="flow-step">
+            <div><strong>방식 2 · 새 탭 없이 조용히 시작</strong><br><span style="font-size: 12px; color: var(--ws-text-muted)">옆 칸을 처음 열었을 때 노란 배너 + 빈 화면 버튼으로만 안내</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

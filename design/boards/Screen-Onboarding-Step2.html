@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>온보딩 2단계 · 도구 모음에 고정하기 (사이드바 열림)</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .ws-dark {
+    --ws-bg: #1A1A19;
+    --ws-surface: #232322;
+    --ws-text: #ECEBE7;
+    --ws-text-muted: #A6A5A0;
+    --ws-line: #323230;
+    --ws-line-input: #4A4A47;
+    --ws-accent: #F2D55C;
+    --ws-on-accent: #2A2200;
+    --ws-mark-bg: #3A3212;
+    --ws-on-mark: #F3E6A8;
+    --ws-row-active: #2C2C2A;
+  }
+  .browser {
+    width: 1200px;
+    height: 780px;
+    display: grid;
+    grid-template-columns: 820px 380px;
+    background: var(--ws-bg);
+    color: var(--ws-text);
+    font-family: var(--ws-font);
+    font-size: var(--ws-fs-body);
+    line-height: var(--ws-lh-body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .left {
+    padding: 36px 32px;
+    border-right: var(--ws-border) solid var(--ws-line);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .hero-title { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; }
+  .hero-mark { background: linear-gradient(180deg, transparent 62%, var(--ws-mark-bg) 62%); padding: 0 3px; }
+  .layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .check-card {
+    padding: 18px;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: 16px;
+    background: var(--ws-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .check-head strong { font-size: 13.5px; display: block; }
+  .check-head span { font-size: 12px; color: var(--ws-text-muted); }
+  .prog-track { height: 4px; border-radius: 999px; background: var(--ws-line); overflow: hidden; }
+  .prog-fill { width: 42%; height: 100%; border-radius: 999px; background: var(--ws-accent); }
+  .check-list { display: flex; flex-direction: column; gap: 13px; margin: 0; padding: 0; list-style: none; }
+  .check-item { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; line-height: 1.45; color: var(--ws-text-muted); }
+  .check-item--active { color: var(--ws-text); font-weight: var(--ws-fw-strong); }
+  .dot {
+    width: 18px; height: 18px; margin-top: 1px; border-radius: 999px;
+    border: 1.5px solid var(--ws-line-input); flex: none; display: grid; place-items: center;
+  }
+  .dot--done { border-color: var(--ws-accent); background: var(--ws-accent); color: var(--ws-on-accent); }
+  .dot--active { border-color: var(--ws-accent); }
+
+  /* Right stage: Side panel pin spotlight */
+  .stage-card {
+    padding: 24px 24px 30px;
+    border: var(--ws-border) solid var(--ws-line);
+    border-radius: 18px;
+    background: var(--ws-surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+  .pin-vis {
+    position: relative;
+    width: 100%;
+    height: 310px;
+    border-radius: 14px;
+    background: var(--ws-bg);
+    border: var(--ws-border) solid var(--ws-line);
+    overflow: hidden;
+    padding: 20px 0 0 20px;
+  }
+  .c-bar {
+    display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+    height: 44px; padding: 0 18px;
+    background: var(--ws-row-active);
+    border-bottom: var(--ws-border) solid var(--ws-line);
+    border-top-left-radius: 10px;
+    color: var(--ws-text-muted);
+  }
+  .mock-sp {
+    position: absolute;
+    right: 0;
+    top: 64px;
+    bottom: 0;
+    width: 310px;
+    background: var(--ws-surface);
+    border-left: var(--ws-border) solid var(--ws-line);
+    border-top: var(--ws-border) solid var(--ws-line);
+    border-top-left-radius: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .mock-sp-chrome {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: var(--ws-border) solid var(--ws-line);
+    font-size: 13px;
+    font-weight: var(--ws-fw-strong);
+  }
+  .c-logo {
+    width: 20px; height: 20px; border-radius: 5px;
+    background: var(--ws-accent); color: var(--ws-on-accent);
+    display: grid; place-items: center; font-size: 11px; font-weight: 800;
+  }
+  .pin-spot {
+    margin-left: auto;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: var(--ws-accent);
+    color: var(--ws-on-accent);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 7px var(--ws-mark-bg);
+  }
+  .mock-sp-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--ws-text-muted);
+    font-size: 12.5px;
+  }
+  .stage-copy {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    text-align: center; max-width: 380px;
+  }
+  .stage-copy h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.35; }
+  .stage-copy p { margin: 0; font-size: 13.5px; color: var(--ws-text-muted); line-height: 1.6; }
+  .skip-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+  .live-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ws-mark-bg);
+    color: var(--ws-on-mark);
+    font-size: 12px;
+    font-weight: var(--ws-fw-strong);
+  }
+  .skip-btn {
+    border: 0; background: transparent; color: var(--ws-text-muted);
+    font: inherit; font-size: 12.5px; text-decoration: underline;
+  }
+
+  /* Right: Real opened Webside side panel */
+  .side {
+    display: flex;
+    flex-direction: column;
+    background: var(--ws-bg);
+  }
+  .sp-chrome {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px;
+    background: var(--ws-surface);
+    border-bottom: var(--ws-border) solid var(--ws-line);
+    font-size: 13px; font-weight: var(--ws-fw-strong);
+  }
+  .sp-pin-ring {
+    margin-left: auto;
+    width: 26px; height: 26px; border-radius: 999px;
+    border: 1.5px solid var(--ws-accent);
+    background: var(--ws-mark-bg); color: var(--ws-on-mark);
+    display: grid; place-items: center;
+  }
+  .sp-head {
+    display: flex; align-items: center; gap: 4px;
+    padding: 8px 8px 8px 14px;
+    background: var(--ws-surface);
+    border-bottom: var(--ws-border) solid var(--ws-line);
+  }
+  .sp-head strong { flex: 1; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sp-empty {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; padding: 24px; text-align: center;
+  }
+  .sp-composer {
+    padding: 12px; background: var(--ws-surface); border-top: var(--ws-border) solid var(--ws-line);
+  }
+  .sp-box {
+    height: 62px; padding: 10px 12px; border-radius: 10px;
+    border: var(--ws-border) solid var(--ws-line-input);
+    font-size: 14px; color: var(--ws-text-muted);
+  }
+</style>
+</head>
+<body>
+<div class="browser ws-dark">
+  <div class="left">
+    <h1 class="hero-title">Webside에 오신 것을 <span class="hero-mark">환영합니다</span></h1>
+    <div class="layout">
+      <aside class="check-card">
+        <div class="check-head">
+          <strong>Webside 시작 설정</strong>
+          <span>3단계 중 2단계</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill"></div></div>
+        <ol class="check-list">
+          <li class="check-item">
+            <span class="dot dot--done"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <span>사이드바에서 Webside 열기</span>
+          </li>
+          <li class="check-item check-item--active">
+            <span class="dot dot--active"></span>
+            <span>도구 모음에 고정하기</span>
+          </li>
+          <li class="check-item">
+            <span class="dot"></span>
+            <span>핵심 기능 미리 보기</span>
+          </li>
+        </ol>
+      </aside>
+
+      <section class="stage-card">
+        <div class="pin-vis">
+          <div class="c-bar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M15 3v18"></path></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
+          </div>
+          <div class="mock-sp">
+            <div class="mock-sp-chrome">
+              <span class="c-logo">W</span>
+              <span>Webside</span>
+              <span class="pin-spot" aria-label="고정 아이콘">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
+              </span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--ws-text-muted)"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </div>
+            <div class="mock-sp-body">
+              <span>오른쪽 위 고정(📌) 버튼을 눌러 보세요</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-copy">
+          <h2>Chrome 도구 모음에 Webside를 고정하세요</h2>
+          <p>오른쪽 사이드바 맨 위의 고정(📌) 아이콘을 누르면 어느 탭에서든 클릭 한 번으로 열 수 있어요.</p>
+          <div class="skip-row">
+            <span class="live-pill">고정하면 자동으로 다음 단계로 넘어가요</span>
+            <button type="button" class="skip-btn">건너뛰기</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Real Webside Side Panel open on right -->
+  <aside class="side">
+    <div class="sp-chrome">
+      <span class="c-logo">W</span>
+      <span>Webside</span>
+      <span class="sp-pin-ring"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg></span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--ws-text-muted)"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+    </div>
+    <div class="sp-head">
+      <strong>Webside 시작 가이드</strong>
+    </div>
+    <div class="sp-empty">
+      <strong style="font-size: 14px">이 페이지에 남긴 메모가 아직 없습니다</strong>
+      <span style="font-size: 13px; color: var(--ws-text-muted)">적으면 여기에 시간순으로 쌓여요.</span>
+    </div>
+    <div class="sp-composer">
+      <div class="sp-box">보면서 떠오른 것을 적으세요</div>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

@@ -33,11 +33,112 @@
   background: var(--ws-surface); color: var(--ws-text); font: inherit; font-size: var(--ws-fs-body);
 }
 
+.ws-settings__card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ws-settings__warn-pill {
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--ws-mark-bg); color: var(--ws-on-mark);
+  font-size: 12px; font-weight: var(--ws-fw-strong);
+}
+
 .ws-settings__shortcut { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--ws-fs-ui); }
-.ws-settings__keys { display: inline-flex; gap: 4px; }
+.ws-settings__shortcut--missing {
+  padding: 8px 10px; margin: 0 -10px;
+  border-radius: var(--ws-radius-sm); background: var(--ws-bg);
+}
+.ws-settings__shortcut-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ws-settings__shortcut-sub { font-size: 12px; color: var(--ws-text-muted); line-height: 1.4; }
+.ws-settings__keys { display: inline-flex; gap: 4px; flex: none; }
 .ws-settings__key {
   padding: 2px 7px; border: var(--ws-border) solid var(--ws-line-input); border-radius: 6px;
   background: var(--ws-bg); color: var(--ws-text); font: inherit; font-size: var(--ws-fs-aux);
 }
+.ws-settings__unset-chip {
+  flex: none; padding: 2px 8px;
+  border: var(--ws-border) solid var(--ws-error-line); border-radius: 6px;
+  background: var(--ws-error-bg); color: var(--ws-error);
+  font-size: 12px; font-weight: var(--ws-fw-strong);
+}
+
+.ws-settings__cta-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; height: var(--ws-hit-primary); padding: 0 14px; border: 0;
+  border-radius: var(--ws-radius-md); background: var(--ws-accent); color: var(--ws-on-accent);
+  font: inherit; font-size: var(--ws-fs-ui); font-weight: var(--ws-fw-strong); cursor: pointer;
+}
+.ws-settings__cta-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; height: var(--ws-hit-secondary); padding: 0 14px;
+  border: var(--ws-border) solid var(--ws-line-input); border-radius: var(--ws-radius-md);
+  background: transparent; color: var(--ws-text);
+  font: inherit; font-size: var(--ws-fs-help); cursor: pointer;
+}
+.ws-settings__cta-secondary:hover { background: var(--ws-hover); }
 
 .ws-settings__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--ws-fs-ui); }
+.ws-settings__guide-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+.ws-settings__guide-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ws-settings__guide-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ws-settings__guide-badge {
+  padding: 1px 6px; border-radius: 999px;
+  background: var(--ws-mark-bg); color: var(--ws-on-mark);
+  font-size: 11px; font-weight: 700; line-height: 1.4;
+}
+.ws-settings__guide-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 5px;
+  height: 34px; padding: 0 12px;
+  border: var(--ws-border) solid var(--ws-line-input); border-radius: var(--ws-radius-sm);
+  background: var(--ws-bg); color: var(--ws-text);
+  font: inherit; font-size: var(--ws-fs-help); font-weight: var(--ws-fw-strong); cursor: pointer;
+}
+.ws-settings__guide-btn:hover { background: var(--ws-hover); }
+
+/* Shortcuts side panel guide */
+.ws-guide { gap: 14px; }
+.ws-guide__hero { display: flex; flex-direction: column; gap: 4px; padding: 0 2px; }
+.ws-guide__hero-title { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.4; }
+.ws-guide__hero-sub { margin: 0; font-size: var(--ws-fs-help); color: var(--ws-text-muted); }
+.ws-guide__steps { gap: 16px; }
+.ws-guide__step { display: flex; align-items: flex-start; gap: 12px; }
+.ws-guide__step--focus {
+  padding: 10px 12px; margin: 0 -4px;
+  border: var(--ws-border) solid var(--ws-accent); border-radius: var(--ws-radius-md);
+  background: var(--ws-bg);
+}
+.ws-guide__num {
+  width: 24px; height: 24px; border-radius: 999px; flex: none; margin-top: 1px;
+  display: grid; place-items: center; font-size: 12.5px; font-weight: 700;
+  background: var(--ws-row-active); color: var(--ws-text-muted);
+}
+.ws-guide__num--active { background: var(--ws-accent); color: var(--ws-on-accent); }
+.ws-guide__num--done { background: var(--ws-mark-bg); color: var(--ws-on-mark); }
+.ws-guide__step-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ws-guide__step-title { margin: 0; font-size: var(--ws-fs-ui); font-weight: var(--ws-fw-strong); line-height: 1.45; }
+.ws-guide__step-desc { margin: 0; font-size: var(--ws-fs-help); color: var(--ws-text-muted); line-height: 1.55; }
+.ws-guide__activate-note { margin: 2px 0 0; font-size: var(--ws-fs-aux); color: var(--ws-text-muted); line-height: 1.5; }
+.ws-guide__copy-row {
+  display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 10px;
+  border: var(--ws-border) solid var(--ws-line); border-radius: var(--ws-radius-md);
+  background: var(--ws-bg);
+}
+.ws-guide__copy-name {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 12.5px; font-weight: var(--ws-fw-strong);
+}
+.ws-guide__copy-btn {
+  height: 30px; padding: 0 12px; flex: none; border: 0; border-radius: var(--ws-radius-xs);
+  background: var(--ws-accent); color: var(--ws-on-accent);
+  font: inherit; font-size: 12.5px; font-weight: var(--ws-fw-strong); cursor: pointer;
+}
+.ws-guide__live { gap: 10px; }
+.ws-guide__live-head { display: flex; align-items: center; justify-content: space-between; font-size: var(--ws-fs-aux); color: var(--ws-text-muted); }
+.ws-guide__live-head strong { color: var(--ws-text); font-size: var(--ws-fs-help); }
+.ws-guide__done { gap: 14px; }
+.ws-guide__done-badge {
+  width: 40px; height: 40px; border-radius: 999px;
+  background: var(--ws-mark-bg); color: var(--ws-on-mark);
+  display: grid; place-items: center;
+}
+.ws-guide__done-list {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; border-radius: var(--ws-radius-md); background: var(--ws-bg);
+}

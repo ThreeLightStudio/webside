@@ -3,10 +3,19 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getActiveTab, subscribeToActiveTab } from './chromeApi'
 import { createI18n, resolveLocale } from './i18n'
 import type { LocalePreference } from './i18n'
+import {
+  OPEN_SHORTCUTS_GUIDE_MESSAGE,
+  SHORTCUTS_GUIDE_PENDING_KEY,
+  SIDEPANEL_OPEN_KEY,
+  SIDEPANEL_PING_MESSAGE,
+  SIDEPANEL_PONG_MESSAGE
+} from './onboardingModel'
 import { AllNotesScreen } from './screens/AllNotesScreen'
 import { CaptureLoading, CaptureScreen } from './screens/CaptureScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
+import { ShortcutsGuideScreen } from './screens/ShortcutsGuideScreen'
 import type { ScreenFocus, ScreenName } from './screens/types'
+import { isChromeShortcutsUrl } from './shortcutsModel'
 import { closeSidePanelOnToggle } from './sidePanelToggle'
 import { chromeKv } from './store/kv'
 import { listMemos, subscribeMemos } from './store/memoStore'
@@ -79,6 +88,42 @@ export function App({ surface }: { surface: ChromeSurface }) {
 
   useEffect(() => surface === 'sidepanel' ? closeSidePanelOnToggle() : undefined, [surface])
 
+  // Announce side panel presence so `guide.html` Step 1 checks off automatically when opened,
+  // and switch directly to the shortcuts guide when triggered from `guide.html`.
+  useEffect(() => {
+    if (surface !== 'sidepanel' || typeof chrome === 'undefined' || !chrome.runtime?.onMessage) return
+    const announce = () => {
+      chrome.storage.session?.set({ [SIDEPANEL_OPEN_KEY]: Date.now() }).catch(() => {})
+      chrome.runtime.sendMessage({ type: SIDEPANEL_PONG_MESSAGE }).catch(() => {})
+    }
+    announce()
+    void chrome.storage.session?.get(SHORTCUTS_GUIDE_PENDING_KEY).then((stored) => {
+      const at = stored?.[SHORTCUTS_GUIDE_PENDING_KEY]
+      if (typeof at === 'number' && Date.now() - at < 5000) {
+        setScreen('shortcutsGuide')
+        chrome.storage.session?.remove(SHORTCUTS_GUIDE_PENDING_KEY).catch(() => {})
+      }
+    }).catch(() => {})
+    const onMessage = (message: unknown) => {
+      const req = message as { type?: unknown } | null
+      if (req?.type === SIDEPANEL_PING_MESSAGE) announce()
+      if (req?.type === OPEN_SHORTCUTS_GUIDE_MESSAGE) {
+        setScreen('shortcutsGuide')
+        chrome.storage.session?.remove(SHORTCUTS_GUIDE_PENDING_KEY).catch(() => {})
+      }
+    }
+    chrome.runtime.onMessage.addListener(onMessage)
+    return () => { chrome.runtime.onMessage.removeListener(onMessage) }
+  }, [surface])
+
+  // If the user visits Chrome's extension shortcuts tab while on Settings, show the step-by-step guide alongside it.
+  const activeUrl = activeTab?.url
+  useEffect(() => {
+    if (surface === 'sidepanel' && screen === 'settings' && isChromeShortcutsUrl(activeUrl)) {
+      setScreen('shortcutsGuide')
+    }
+  }, [surface, screen, activeUrl])
+
   useEffect(() => {
     document.documentElement.lang = locale
   }, [locale])
@@ -106,7 +151,13 @@ export function App({ surface }: { surface: ChromeSurface }) {
   const props = { kv, surface, memos, refreshMemos, activeTab, i18n, localePreference, navigate, focus }
   return (
     <div className="ws-app">
-      {screen === 'capture' ? <CaptureScreen {...props} /> : screen === 'allNotes' ? <AllNotesScreen {...props} /> : <SettingsScreen {...props} />}
+      {screen === 'capture'
+        ? <CaptureScreen {...props} />
+        : screen === 'allNotes'
+          ? <AllNotesScreen {...props} />
+          : screen === 'shortcutsGuide'
+            ? <ShortcutsGuideScreen {...props} />
+            : <SettingsScreen {...props} />}
     </div>
   )
 }

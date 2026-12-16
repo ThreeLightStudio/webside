@@ -244,7 +244,13 @@ function elementLines(element: PickedElement, t: Translate): string[] {
 
 /** Plain text a person can read and an agent can act on. */
 export function formatCaptureForClipboard(info: CaptureInfo, page: { title?: string; url: string }, t: Translate): string {
-  const kindKey = info.kind === 'element' ? 'picker.kindElement' : info.kind === 'region' ? 'picker.kindRegion' : 'picker.kindPasted'
+  const kindKey = info.kind === 'element'
+    ? 'picker.kindElement'
+    : info.kind === 'region'
+      ? 'picker.kindRegion'
+      : info.kind === 'fullpage'
+        ? 'picker.kindFullPage'
+        : 'picker.kindPasted'
   const position = info.rect && info.viewport
     ? t('picker.position', {
       size: `${Math.round(info.rect.width)}×${Math.round(info.rect.height)}`,
@@ -264,7 +270,8 @@ export function formatCaptureForClipboard(info: CaptureInfo, page: { title?: str
 }
 
 /** The viewer opens in a tab of its own: a large view is what it is for. */
-export function openViewer(query: { memo: string } | { preview: true }) {
-  const search = 'memo' in query ? `memo=${encodeURIComponent(query.memo)}` : 'preview=1'
-  return chrome.tabs.create({ url: chrome.runtime.getURL(`viewer.html?${search}`), active: true })
+export function openViewer(query: ({ memo: string } | { preview: true }) & { page?: number }) {
+  const base = 'memo' in query ? `memo=${encodeURIComponent(query.memo)}` : 'preview=1'
+  const suffix = query.page && query.page > 1 ? `&page=${query.page}` : ''
+  return chrome.tabs.create({ url: chrome.runtime.getURL(`viewer.html?${base}${suffix}`), active: true })
 }
