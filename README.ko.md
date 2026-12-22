@@ -6,7 +6,7 @@
 - 메모는 그 페이지 아래에 적은 순서대로 쌓입니다.
 - 메모는 **이 브라우저에만** 저장됩니다. 어디로도 보내지 않고, 계정도 없습니다.
 
-English: [README.md](README.md)
+공식 웹사이트: [webside.threelight-studio.com/ko](https://webside.threelight-studio.com/ko) · English: [README.md](README.md)
 
 ## 쓰는 법
 

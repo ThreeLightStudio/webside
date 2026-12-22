@@ -6,7 +6,7 @@ A Chrome extension for writing notes next to the page or video you are viewing.
 - Notes stack up under that page in the order you wrote them.
 - Notes are stored **in your browser only**. Nothing is sent anywhere, and there is no account.
 
-한국어 설명은 [README.ko.md](README.ko.md)에 있습니다.
+Website: [webside.threelight-studio.com](https://webside.threelight-studio.com) · 한국어 설명은 [README.ko.md](README.ko.md)에 있습니다.
 
 ## How to use it
 
