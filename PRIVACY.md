@@ -1,6 +1,6 @@
 # Webside privacy policy
 
-Published at https://threelight-studio.com/webside/privacy. Last updated: December 16, 2026.
+Published at https://webside.threelight-studio.com/privacy. Last updated: December 16, 2026.
 
 Webside is a Chrome extension for writing notes next to the website you are viewing. It has no server and no account. Everything it stores stays in your browser.
 
