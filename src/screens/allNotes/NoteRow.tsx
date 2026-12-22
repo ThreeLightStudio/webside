@@ -1,6 +1,5 @@
 import { Ellipsis } from 'lucide-react'
 import { memo, useEffect, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
 import { CaptureThumb } from '../../picker/CaptureImage'
 import { openViewer } from '../../picker/picker'
 import { captureImageEntries } from '../../picker/types'
@@ -8,6 +7,7 @@ import { hasQuote } from '../../store/memoStore'
 import type { MenuItem } from '../../ui'
 import { IconButton, Menu, Notice } from '../../ui'
 import { useClampOverflow } from '../../ui/useClampOverflow'
+import { useSubmitShortcut } from '../../ui/useSubmitShortcut'
 import type { PageMemo } from '../../types'
 import { Highlight } from './Highlight'
 
@@ -136,16 +136,13 @@ function EditingRow({ memo, time, text, onCancelEdit, onSaveEdit, onEditDirtyCha
     }
   }
 
-  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) {
-      event.preventDefault()
-      void save()
-    } else if (event.key === 'Escape') {
-      event.preventDefault()
-      event.stopPropagation()
-      onCancelEdit(memo)
-    }
-  }
+  const shortcutProps = useSubmitShortcut({
+    value,
+    onChange: setValue,
+    canSubmit: canSave,
+    onSubmit: () => { void save() },
+    onCancel: () => onCancelEdit(memo)
+  })
 
   return (
     <li className="ws-an-memo ws-an-memo--editing">
@@ -153,7 +150,7 @@ function EditingRow({ memo, time, text, onCancelEdit, onSaveEdit, onEditDirtyCha
       <div className="ws-an-memo__edit">
         <label className="ws-an-memo__edit-label">
           <span className="ws-sr-only">{text.editLabel}</span>
-          <textarea ref={inputRef} className="ws-an-memo__textarea" value={value} onChange={(event) => setValue(event.target.value)} onKeyDown={onKeyDown} />
+          <textarea ref={inputRef} className="ws-an-memo__textarea" value={value} onChange={(event) => setValue(event.target.value)} {...shortcutProps} />
         </label>
         {failed ? <Notice tone="error">{text.editError}</Notice> : null}
         <div className="ws-an-memo__edit-bar">

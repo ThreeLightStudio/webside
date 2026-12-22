@@ -1,8 +1,9 @@
 import { ArrowUp, Check, Lock, Maximize2, Minimize2, Pencil, X } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
-import type { ClipboardEvent, KeyboardEvent, ReactNode, Ref } from 'react'
+import type { ClipboardEvent, ReactNode, Ref } from 'react'
 import { Button } from './Button'
 import { IconButton } from './IconButton'
+import { useSubmitShortcut } from './useSubmitShortcut'
 
 export type ComposerProps = {
   value: string
@@ -35,10 +36,6 @@ export type ComposerProps = {
   /** Called on paste inside the textarea (e.g. to attach a clipboard image). */
   onPaste?: (event: ClipboardEvent<HTMLTextAreaElement>) => void
   inputRef?: Ref<HTMLTextAreaElement>
-}
-
-function isSubmitShortcut(event: KeyboardEvent<HTMLTextAreaElement>) {
-  return event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing
 }
 
 /**
@@ -82,15 +79,14 @@ export function Composer({
     return () => observer.disconnect()
   }, [value, expanded])
 
-  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (isSubmitShortcut(event)) {
-      event.preventDefault()
-      if (canSubmit) onSubmit()
-    } else if (event.key === 'Escape' && onCancel) {
-      event.preventDefault()
-      onCancel()
-    }
-  }
+  const shortcutProps = useSubmitShortcut({
+    value,
+    onChange,
+    canSubmit,
+    onSubmit,
+    onCancel,
+    disabled
+  })
 
   const SubmitIcon = submitIcon === 'check' ? Check : submitIcon === 'lock' ? Lock : ArrowUp
   const toggle = (
@@ -120,7 +116,7 @@ export function Composer({
             disabled={disabled}
             rows={1}
             onChange={(event) => onChange(event.target.value)}
-            onKeyDown={onKeyDown}
+            {...shortcutProps}
             onFocus={onFocus}
             onPaste={onPaste}
           />
