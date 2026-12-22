@@ -2,6 +2,11 @@
 
 What changed for people who use Webside, by version. Each version listed here was published on the [Chrome Web Store](https://chromewebstore.google.com/detail/webside/jfjoeadafnajolphnlmapehjdimpklok). How versions are numbered is in [AGENTS.md](AGENTS.md#versions-and-releases).
 
+## 0.8.1 (2026-12-22)
+
+- Pressing `⌘↵` (`Ctrl+Enter` on Windows/Linux) right after typing Korean now saves the note on the first press with the last syllable intact, in both the side panel and All notes.
+- Pressing `Esc` while an IME syllable is still being composed now ends composition instead of immediately closing the editor.
+
 ## 0.8.0 (2026-12-16)
 
 - Capture the full page from top to bottom with the new header button or `⌥⇧P` (`Alt+Shift+P` on Windows/Linux). Long pages are automatically split into crisp A4-ratio WebP images so text stays sharp when pasted into AI tools. Browse pages in a horizontal strip, remove unwanted pages with `×` (with undo), or open the multi-page viewer to scroll continuously, copy individual pages, save all as a ZIP, or jump right back to the tab you were writing on. Full-page captures are also included in ZIP backups and restores.
