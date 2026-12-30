@@ -216,7 +216,7 @@
 .ws-skeleton-bar { display: block; height: 12px; border-radius: 6px; background: var(--ws-line); }
 
 /* MemoRow and timeline */
-.ws-timeline { display: flex; flex: 1; min-height: 0; flex-direction: column; overflow-y: auto; }
+.ws-timeline { position: relative; display: flex; flex: 1; min-height: 0; flex-direction: column; overflow-y: auto; }
 .ws-timeline__list {
   display: flex;
   flex-direction: column;
@@ -359,7 +359,7 @@
 .ws-capture-body { display: flex; flex: 1; min-height: 0; flex-direction: column; }
 
 /* Placeholder screens */
-.ws-simple { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.ws-simple { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
 .ws-simple__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .ws-simple__link { width: 100%; padding: 10px 12px; border: var(--ws-border) solid var(--ws-line); border-radius: var(--ws-radius-md); background: var(--ws-surface); text-align: left; display: flex; flex-direction: column; gap: 2px; }
 .ws-simple__link:hover { background: var(--ws-hover); }
